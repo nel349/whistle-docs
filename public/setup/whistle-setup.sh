@@ -56,6 +56,42 @@ problems=0
 ok()   { printf '✓ %s\n' "$*"; }
 todo() { printf '✗ %s\n' "$*"; problems=$((problems + 1)); }
 did()  { printf '→ %s\n' "$*"; }
+# The installers' and the relay's own output goes to a log; the person sees one line per step,
+# and on a failure the log's last lines and where it is.
+SETUP_LOG="${XDG_STATE_HOME:-$HOME/.local/state}/whistle/setup.log"
+# Only the person can read it: the relay's first pairing code can land in it.
+mkdir -p "$(dirname "$SETUP_LOG")" 2>/dev/null
+(umask 077; touch "$SETUP_LOG" 2>/dev/null); chmod 600 "$SETUP_LOG" 2>/dev/null
+quietly() {
+    local what="$1" status=0
+    shift
+    printf '\n== %s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$what" >>"$SETUP_LOG" 2>/dev/null
+    [ -t 1 ] && printf '  %s...' "$what"
+    "$@" >>"$SETUP_LOG" 2>&1 || status=$?
+    [ -t 1 ] && printf '\r\033[K'
+    if [ "$status" -ne 0 ]; then
+        printf '  %s did not work. The last lines of its log (%s):\n' "$what" "$SETUP_LOG"
+        tail -n 8 "$SETUP_LOG" | sed 's/^/    /'
+    fi
+    return "$status"
+}
+# Runs a script whose one confirmation reads only from a terminal, and answers yes: the person
+# already asked for this by running setup. The answer is kept open until the script ends, since
+# a terminal that sees the end of its input too early drops the answer.
+answer_yes() {
+    local finished status
+    finished="$(mktemp -u)"
+    if [ "$OS" = Darwin ]; then
+        { printf 'y\n'; while [ ! -e "$finished" ]; do sleep 1; done; } \
+            | { script -q /dev/null "$@"; status=$?; touch "$finished"; exit "$status"; }
+    else
+        { printf 'y\n'; while [ ! -e "$finished" ]; do sleep 1; done; } \
+            | { script -qec "$(printf '%q ' "$@")" /dev/null; status=$?; touch "$finished"; exit "$status"; }
+    fi
+    status=$?
+    rm -f "$finished"
+    return "$status"
+}
 # Waits up to 5 minutes for a step the person does elsewhere, showing that it is waiting and how
 # long is left, so a wait never looks stuck. Usage: wait_for "what it waits for" command [args]
 wait_for() {
@@ -95,8 +131,7 @@ if command -v herdr >/dev/null 2>&1; then
 elif [ "$CHECK_ONLY" = yes ]; then
     todo "Herdr is not installed; setup would install it"
 else
-    did "Installing Herdr from https://herdr.dev"
-    if curl -fsSL https://herdr.dev/install.sh | sh && command -v herdr >/dev/null 2>&1; then
+    if quietly "Installing Herdr from herdr.dev" sh -c 'curl -fsSL https://herdr.dev/install.sh | sh' && command -v herdr >/dev/null 2>&1; then
         did "Herdr $(herdr --version 2>/dev/null | awk '{print $2}') installed"
     else
         todo "Herdr could not be installed. Install it: curl -fsSL https://herdr.dev/install.sh | sh"
@@ -112,8 +147,7 @@ elif [ "$CHECK_ONLY" = yes ]; then
 elif ! command -v herdr >/dev/null 2>&1; then
     todo "The relay needs Herdr first; run whistle setup again once Herdr is installed"
 else
-    did "Installing the relay ($RELAY_REPO)"
-    if HERDR_MOBILE_RELAY_NO_AUTO_SETUP=1 herdr plugin install -y "$RELAY_REPO" && [ -x "$RELAY" ]; then
+    if quietly "Installing the relay ($RELAY_REPO)" env HERDR_MOBILE_RELAY_NO_AUTO_SETUP=1 herdr plugin install -y "$RELAY_REPO" && [ -x "$RELAY" ]; then
         did "The relay is installed ($("$RELAY" version 2>/dev/null | head -1))"
     else
         todo "The relay could not be installed. Install it: herdr plugin install $RELAY_REPO"
@@ -213,9 +247,9 @@ check_tailscale() {
             todo "Tailscale is not installed. To install it, $OWN_TERMINAL"
         else
             if command -v brew >/dev/null 2>&1; then
-                did "Installing Tailscale with Homebrew (brew install --cask tailscale-app)"
+                did "Installing Tailscale with Homebrew. If it asks for a password, it is your Mac login password"
                 # No auto-update: an unrelated Homebrew update can stall or fail the install.
-                HOMEBREW_NO_AUTO_UPDATE=1 brew install --cask tailscale-app
+                quietly "Installing Tailscale with Homebrew" env HOMEBREW_NO_AUTO_UPDATE=1 brew install --cask tailscale-app
             fi
             # Without Homebrew, or when Homebrew could not install it: Tailscale's own installer.
             if ! tailscale_cli >/dev/null; then
@@ -237,7 +271,7 @@ check_tailscale() {
         todo "Tailscale is not installed. To install it, $OWN_TERMINAL"
     else
         did "Installing Tailscale from https://tailscale.com. It asks for your password, to install a system package; what you type does not show"
-        if ! curl -fsSL https://tailscale.com/install.sh | sh || ! command -v tailscale >/dev/null 2>&1; then
+        if ! quietly "Installing Tailscale" sh -c 'curl -fsSL https://tailscale.com/install.sh | sh' || ! command -v tailscale >/dev/null 2>&1; then
             todo "Tailscale could not be installed. Install it from https://tailscale.com/download/linux, then run whistle setup again"
         elif linux_tailscale_sign_in; then
             did "Tailscale is installed and signed in"
@@ -311,10 +345,10 @@ elif [ "$CHECK_ONLY" = yes ]; then
     todo "The relay is not running; setup would start it on Tailscale"
 elif [ "$HAS_TTY" = no ]; then
     todo "The relay is not running. To start it on Tailscale, $OWN_TERMINAL"
-elif (relay_plugin_env && bash "$RELAY_SCRIPTS/tailscale-setup.sh"); then
+elif relay_plugin_env && quietly "Starting the relay in the background on Tailscale" answer_yes bash "$RELAY_SCRIPTS/tailscale-setup.sh"; then
     did "The relay runs in the background, on Tailscale"
 else
-    todo "The relay did not start on Tailscale; see the lines above, then run whistle setup again"
+    todo "The relay did not start on Tailscale; see the lines above and $SETUP_LOG, then run the same command again"
 fi
 
 # 4. Claude's status line, which tells the phone how full a session is and how much of the plan is used.
