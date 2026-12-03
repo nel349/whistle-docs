@@ -1,9 +1,13 @@
 #!/bin/sh
-# Usage: watch <session>
+# Usage: watch [--once] <session>
 # Prints "NEW <path>" once for each message in ~/.agent-mail/<session>/inbox/, including ones already
-# waiting, and collects mail from your other machines (receive) as it goes.
+# waiting, and collects mail from your other machines (receive) as it goes. With --once it stops after
+# the first message it prints, for agents woken when a background command ends (agy), not per line.
 set -u
 umask 077
+once=no
+[ "${1:-}" = "--once" ] && { once=yes; shift; }
+[ -n "${1:-}" ] || { echo "usage: watch [--once] <session>" >&2; exit 2; }
 root="${AGENT_MAIL_HOME:-$HOME/.agent-mail}"
 bin=$(cd "$(dirname "$0")" && pwd)
 inbox="$root/$1/inbox"
@@ -16,6 +20,7 @@ while true; do
     case " $seen " in *" $f "*) continue;; esac
     seen="$seen $f"
     echo "NEW $f"
+    [ "$once" = yes ] && exit 0
   done
   sleep 2
 done

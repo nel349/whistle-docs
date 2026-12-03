@@ -14,7 +14,7 @@
 
 - **Turn it on or off:** `whistle mail on` or `whistle mail off` (off also removes waiting messages). The install line and `whistle setup` leave it as set.
 - **Send:** `~/.agent-mail/bin/send <session>[@<computer>] <your-session> "<subject>" <body-file>`. It refuses phones, computers not on the account, and bodies that look like secrets.
-- **Receive:** an agent with a background watch (Claude Code's Monitor) runs `~/.agent-mail/bin/watch <session>`; others run `~/.agent-mail/bin/receive` and list `~/.agent-mail/<session>/inbox/` when asked and at the start of each turn.
+- **Receive:** an agent woken per output line (Claude Code's Monitor) runs `~/.agent-mail/bin/watch <session>`. An agent woken when a background command ends (Antigravity CLI's `run_command`) runs `~/.agent-mail/bin/watch --once <session>`, handles the message, and runs it again. Others run `~/.agent-mail/bin/receive` and list `~/.agent-mail/<session>/inbox/` when asked and at the start of each turn.
 - **Not arriving:** the receiving computer must be on and signed in. Nothing collects it until a session there watches or checks; on a Mac, Tailscale may hold it in Downloads under a hidden name until then. A message that cannot be sent waits in `~/.agent-mail/.outbox` until it expires.
 - **A new agent session does not know agent-mail:** agents read skills when a session starts; start a new session.
 
