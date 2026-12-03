@@ -11,6 +11,8 @@ export default defineConfig({
 			description: 'Read and answer the coding agents on your laptop from your iPhone.',
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/nel349/whistle-docs' }],
 			editLink: { baseUrl: 'https://github.com/nel349/whistle-docs/edit/main/' },
+			// Agents reading any page find their own guide in the page head.
+			head: [{ tag: 'link', attrs: { rel: 'alternate', type: 'text/markdown', title: 'Setup guide for coding agents', href: 'https://nel349.github.io/whistle-docs/agent-guide.md' } }],
 			sidebar: [
 				{
 					label: 'Start here',

@@ -3,10 +3,10 @@
 #
 #   curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh
 #
-# It installs the `whistle` command, then runs `whistle setup --pair`: that installs Herdr and the
-# relay if they are missing, signs in to Tailscale on Linux, starts the relay on Tailscale, and
-# ends with the phone's pairing code. Signing in to Tailscale is the person's own step; on a Mac,
-# so is installing the Tailscale app. Run the line again at any time: what is right is left alone.
+# It installs the `whistle` command, then runs `whistle setup --pair`: that installs Herdr, the
+# relay and Tailscale if they are missing, waits while the person signs in to Tailscale, starts
+# the relay on Tailscale, and ends with the phone's pairing code. Signing in is the person's own
+# step. Run the line again at any time: what is right is left alone.
 #
 # Every file is checked against the published SHA256SUMS before anything is replaced.
 # WHISTLE_INSTALL_ONLY=1 installs or updates the command and stops there.

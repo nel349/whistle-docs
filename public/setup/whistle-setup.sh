@@ -143,9 +143,9 @@ mac_tailscale_pkg_install() {
     case "$name" in Tailscale-*-macos.pkg) ;; *) return 1 ;; esac
     work="$(mktemp -d)"
     if curl -fsSL --max-time 300 -o "$work/$name" "$TAILSCALE_PKGS/$name" \
-        && [ "$(shasum -a 256 "$work/$name" | awk '{print $1}')" = "$(curl -fsSL --max-time 30 "$TAILSCALE_PKGS/$name.sha256")" ] \
-        && pkgutil --check-signature "$work/$name" | grep -qF "$TAILSCALE_SIGNER" \
-        && sudo installer -pkg "$work/$name" -target /; then
+        && [ "$(shasum -a 256 "$work/$name" | awk '{print $1}')" = "$(curl -fsSL --max-time 30 "$TAILSCALE_PKGS/$name.sha256" | awk '{print $1}')" ] \
+        && /usr/sbin/pkgutil --check-signature "$work/$name" | grep -qF "$TAILSCALE_SIGNER" \
+        && sudo /usr/sbin/installer -pkg "$work/$name" -target /; then
         status=0
     fi
     rm -rf "$work"
@@ -199,8 +199,11 @@ check_tailscale() {
         else
             if command -v brew >/dev/null 2>&1; then
                 did "Installing Tailscale with Homebrew (brew install --cask tailscale-app)"
-                brew install --cask tailscale-app
-            else
+                # No auto-update: an unrelated Homebrew update can stall or fail the install.
+                HOMEBREW_NO_AUTO_UPDATE=1 brew install --cask tailscale-app
+            fi
+            # Without Homebrew, or when Homebrew could not install it: Tailscale's own installer.
+            if ! tailscale_cli >/dev/null; then
                 did "Installing Tailscale from tailscale.com (checked against its checksum and Tailscale's signature; it asks for your password)"
                 mac_tailscale_pkg_install
             fi
@@ -262,7 +265,11 @@ if command -v jq >/dev/null 2>&1; then
         [ -d "$dir" ] || continue
         settings="$dir/settings.json"
         current="$( [ -f "$settings" ] && jq -r '.statusLine.command // empty' "$settings" 2>/dev/null)"
-        if [ "$current" = "$STATUS_LINE" ]; then
+        # A settings file that cannot be read, or is not valid JSON, is reported and left alone:
+        # writing a fresh one would lose everything else in it.
+        if [ -f "$settings" ] && ! jq empty "$settings" >/dev/null 2>&1; then
+            todo "Claude account $(basename "$dir"): could not read $settings (not readable, or not valid JSON); it is left alone"
+        elif [ "$current" = "$STATUS_LINE" ]; then
             ok "Claude account $(basename "$dir") has Whistle's status line"
         elif [ -n "$current" ]; then
             todo "Claude account $(basename "$dir") has its own status line ($current); it is left alone. The phone reads usage only from Whistle's: $STATUS_LINE"
@@ -296,7 +303,9 @@ if command -v agy >/dev/null 2>&1 && command -v herdr >/dev/null 2>&1; then
         agy_settings="$agy_dir/settings.json"
         agy_current="$( [ -f "$agy_settings" ] && jq -r '.statusLine.command // empty' "$agy_settings" 2>/dev/null)"
         agy_enabled="$( [ -f "$agy_settings" ] && jq -r 'if .statusLine.enabled == false then "false" else "true" end' "$agy_settings" 2>/dev/null)"
-        if [ "$agy_current" = "$STATUS_LINE" ] && [ "$agy_enabled" = "true" ]; then
+        if [ -f "$agy_settings" ] && ! jq empty "$agy_settings" >/dev/null 2>&1; then
+            todo "Antigravity CLI: could not read $agy_settings (not readable, or not valid JSON); it is left alone"
+        elif [ "$agy_current" = "$STATUS_LINE" ] && [ "$agy_enabled" = "true" ]; then
             ok "Antigravity CLI has Whistle's status line"
         elif [ -n "$agy_current" ] && [ "$agy_current" != "$STATUS_LINE" ]; then
             todo "Antigravity CLI has its own status line ($agy_current); it is left alone. The phone reads context usage only from Whistle's: $STATUS_LINE"
