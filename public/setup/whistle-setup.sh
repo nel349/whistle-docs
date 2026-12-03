@@ -24,9 +24,11 @@ for arg in "$@"; do
 done
 # Herdr's installer puts it here; a fresh install is not on PATH until a new shell.
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
-# A question can be asked only with a terminal to answer it in.
+# A question can be asked only in a terminal the person sees: input and output both on it. Run by a
+# coding agent, output is captured and a password prompt would wait unseen, so nothing is asked.
 HAS_TTY=no
-[ -t 0 ] && HAS_TTY=yes
+[ -t 0 ] && [ -t 1 ] && HAS_TTY=yes
+OWN_TERMINAL="run  curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh  in your own terminal app (not inside a coding agent), since it asks for your password and a sign-in"
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OS="$(uname -s)"
@@ -54,6 +56,19 @@ problems=0
 ok()   { printf '✓ %s\n' "$*"; }
 todo() { printf '✗ %s\n' "$*"; problems=$((problems + 1)); }
 did()  { printf '→ %s\n' "$*"; }
+# Waits up to 5 minutes for a step the person does elsewhere, showing that it is waiting and how
+# long is left, so a wait never looks stuck. Usage: wait_for "what it waits for" command [args]
+wait_for() {
+    local what="$1" left=300
+    shift
+    while [ "$left" -gt 0 ]; do
+        "$@" && { printf '\r\033[K'; return 0; }
+        printf '\r\033[K  Waiting for %s: %d:%02d left (Ctrl-C to stop; run the same line again later)' "$what" $((left / 60)) $((left % 60))
+        sleep 5; left=$((left - 5))
+    done
+    printf '\r\033[K'
+    "$@"
+}
 
 # 0. Basic tools + WSL2 systemd check.
 for tool in curl git jq; do
@@ -118,20 +133,19 @@ tailscale_cli() {
 }
 # On Linux, signing in is started here and finished by the person, at the link Tailscale prints.
 linux_tailscale_sign_in() {
-    did "Signing this machine in to Tailscale. Open the link below and sign in with the same account as on your iPhone"
+    did "Signing this machine in to Tailscale. Open the link below and sign in; no account yet? Signing in with Google, Microsoft, GitHub or Apple creates one, free for personal use"
     sudo tailscale up && sudo tailscale set --operator="$OPERATOR" && tailscale status >/dev/null 2>&1
 }
 # On a Mac, signing in happens in the Tailscale app: open it and wait, up to 5 minutes, for the
 # person to sign in there.
+tailscale_signed_in() {
+    local cli
+    cli="$(tailscale_cli)" && "$cli" status >/dev/null 2>&1
+}
 mac_tailscale_sign_in() {
-    local cli waited=0
-    did "Opening Tailscale. Sign in there with the same account as on your iPhone; this waits up to 5 minutes"
+    did "Opening Tailscale. Sign in there; no account yet? Signing in with Google, Microsoft, GitHub or Apple creates one, free for personal use"
     open -a Tailscale 2>/dev/null || return 1
-    while [ "$waited" -lt 300 ]; do
-        cli="$(tailscale_cli)" && "$cli" status >/dev/null 2>&1 && return 0
-        sleep 5; waited=$((waited + 5))
-    done
-    return 1
+    wait_for "you to sign in to Tailscale" tailscale_signed_in
 }
 # Without Homebrew: Tailscale's own installer for macOS, checked against its published checksum
 # and Tailscale's Developer ID signature before it is installed (it asks for the password).
@@ -142,10 +156,11 @@ mac_tailscale_pkg_install() {
     name="$(curl -fsSL --max-time 30 "$TAILSCALE_PKGS/?mode=json" | grep -o '"universal-package": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/')"
     case "$name" in Tailscale-*-macos.pkg) ;; *) return 1 ;; esac
     work="$(mktemp -d)"
-    if curl -fsSL --max-time 300 -o "$work/$name" "$TAILSCALE_PKGS/$name" \
+    did "Downloading $name"
+    if curl -fL --progress-bar --max-time 300 -o "$work/$name" "$TAILSCALE_PKGS/$name" \
         && [ "$(shasum -a 256 "$work/$name" | awk '{print $1}')" = "$(curl -fsSL --max-time 30 "$TAILSCALE_PKGS/$name.sha256" | awk '{print $1}')" ] \
         && /usr/sbin/pkgutil --check-signature "$work/$name" | grep -qF "$TAILSCALE_SIGNER" \
-        && sudo /usr/sbin/installer -pkg "$work/$name" -target /; then
+        && sudo -p "Your Mac login password, to install Tailscale: " /usr/sbin/installer -pkg "$work/$name" -target /; then
         status=0
     fi
     rm -rf "$work"
@@ -195,7 +210,7 @@ check_tailscale() {
         if [ "$CHECK_ONLY" = yes ]; then
             todo "Tailscale is not installed; setup would install it (with Homebrew if this Mac has it, else Tailscale's signed installer)"
         elif [ "$HAS_TTY" = no ]; then
-            todo "Tailscale is not installed. Run whistle setup in a terminal, or install it from https://tailscale.com/download, then sign in"
+            todo "Tailscale is not installed. To install it, $OWN_TERMINAL"
         else
             if command -v brew >/dev/null 2>&1; then
                 did "Installing Tailscale with Homebrew (brew install --cask tailscale-app)"
@@ -204,7 +219,7 @@ check_tailscale() {
             fi
             # Without Homebrew, or when Homebrew could not install it: Tailscale's own installer.
             if ! tailscale_cli >/dev/null; then
-                did "Installing Tailscale from tailscale.com (checked against its checksum and Tailscale's signature; it asks for your password)"
+                did "Installing Tailscale from tailscale.com, checked against its checksum and Tailscale's signature. It asks for your Mac login password, because macOS lets only an administrator add Tailscale's network extension; what you type does not show"
                 mac_tailscale_pkg_install
             fi
             if ! tailscale_cli >/dev/null; then
@@ -219,9 +234,9 @@ check_tailscale() {
     elif [ "$CHECK_ONLY" = yes ]; then
         todo "Tailscale is not installed; setup would install it and start signing in"
     elif [ "$HAS_TTY" = no ]; then
-        todo "Tailscale is not installed. Run whistle setup in a terminal, or install it: curl -fsSL https://tailscale.com/install.sh | sh"
+        todo "Tailscale is not installed. To install it, $OWN_TERMINAL"
     else
-        did "Installing Tailscale from https://tailscale.com (it asks for your password)"
+        did "Installing Tailscale from https://tailscale.com. It asks for your password, to install a system package; what you type does not show"
         if ! curl -fsSL https://tailscale.com/install.sh | sh || ! command -v tailscale >/dev/null 2>&1; then
             todo "Tailscale could not be installed. Install it from https://tailscale.com/download/linux, then run whistle setup again"
         elif linux_tailscale_sign_in; then
@@ -233,6 +248,34 @@ check_tailscale() {
     fi
 }
 check_tailscale
+
+# 3a. The tailnet's names and certificates: the phone reaches the relay at an HTTPS address on
+# *.ts.net, which needs MagicDNS and HTTPS certificates on. A new tailnet has MagicDNS on but
+# HTTPS certificates off, and only the account's owner can turn them on, in the admin console.
+TAILSCALE_DNS_ADMIN="https://login.tailscale.com/admin/dns"
+tailnet_https_ready() {
+    local cli status
+    cli="$(tailscale_cli)" || return 1
+    status="$("$cli" status --json 2>/dev/null)" || return 1
+    jq -e '(.Self.DNSName // "" | endswith(".ts.net.")) and ((.CertDomains // []) | length > 0)' <<<"$status" >/dev/null 2>&1
+}
+if [ "$TAILSCALE_READY" = yes ] && tailscale_cli >/dev/null && command -v jq >/dev/null 2>&1; then
+    if tailnet_https_ready; then
+        ok "Tailscale has MagicDNS and HTTPS certificates on"
+    elif [ "$CHECK_ONLY" = yes ] || [ "$HAS_TTY" = no ]; then
+        todo "Tailscale needs MagicDNS and HTTPS certificates on: open $TAILSCALE_DNS_ADMIN, turn on MagicDNS, and under HTTPS Certificates click Enable"
+        TAILSCALE_READY=no
+    else
+        did "One switch in Tailscale: on the page opening now ($TAILSCALE_DNS_ADMIN), turn on MagicDNS if it is off, and under HTTPS Certificates click Enable"
+        if [ "$OS" = Darwin ]; then open "$TAILSCALE_DNS_ADMIN" 2>/dev/null; else xdg-open "$TAILSCALE_DNS_ADMIN" >/dev/null 2>&1 || true; fi
+        if wait_for "HTTPS certificates to be on" tailnet_https_ready; then
+            did "Tailscale has MagicDNS and HTTPS certificates on"
+        else
+            todo "Tailscale still needs MagicDNS and HTTPS certificates on ($TAILSCALE_DNS_ADMIN); turn them on, then run the same command again"
+            TAILSCALE_READY=no
+        fi
+    fi
+fi
 
 default_relay_running() {
     if [ "$OS" = Darwin ]; then
@@ -252,7 +295,7 @@ elif [ ! -x "$RELAY_SCRIPTS/tailscale-setup.sh" ] || [ "$TAILSCALE_READY" = no ]
 elif [ "$CHECK_ONLY" = yes ]; then
     todo "The relay is not running; setup would start it on Tailscale"
 elif [ "$HAS_TTY" = no ]; then
-    todo "The relay is not running; run whistle setup in a terminal to start it on Tailscale"
+    todo "The relay is not running. To start it on Tailscale, $OWN_TERMINAL"
 elif bash "$RELAY_SCRIPTS/tailscale-setup.sh"; then
     did "The relay runs in the background, on Tailscale"
 else
@@ -396,7 +439,7 @@ fi
 # The phone's pairing code for the main Herdr session, drawn in this terminal. It works once,
 # within 10 minutes; showing it again makes a fresh one.
 if [ "$PAIR_NOW" = yes ] && [ "$problems" -eq 0 ]; then
-    printf '\nOn your iPhone, open Whistle and scan this code.\n\n'
+    printf '\nOn your iPhone: install Tailscale from the App Store and sign in with the same account as here, then open Whistle and scan this code.\n\n'
     HERDR_SETUP_MENU=1 bash "$RELAY_SCRIPTS/plugin-setup-link.sh" || { printf 'The pairing code could not be shown. Run: whistle setup --pair\n'; problems=1; }
 fi
 [ "$problems" -eq 0 ]

@@ -15,7 +15,7 @@ Supported: macOS, Linux, and Windows only inside WSL2 (Ubuntu). On Windows, run 
 ## Steps
 
 1. Tell the person the Tailscale steps that are theirs: signing in when the install line asks (in the Tailscale app on a Mac, at a printed link on Linux), and turning on MagicDNS and HTTPS certificates once at https://login.tailscale.com/admin/dns. The install line installs Tailscale itself. Signing in is the person's step; never try to do it for them.
-2. Ask the person to run, in their own terminal (it asks questions only they can answer: their password, a Tailscale sign-in, one confirmation): `curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh`. It installs the `whistle` command, Herdr, the relay and Tailscale if missing, starts the relay on Tailscale, and ends with the pairing code.
+2. Do not run the install line yourself. Its questions (the person's password, a Tailscale sign-in, one confirmation) would be hidden inside your tool, so run by you it asks nothing and only reports. Ask the person to open their own terminal app (Terminal or iTerm on a Mac, not a terminal inside you or your editor) and run: `curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh`. It installs the `whistle` command, Herdr, the relay and Tailscale if missing, starts the relay on Tailscale, and ends with the pairing code.
 3. If it ended with things still to do, read them back to the person one line each; once they are done, the same line runs again.
 4. Confirm with `whistle check`, which only looks. You can run that one yourself.
 5. Then tell the person: open Whistle and point the camera at the code on the laptop's screen. The code works once, within 10 minutes; `whistle setup --pair` shows a fresh one.
