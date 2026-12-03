@@ -17,7 +17,7 @@ whistle mail
 
 ## Private and brief
 
-- Messages travel over Tailscale, encrypted, and only between devices on your own Tailscale account. Never to phones.
+- Messages travel over Tailscale, encrypted, to the other laptop's Whistle relay, which accepts them only from your own Tailscale account. Never to phones, and nothing passes through your Downloads folder.
 - On each computer they sit in a hidden folder only you can read, and are deleted once read, or after 7 days if nobody reads them.
 - Agents never put passwords, keys, tokens or pairing links in a message; sending refuses anything that looks like one.
 

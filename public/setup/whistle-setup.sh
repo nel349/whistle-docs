@@ -43,6 +43,9 @@ RELAY="${HERDR_RELAY_BIN:-${XDG_DATA_HOME:-$HOME/.local/share}/herdr-mobile-rela
 # The relay's own scripts, shipped inside its verified release beside the binary.
 RELAY_SCRIPTS="$(dirname "$RELAY")/relay"
 RELAY_REPO="nel349/herdr-mobile-relay"
+# The oldest relay release that has everything setup relies on: 0.25.3 takes agent-mail from your
+# other computers. An older release is updated; a build of your own (version "dev") is left alone.
+RELAY_MIN="0.25.3"
 WHISTLE_RELAYS="${XDG_CONFIG_HOME:-$HOME/.config}/whistle/relays"
 STATUS_LINE="$HERE/statusline.sh"
 # How to pair a session: the `whistle` command when it is this install, else the script itself.
@@ -140,14 +143,31 @@ fi
 
 # 2. The relay, which the phone talks to. Installed as a Herdr plugin, without its menu:
 # the steps below put it on Tailscale and show the pairing code.
-if [ -x "$RELAY" ]; then
+relay_version() { "$RELAY" version 2>/dev/null | awk 'NR == 1 {print $2}'; }
+# True when the installed relay is a release older than RELAY_MIN.
+relay_outdated() {
+    local v; v="$(relay_version)"
+    printf '%s\n' "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || return 1
+    awk -v a="$v" -v b="$RELAY_MIN" 'BEGIN { split(a, x, "."); split(b, y, "."); for (i = 1; i <= 3; i++) { if (x[i] + 0 < y[i] + 0) exit 0; if (x[i] + 0 > y[i] + 0) exit 1 } exit 1 }'
+}
+if [ -x "$RELAY" ] && relay_outdated; then
+    if [ "$CHECK_ONLY" = yes ]; then
+        todo "The relay $(relay_version) is older than $RELAY_MIN; setup would update it"
+    elif ! command -v herdr >/dev/null 2>&1; then
+        todo "The relay $(relay_version) is older than $RELAY_MIN, and updating it needs Herdr"
+    elif quietly "Updating the relay to the latest release" env HERDR_MOBILE_RELAY_NO_AUTO_SETUP=1 herdr plugin install "$RELAY_REPO" --yes && ! relay_outdated; then
+        did "The relay is updated ($("$RELAY" version 2>/dev/null | head -1))"
+    else
+        todo "The relay could not be updated. Update it: herdr plugin install $RELAY_REPO"
+    fi
+elif [ -x "$RELAY" ]; then
     ok "The relay is installed ($("$RELAY" version 2>/dev/null | head -1))"
 elif [ "$CHECK_ONLY" = yes ]; then
     todo "The relay is not installed; setup would install it"
 elif ! command -v herdr >/dev/null 2>&1; then
     todo "The relay needs Herdr first; run whistle setup again once Herdr is installed"
 else
-    if quietly "Installing the relay ($RELAY_REPO)" env HERDR_MOBILE_RELAY_NO_AUTO_SETUP=1 herdr plugin install -y "$RELAY_REPO" && [ -x "$RELAY" ]; then
+    if quietly "Installing the relay ($RELAY_REPO)" env HERDR_MOBILE_RELAY_NO_AUTO_SETUP=1 herdr plugin install "$RELAY_REPO" --yes && [ -x "$RELAY" ]; then
         did "The relay is installed ($("$RELAY" version 2>/dev/null | head -1))"
     else
         todo "The relay could not be installed. Install it: herdr plugin install $RELAY_REPO"
@@ -434,17 +454,23 @@ fi
 # 4d. agent-mail: agents here message sessions on this computer and on your other computers.
 # On by default; `whistle mail off` turns it off, and setup then leaves it off.
 if [ -x "$HERE/agent-mail.sh" ]; then
-    mail_state=0; "$HERE/agent-mail.sh" check || mail_state=$?
+    mail_state=0; mail_why="$("$HERE/agent-mail.sh" check)" || mail_state=$?
     if [ "$mail_state" -eq 2 ]; then
         ok "Messages between your computers (agent-mail) are off; turn them on with: whistle mail on"
     elif [ "$mail_state" -eq 0 ]; then
-        ok "Agents here can message your other computers (agent-mail); turn it off with: whistle mail off"
+        ok "Agents here can message your other computers, and they can message this one (agent-mail); turn it off with: whistle mail off"
     elif [ "$CHECK_ONLY" = yes ]; then
-        todo "agent-mail is not installed or not current; setup would install it"
-    elif "$HERE/agent-mail.sh" install && "$HERE/agent-mail.sh" check; then
-        did "Agents here can now message your other computers (agent-mail); turn it off with: whistle mail off"
+        if [ "$mail_state" -eq 3 ]; then todo "Your other computers cannot deliver agent-mail here yet: $mail_why"
+        else todo "agent-mail is not installed or not current; setup would install it"; fi
     else
-        todo "agent-mail could not be installed; see the lines above"
+        mail_state=0; "$HERE/agent-mail.sh" install && mail_why="$("$HERE/agent-mail.sh" check)" || mail_state=$?
+        if [ "$mail_state" -eq 0 ]; then
+            did "Agents here can message your other computers, and they can message this one (agent-mail); turn it off with: whistle mail off"
+        elif [ "$mail_state" -eq 3 ]; then
+            todo "agent-mail is installed, but your other computers cannot deliver here yet: $mail_why. Run whistle setup again once that is fixed"
+        else
+            todo "agent-mail could not be installed; see the lines above"
+        fi
     fi
 fi
 

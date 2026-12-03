@@ -1,12 +1,14 @@
 #!/bin/sh
 # Usage: send <to-session>[@<machine>] <from-session> "<subject>" <body-file>
 # Delivers one message to a session's inbox in ~/.agent-mail, a hidden folder only you can read.
-# On this machine it is written in place (temp file, then rename). To another of your machines
-# (its Tailscale name, as `tailscale file cp --targets` lists it), Taildrop carries it under a
-# hidden name, and the other machine's receive puts it in that session's inbox. Messages are for
-# delivery only: the reader deletes each one once read, and unread ones expire (see receive).
+# On this machine it is written in place (temp file, then rename). To another of your computers
+# (its Tailscale name), it is posted to that computer's Whistle relay over the tailnet, which
+# accepts it only from your own Tailscale account and writes it into the session's inbox there.
+# Messages are for delivery only: the reader deletes each one once read, and unread ones expire.
 set -eu
 umask 077
+# The tailnet port where each computer's relay takes mail, and only mail (whistle setup publishes it).
+mail_port=8442
 [ $# -eq 4 ] || { echo "usage: send <to>[@<machine>] <from> <subject> <body-file>" >&2; exit 2; }
 to=$1; from=$2; subject=$3; body=$4
 machine=""
@@ -34,9 +36,11 @@ if [ -n "$machine" ]; then
   [ -n "$here" ] || { echo "Tailscale is not signed in here; it carries mail between machines" >&2; exit 1; }
   # Only to your computers: a phone or tablet would keep the message in its Files app.
   command -v jq >/dev/null 2>&1 || { echo "jq is needed to check the machine; install it (brew install jq, or apt-get install jq)" >&2; exit 1; }
-  os=$("$ts_cli" status --json 2>/dev/null | jq -r --arg m "$machine" '[.Peer[]? | select((.DNSName | split(".")[0]) == ($m | ascii_downcase) or .HostName == $m)][0].OS // empty')
+  status_json=$("$ts_cli" status --json 2>/dev/null)
+  os=$(printf '%s' "$status_json" | jq -r --arg m "$machine" '[.Self, (.Peer[]?)] | map(select((.DNSName | split(".")[0]) == ($m | ascii_downcase) or .HostName == $m)) | .[0].OS // empty')
+  suffix=$(printf '%s' "$status_json" | jq -r '.MagicDNSSuffix // empty')
   case "$os" in
-    "") echo "not sent: $machine is not one of your machines on Tailscale (list them with: $ts_cli file cp --targets)" >&2; exit 1 ;;
+    "") echo "not sent: $machine is not one of your computers on Tailscale (list them with: $ts_cli status)" >&2; exit 1 ;;
     iOS|android|tvOS) echo "not sent: $machine is a phone or tablet ($os); agent-mail goes only to your computers" >&2; exit 1 ;;
   esac
 fi
@@ -59,14 +63,18 @@ if [ -z "$machine" ]; then
   echo "$root/$to/inbox/$name"
   exit 0
 fi
-# The hidden file name carries the inbox it is for: .agent-mail--<to>--<time>-from-<from>@<here>.md
-outbox="$root/.outbox"; mkdir -p "$outbox"
-name=".agent-mail--$to--$ts-from-$from@$here.md"
-write_message > "$outbox/$name"
-if "$ts_cli" file cp "$outbox/$name" "$machine:"; then
-  rm -f "$outbox/$name"
-  echo "sent to $to@$machine"
-else
-  echo "not sent: Tailscale could not deliver to $machine (is it on, and signed in to the same account? list machines with: $ts_cli file cp --targets). The message waits in $outbox until it expires" >&2
-  exit 1
-fi
+# Posted to the other computer's relay, which checks with Tailscale that it comes from your own
+# account.
+port="${AGENT_MAIL_PORT:-$mail_port}"
+work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+jq -n --arg to "$to" --arg from "$from@$here" --arg subject "$subject" --rawfile body "$body" \
+  '{to: $to, from: $from, subject: $subject, body: $body}' > "$work/message.json"
+code=$(curl -sS --connect-timeout 10 --max-time 30 -o "$work/reply.json" -w '%{http_code}' -H 'Content-Type: application/json' \
+  --data-binary @"$work/message.json" "https://$machine.$suffix:$port/mail" 2>"$work/error") || code=000
+said=$(jq -r '.message // empty' "$work/reply.json" 2>/dev/null) || said=""
+case "$code" in
+  201) echo "sent to $to@$machine" ;;
+  000) echo "not sent: $machine did not answer ($(tr -d '\n' < "$work/error")). Is it on, awake and on Tailscale? If so, run the Whistle install line there once: it sets up the relay that receives mail." >&2; exit 1 ;;
+  404) echo "not sent: ${said:-$machine does not accept mail yet}. On $machine, run the Whistle install line once: it sets up agent-mail and a relay that receives it." >&2; exit 1 ;;
+  *) echo "not sent ($code): ${said:-no reason given}" >&2; exit 1 ;;
+esac
