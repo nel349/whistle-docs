@@ -1,0 +1,72 @@
+#!/bin/sh
+# Usage: send <to-session>[@<machine>] <from-session> "<subject>" <body-file>
+# Delivers one message to a session's inbox in ~/.agent-mail, a hidden folder only you can read.
+# On this machine it is written in place (temp file, then rename). To another of your machines
+# (its Tailscale name, as `tailscale file cp --targets` lists it), Taildrop carries it under a
+# hidden name, and the other machine's receive puts it in that session's inbox. Messages are for
+# delivery only: the reader deletes each one once read, and unread ones expire (see receive).
+set -eu
+umask 077
+[ $# -eq 4 ] || { echo "usage: send <to>[@<machine>] <from> <subject> <body-file>" >&2; exit 2; }
+to=$1; from=$2; subject=$3; body=$4
+machine=""
+case "$to" in *@*) machine=${to#*@}; to=${to%%@*};; esac
+case "$to$from$machine" in */*|*..*|*@*) echo "session and machine names may not contain / .. or a second @" >&2; exit 2;; esac
+case "$to$from" in *--*) echo "session names may not contain --" >&2; exit 2;; esac
+[ -n "$to" ] || { echo "no session name before @" >&2; exit 2; }
+[ -f "$body" ] || { echo "no body file: $body" >&2; exit 2; }
+# Mail carries summaries and file paths, never secrets: refuse a body that looks like one.
+secret='-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20}|sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{32,}|xox[abposr]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.|[#&?]setup=[0-9a-f]{16,}|tskey-[A-Za-z0-9-]{10,}|npm_[A-Za-z0-9]{36}'
+# Exit 1 is "no match"; a match (0) or a failed check (2) both refuse, so the check fails closed.
+found=0; grep -Eq -e "$secret" "$body" || found=$?
+if [ "$found" -ne 1 ]; then
+  echo "not sent: the message looks like it holds a secret (a key, token or pairing link), or could not be checked. Mail carries summaries and file paths only; point to where the secret is kept instead." >&2
+  exit 3
+fi
+root="${AGENT_MAIL_HOME:-$HOME/.agent-mail}"
+bin=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$root" && chmod 700 "$root"
+ts=$(date -u +%Y-%m-%dT%H%M%SZ)
+here=""
+if [ -n "$machine" ]; then
+  ts_cli=$("$bin/tailscale-cli") || { echo "Tailscale is not installed here; it carries mail between machines" >&2; exit 1; }
+  here=$("$ts_cli" status --json 2>/dev/null | sed -n 's/.*"DNSName": *"\([^".]*\)\..*/\1/p' | head -1)
+  [ -n "$here" ] || { echo "Tailscale is not signed in here; it carries mail between machines" >&2; exit 1; }
+  # Only to your computers: a phone or tablet would keep the message in its Files app.
+  command -v jq >/dev/null 2>&1 || { echo "jq is needed to check the machine; install it (brew install jq, or apt-get install jq)" >&2; exit 1; }
+  os=$("$ts_cli" status --json 2>/dev/null | jq -r --arg m "$machine" '[.Peer[]? | select((.DNSName | split(".")[0]) == ($m | ascii_downcase) or .HostName == $m)][0].OS // empty')
+  case "$os" in
+    "") echo "not sent: $machine is not one of your machines on Tailscale (list them with: $ts_cli file cp --targets)" >&2; exit 1 ;;
+    iOS|android|tvOS) echo "not sent: $machine is a phone or tablet ($os); agent-mail goes only to your computers" >&2; exit 1 ;;
+  esac
+fi
+write_message() {
+  echo "---"
+  if [ -n "$machine" ]; then echo "from: $from@$here"; echo "to: $to@$machine"; else echo "from: $from"; echo "to: $to"; fi
+  echo "subject: $subject"
+  echo "sent: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  if [ -n "$machine" ]; then echo "reply-to: $from@$here"; else echo "reply-to: $from"; fi
+  echo "---"
+  echo
+  cat "$body"
+}
+if [ -z "$machine" ]; then
+  mkdir -p "$root/$to/inbox"
+  name="$ts-from-$from.md"
+  tmp="$root/$to/.tmp-$name"
+  write_message > "$tmp"
+  mv "$tmp" "$root/$to/inbox/$name"
+  echo "$root/$to/inbox/$name"
+  exit 0
+fi
+# The hidden file name carries the inbox it is for: .agent-mail--<to>--<time>-from-<from>@<here>.md
+outbox="$root/.outbox"; mkdir -p "$outbox"
+name=".agent-mail--$to--$ts-from-$from@$here.md"
+write_message > "$outbox/$name"
+if "$ts_cli" file cp "$outbox/$name" "$machine:"; then
+  rm -f "$outbox/$name"
+  echo "sent to $to@$machine"
+else
+  echo "not sent: Tailscale could not deliver to $machine (is it on, and signed in to the same account? list machines with: $ts_cli file cp --targets). The message waits in $outbox until it expires" >&2
+  exit 1
+fi

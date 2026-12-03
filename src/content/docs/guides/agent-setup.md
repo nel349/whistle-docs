@@ -19,4 +19,4 @@ The agent checks what is there, tells you the Tailscale steps that are yours, an
 
 ## What the guide tells the agent
 
-The [agent guide](/whistle-docs/agent-guide.md) is plain Markdown, written for agents: the same steps as [Install on the laptop](/whistle-docs/start/install/), plus rules. The main one is that the pairing link is a secret: the agent never prints or repeats it, and the code on your screen is the only place it appears.
+The [agent guide](/whistle-docs/agent-guide.md) is plain Markdown, written for agents: an index of [runbooks](/whistle-docs/guides/runbooks/), one per job, plus rules. The main one is that the pairing link is a secret: the agent never prints or repeats it, and the code on your screen is the only place it appears.

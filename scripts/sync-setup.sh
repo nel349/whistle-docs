@@ -12,7 +12,7 @@ SITE="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="${WHISTLE_REPO:-$SITE/../whistle}"
 REF="${WHISTLE_REF:-HEAD}"
 OUT="$SITE/public/setup"
-FILES=(whistle whistle-setup.sh add-herdr-session.sh statusline.sh)
+FILES=(whistle whistle-setup.sh add-herdr-session.sh statusline.sh agent-mail.sh agent-mail-send agent-mail-receive agent-mail-watch agent-mail-tailscale-cli agent-mail-SKILL.md)
 
 read_file() {
     if [ "$REF" = worktree ]; then cat "$REPO/setup/$1"; else git -C "$REPO" show "$REF:setup/$1"; fi

@@ -431,6 +431,23 @@ if [ -x "$HERE/sync-skills.sh" ]; then
     fi
 fi
 
+# 4d. agent-mail: agents here message sessions on this computer and on your other computers.
+# On by default; `whistle mail off` turns it off, and setup then leaves it off.
+if [ -x "$HERE/agent-mail.sh" ]; then
+    mail_state=0; "$HERE/agent-mail.sh" check || mail_state=$?
+    if [ "$mail_state" -eq 2 ]; then
+        ok "Messages between your computers (agent-mail) are off; turn them on with: whistle mail on"
+    elif [ "$mail_state" -eq 0 ]; then
+        ok "Agents here can message your other computers (agent-mail); turn it off with: whistle mail off"
+    elif [ "$CHECK_ONLY" = yes ]; then
+        todo "agent-mail is not installed or not current; setup would install it"
+    elif "$HERE/agent-mail.sh" install && "$HERE/agent-mail.sh" check; then
+        did "Agents here can now message your other computers (agent-mail); turn it off with: whistle mail off"
+    else
+        todo "agent-mail could not be installed; see the lines above"
+    fi
+fi
+
 # 5. Each Herdr session: its detection rules current, and a relay of its own.
 if command -v herdr >/dev/null 2>&1; then
     while read -r name status _; do

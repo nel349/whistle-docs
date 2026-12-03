@@ -28,6 +28,8 @@ export default defineConfig({
 					items: [
 						{ label: 'Add another Herdr session', slug: 'guides/another-session' },
 						{ label: 'Let your agent set it up', slug: 'guides/agent-setup' },
+						{ label: 'Runbooks for agents', slug: 'guides/runbooks' },
+						{ label: 'Messages between your computers', slug: 'guides/messages' },
 						{ label: 'Using Whistle', slug: 'guides/using' },
 						{ label: 'Windows (WSL2)', slug: 'guides/windows' },
 					],

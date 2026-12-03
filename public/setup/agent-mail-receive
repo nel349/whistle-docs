@@ -1,0 +1,44 @@
+#!/bin/sh
+# Usage: receive
+# Moves mail sent from your other machines with Taildrop into ~/.agent-mail/<session>/inbox/, and
+# deletes messages nobody read within AGENT_MAIL_KEEP_DAYS days (default 7): mail is for delivery,
+# not a record. Taildrop only carries files between devices of the same Tailscale account. Files
+# that are not agent-mail are left for you, in Downloads. Safe to run often, from several sessions.
+set -u
+umask 077
+root="${AGENT_MAIL_HOME:-$HOME/.agent-mail}"
+keep_days="${AGENT_MAIL_KEEP_DAYS:-7}"
+bin=$(cd "$(dirname "$0")" && pwd)
+staging="$root/.taildrop"; mkdir -p "$staging" && chmod 700 "$root"
+route() {
+  f=$1
+  base=$(basename "$f")
+  rest=${base#.}; rest=${rest#agent-mail--}
+  to=${rest%%--*}
+  name=${rest#*--}
+  case "$to$name" in */*|*..*|"") return;; esac
+  [ -n "$to" ] && [ "$name" != "$rest" ] || return
+  mkdir -p "$root/$to/inbox"
+  chmod 600 "$f" 2>/dev/null
+  mv "$f" "$root/$to/inbox/$name" 2>/dev/null
+}
+# Taildrop cannot hand over only agent-mail files, so collect what it holds into the private
+# staging folder, route agent-mail, and put anything else in Downloads, where Tailscale puts it anyway.
+if ts_cli=$("$bin/tailscale-cli"); then
+  "$ts_cli" file get --conflict=rename "$staging" >/dev/null 2>&1 || true
+fi
+for f in "$staging"/* "$staging"/.agent-mail--*.md; do
+  [ -e "$f" ] || continue
+  case "$(basename "$f")" in
+    agent-mail--*.md|.agent-mail--*.md) route "$f" ;;
+    *) mkdir -p "$HOME/Downloads" && mv "$f" "$HOME/Downloads/" 2>/dev/null ;;
+  esac
+done
+# The Mac app saves received files straight to Downloads.
+for f in "$HOME/Downloads"/.agent-mail--*.md "$HOME/Downloads"/agent-mail--*.md; do
+  [ -e "$f" ] || continue
+  route "$f"
+done
+# Unread and undelivered messages expire.
+find "$root" -mindepth 2 \( -path '*/inbox/*' -o -path '*/.outbox/*' -o -path '*/.taildrop/*' \) -type f -mtime +"$keep_days" -exec rm -f {} + 2>/dev/null
+exit 0

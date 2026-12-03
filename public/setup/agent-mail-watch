@@ -1,0 +1,21 @@
+#!/bin/sh
+# Usage: watch <session>
+# Prints "NEW <path>" once for each message in ~/.agent-mail/<session>/inbox/, including ones already
+# waiting, and collects mail from your other machines (receive) as it goes.
+set -u
+umask 077
+root="${AGENT_MAIL_HOME:-$HOME/.agent-mail}"
+bin=$(cd "$(dirname "$0")" && pwd)
+inbox="$root/$1/inbox"
+mkdir -p "$inbox" && chmod 700 "$root"
+seen=""
+while true; do
+  "$bin/receive" 2>/dev/null
+  for f in "$inbox"/*.md; do
+    [ -e "$f" ] || continue
+    case " $seen " in *" $f "*) continue;; esac
+    seen="$seen $f"
+    echo "NEW $f"
+  done
+  sleep 2
+done

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Prints the Tailscale command: on PATH, or inside the Mac app. Fails if there is none.
+for c in "$(command -v tailscale 2>/dev/null)" /Applications/Tailscale.app/Contents/MacOS/Tailscale "$HOME/Applications/Tailscale.app/Contents/MacOS/Tailscale"; do
+  [ -n "$c" ] && [ -x "$c" ] && { echo "$c"; exit 0; }
+done
+exit 1
