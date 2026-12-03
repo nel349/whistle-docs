@@ -5,7 +5,7 @@ description: Every subcommand, and where it keeps its files.
 
 | Command | What it does |
 |---|---|
-| `whistle setup` | Installs Herdr and the relay if they are missing, signs in to Tailscale on Linux, starts the relay on Tailscale, and fixes what it safely can, then says what it found and changed. Safe to run again. |
+| `whistle setup` | Installs Herdr and the relay if they are missing, installs Tailscale and waits while you sign in, starts the relay on Tailscale, and fixes what it safely can, then says what it found and changed. Safe to run again. |
 | `whistle setup --pair` | The same, then shows the phone's pairing code for your main Herdr. The install line runs this. |
 | `whistle check` | Only looks: says what is missing, changes nothing. |
 | `whistle pair [session]` | Gives a Herdr session its own relay and shows its pairing code. Run it from a pane inside that session, or name the session. |

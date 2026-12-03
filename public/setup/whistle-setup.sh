@@ -8,8 +8,9 @@
 #   whistle-setup.sh --pair    the same, then shows the phone's pairing code when all is ready
 #   whistle-setup.sh --check   only check; nothing is changed
 #
-# What it cannot do for you, it says how to do: installing Tailscale on a Mac or Windows, and
-# signing in to Tailscale, which is the person's own step.
+# Tailscale is installed with Homebrew on a Mac that has it, else with Tailscale's signed installer,
+# and with Tailscale's install script on Linux. What it cannot do for you, it says how to do:
+# installing Tailscale on Windows, and signing in to Tailscale, which is the person's own step.
 set -uo pipefail
 
 CHECK_ONLY=no
@@ -120,11 +121,44 @@ linux_tailscale_sign_in() {
     did "Signing this machine in to Tailscale. Open the link below and sign in with the same account as on your iPhone"
     sudo tailscale up && sudo tailscale set --operator="$OPERATOR" && tailscale status >/dev/null 2>&1
 }
+# On a Mac, signing in happens in the Tailscale app: open it and wait, up to 5 minutes, for the
+# person to sign in there.
+mac_tailscale_sign_in() {
+    local cli waited=0
+    did "Opening Tailscale. Sign in there with the same account as on your iPhone; this waits up to 5 minutes"
+    open -a Tailscale 2>/dev/null || return 1
+    while [ "$waited" -lt 300 ]; do
+        cli="$(tailscale_cli)" && "$cli" status >/dev/null 2>&1 && return 0
+        sleep 5; waited=$((waited + 5))
+    done
+    return 1
+}
+# Without Homebrew: Tailscale's own installer for macOS, checked against its published checksum
+# and Tailscale's Developer ID signature before it is installed (it asks for the password).
+TAILSCALE_PKGS="https://pkgs.tailscale.com/stable"
+TAILSCALE_SIGNER="Developer ID Installer: Tailscale Inc. (W5364U7YZB)"
+mac_tailscale_pkg_install() {
+    local name work status=1
+    name="$(curl -fsSL --max-time 30 "$TAILSCALE_PKGS/?mode=json" | grep -o '"universal-package": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/')"
+    case "$name" in Tailscale-*-macos.pkg) ;; *) return 1 ;; esac
+    work="$(mktemp -d)"
+    if curl -fsSL --max-time 300 -o "$work/$name" "$TAILSCALE_PKGS/$name" \
+        && [ "$(shasum -a 256 "$work/$name" | awk '{print $1}')" = "$(curl -fsSL --max-time 30 "$TAILSCALE_PKGS/$name.sha256")" ] \
+        && pkgutil --check-signature "$work/$name" | grep -qF "$TAILSCALE_SIGNER" \
+        && sudo installer -pkg "$work/$name" -target /; then
+        status=0
+    fi
+    rm -rf "$work"
+    return "$status"
+}
 check_tailscale() {
     local cli
     if cli="$(tailscale_cli)"; then
         if "$cli" status >/dev/null 2>&1; then
             ok "Tailscale is signed in"
+            TAILSCALE_READY=yes
+        elif [ "$OS" = Darwin ] && [ "$CHECK_ONLY" = no ] && [ "$HAS_TTY" = yes ] && mac_tailscale_sign_in; then
+            did "Tailscale is signed in"
             TAILSCALE_READY=yes
         elif [ "$OS" = Darwin ]; then
             todo "Tailscale is installed but not signed in. Open Tailscale and sign in, with the same account as on the iPhone, then run whistle setup again"
@@ -158,7 +192,27 @@ check_tailscale() {
     fi
 
     if [ "$OS" = Darwin ]; then
-        todo "Tailscale is not installed. Install it from https://tailscale.com/download and sign in, on this Mac and on the iPhone, then run whistle setup again"
+        if [ "$CHECK_ONLY" = yes ]; then
+            todo "Tailscale is not installed; setup would install it (with Homebrew if this Mac has it, else Tailscale's signed installer)"
+        elif [ "$HAS_TTY" = no ]; then
+            todo "Tailscale is not installed. Run whistle setup in a terminal, or install it from https://tailscale.com/download, then sign in"
+        else
+            if command -v brew >/dev/null 2>&1; then
+                did "Installing Tailscale with Homebrew (brew install --cask tailscale-app)"
+                brew install --cask tailscale-app
+            else
+                did "Installing Tailscale from tailscale.com (checked against its checksum and Tailscale's signature; it asks for your password)"
+                mac_tailscale_pkg_install
+            fi
+            if ! tailscale_cli >/dev/null; then
+                todo "Tailscale could not be installed. Install it from https://tailscale.com/download, then run whistle setup again"
+            elif mac_tailscale_sign_in; then
+                did "Tailscale is installed and signed in"
+                TAILSCALE_READY=yes
+            else
+                todo "Tailscale is installed but not signed in. Open Tailscale and sign in, with the same account as on the iPhone, then run whistle setup again"
+            fi
+        fi
     elif [ "$CHECK_ONLY" = yes ]; then
         todo "Tailscale is not installed; setup would install it and start signing in"
     elif [ "$HAS_TTY" = no ]; then

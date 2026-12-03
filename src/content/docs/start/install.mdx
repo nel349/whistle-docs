@@ -7,12 +7,10 @@ On Windows, open Ubuntu on WSL2 first and run the line inside it. [Windows (WSL2
 
 ## Before you start: Tailscale
 
-Tailscale is the private network between the phone and the laptop. Two things in it are yours to do, because they need your account:
+Tailscale is the private network between the phone and the laptop. The line below installs it if it is missing; what needs your account is yours to do:
 
-- **On a Mac**, install the Tailscale app from [tailscale.com/download](https://tailscale.com/download) and sign in. On Linux, the line below installs it and gives you a link to sign in.
-- In the [Tailscale admin console](https://login.tailscale.com/admin/dns), turn on MagicDNS and HTTPS certificates.
-
-Sign in on the iPhone too, with the same account.
+- **Sign in** when it asks: in the Tailscale app on a Mac, or at the link it prints on Linux. Sign in on the iPhone too, with the same account.
+- In the [Tailscale admin console](https://login.tailscale.com/admin/dns), turn on MagicDNS and HTTPS certificates, once.
 
 ## The one line
 
@@ -25,7 +23,7 @@ It:
 1. installs the `whistle` command, checking every file against its published checksum;
 2. installs Herdr, if you do not have it;
 3. installs the relay as a Herdr plugin;
-4. on Linux, installs Tailscale if it is missing and starts signing in (it asks for your password, and you sign in at the link it prints);
+4. installs Tailscale if it is missing and waits while you sign in: on a Mac with Homebrew if you have it, else Tailscale's signed installer; on Linux, Tailscale's install script (it asks for your password);
 5. starts the relay in the background on Tailscale, so it comes back after a restart (it asks you to confirm once);
 6. sets Claude's status line, so the phone can show how full a session is;
 7. shows the phone's pairing code.
