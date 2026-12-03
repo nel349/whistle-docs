@@ -15,7 +15,8 @@ usage() {
     cat <<'USAGE'
 whistle: connect the Herdr sessions on this laptop to the Whistle app on your iPhone.
 
-  whistle setup            check everything the phone needs and fix what it safely can
+  whistle setup            install and start what the phone needs, and fix what it safely can
+                           (--pair: then show the pairing code; --check: only look)
   whistle check            only look: say what is missing, change nothing
   whistle pair [session]   give a Herdr session its own relay and show its pairing code
                            (run it from a pane inside that session, or name the session)
@@ -30,7 +31,7 @@ case "${1:-help}" in
     setup) shift; exec "$HERE/whistle-setup.sh" "$@" ;;
     check) shift; exec "$HERE/whistle-setup.sh" --check "$@" ;;
     pair) shift; exec "$HERE/add-herdr-session.sh" "$@" ;;
-    update) curl -fsSL "$INSTALL_URL" | sh ;;
+    update) curl -fsSL "$INSTALL_URL" | WHISTLE_INSTALL_ONLY=1 sh ;;
     version|--version|-v) cat "$HERE/VERSION" 2>/dev/null || echo "unknown (not installed by install.sh)" ;;
     help|--help|-h) usage ;;
     *) printf 'whistle: unknown command %s\n\n' "$1" >&2; usage >&2; exit 2 ;;

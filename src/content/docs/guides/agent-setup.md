@@ -9,12 +9,12 @@ Your coding agent can do the laptop side for you. Open a session of Claude Code,
 Set up Whistle on this laptop so I can use my coding agents from my iPhone. Read https://nel349.github.io/whistle-docs/agent-guide.md and follow it step by step.
 ```
 
-The agent checks what is installed, installs what is missing, runs `whistle setup`, and opens a pairing code for you to scan.
+The agent checks what is there, tells you the Tailscale steps that are yours, and gives you the [one install line](/whistle-docs/start/install/) to run in your own terminal, since it asks for your password and a confirmation. Afterwards it confirms with `whistle check`.
 
 ## What only you can do
 
 - **Sign in to Tailscale**, on the laptop and on the phone. An agent cannot sign in for you.
-- **Choose Always on Tailscale** in the relay's setup menu when it opens.
+- **Run the install line** in your terminal, and confirm once when it asks to start the relay on Tailscale.
 - **Scan the code** with Whistle.
 
 ## What the guide tells the agent

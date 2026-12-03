@@ -1,12 +1,15 @@
 #!/usr/bin/env sh
-# Installs the `whistle` command on a laptop: Whistle's setup scripts, kept in one place so the
-# status line Claude is told to run stays where it was put.
+# Sets up a laptop for Whistle in one line:
 #
 #   curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh
 #
-# Every file is checked against the published SHA256SUMS before anything is replaced. Run it
-# again at any time to update. It installs nothing else: `whistle setup` then checks Herdr, the
-# relay and Tailscale and says what is missing.
+# It installs the `whistle` command, then runs `whistle setup --pair`: that installs Herdr and the
+# relay if they are missing, signs in to Tailscale on Linux, starts the relay on Tailscale, and
+# ends with the phone's pairing code. Signing in to Tailscale is the person's own step; on a Mac,
+# so is installing the Tailscale app. Run the line again at any time: what is right is left alone.
+#
+# Every file is checked against the published SHA256SUMS before anything is replaced.
+# WHISTLE_INSTALL_ONLY=1 installs or updates the command and stops there.
 set -eu
 umask 022
 
@@ -54,6 +57,15 @@ ln -sf "$HOME_DIR/whistle" "$BIN_DIR/whistle"
 
 say "Installed whistle $(cat "$HOME_DIR/VERSION") in $HOME_DIR"
 case ":$PATH:" in
-    *":$BIN_DIR:"*) say "Next: run  whistle setup" ;;
-    *) say "Add $BIN_DIR to your PATH, then run  whistle setup  (or run  $BIN_DIR/whistle setup  now)" ;;
+    *":$BIN_DIR:"*) ;;
+    *) say "Add $BIN_DIR to your PATH to run  whistle  by name (until then: $BIN_DIR/whistle)" ;;
 esac
+[ "${WHISTLE_INSTALL_ONLY:-}" = 1 ] && exit 0
+
+say ""
+# Piped from curl, this script's input is the download itself: setup asks its questions on the
+# terminal instead, when there is one.
+if (exec </dev/tty) 2>/dev/null; then
+    exec "$HOME_DIR/whistle" setup --pair </dev/tty
+fi
+exec "$HOME_DIR/whistle" setup

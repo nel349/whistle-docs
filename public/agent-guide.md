@@ -14,16 +14,12 @@ Supported: macOS, Linux, and Windows only inside WSL2 (Ubuntu). On Windows, run 
 
 ## Steps
 
-1. Check what is there: `herdr --version`, `tailscale status`, `command -v whistle`.
-2. If Herdr is missing: `curl -fsSL https://herdr.dev/install.sh | sh`
-3. If Tailscale is missing or signed out, tell the person. On a Mac they install the app from https://tailscale.com/download and sign in themselves. On Linux or WSL2: `curl -fsSL https://tailscale.com/install.sh | sh`, then `sudo tailscale up` (the person signs in through the link it prints), then `sudo tailscale set --operator=$USER`. Signing in is the person's step; never try to do it for them.
-4. Install the relay: `herdr plugin install nel349/herdr-mobile-relay`. Its setup menu is interactive: tell the person to choose **Always on Tailscale** and keep the offered port.
-5. Install the whistle command: `curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh`. If `~/.local/bin` is not on PATH, use `~/.local/bin/whistle`.
-6. Run `whistle setup`. Report what it found and changed. If it lists something only the person can do, say it in one line each.
-7. Pair the phone:
-   - For the main Herdr session: `herdr plugin action invoke setup-link --plugin herdr-mobile-relay.events`
-   - For a named Herdr session: `whistle pair <session>`, or `whistle pair` from a pane inside it. On Linux and WSL2 it draws the code in the terminal; do not copy or repeat it, and if it prints a link instead, tell the person to open it on the phone without repeating it yourself.
-   Then tell the person: open Whistle and point the camera at the code on the laptop's screen (for another session: session switcher, then **Add another**). The code works once, within 10 minutes; run the command again for a fresh one.
+1. Tell the person the two Tailscale steps that are theirs: on a Mac, install the Tailscale app from https://tailscale.com/download and sign in; and in https://login.tailscale.com/admin/dns turn on MagicDNS and HTTPS certificates. Signing in is the person's step; never try to do it for them.
+2. Ask the person to run, in their own terminal (it asks questions only they can answer: their password on Linux, a Tailscale sign-in link, one confirmation): `curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh`. It installs the `whistle` command, Herdr and the relay if missing, Tailscale on Linux, starts the relay on Tailscale, and ends with the pairing code.
+3. If it ended with things still to do, read them back to the person one line each; once they are done, the same line runs again.
+4. Confirm with `whistle check`, which only looks. You can run that one yourself.
+5. Then tell the person: open Whistle and point the camera at the code on the laptop's screen. The code works once, within 10 minutes; `whistle setup --pair` shows a fresh one.
+6. For a named Herdr session (`herdr --session work`): `whistle pair <session>`, or `whistle pair` from a pane inside it; on the phone, session switcher, then **Add another**.
 
 ## Rules for you
 
