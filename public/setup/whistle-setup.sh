@@ -287,6 +287,18 @@ default_relay_running() {
     fi
 }
 
+# The relay's scripts are run here as Herdr runs them for its menu: told where the plugin keeps
+# its settings, which Herdr names in `herdr plugin list`, and which Herdr to use. Without that they
+# would write their settings inside the verified release, which is read-only.
+relay_plugin_env() {
+    local config
+    config="$(herdr plugin list 2>/dev/null | awk '/herdr-mobile-relay\.events/ {found=1} found && $1 == "config:" {print $2; exit}')"
+    [ -n "$config" ] || config="${XDG_CONFIG_HOME:-$HOME/.config}/herdr/plugins/config/herdr-mobile-relay.events"
+    export HERDR_PLUGIN_CONFIG_DIR="$config"
+    export HERDR_PLUGIN_ID="herdr-mobile-relay.events"
+    HERDR_BIN_PATH="$(command -v herdr)" && export HERDR_BIN_PATH
+}
+
 # 3b. The relay running in the background, on Tailscale, for the main Herdr session.
 if default_relay_running; then
     ok "The relay runs in the background"
@@ -296,7 +308,7 @@ elif [ "$CHECK_ONLY" = yes ]; then
     todo "The relay is not running; setup would start it on Tailscale"
 elif [ "$HAS_TTY" = no ]; then
     todo "The relay is not running. To start it on Tailscale, $OWN_TERMINAL"
-elif bash "$RELAY_SCRIPTS/tailscale-setup.sh"; then
+elif (relay_plugin_env && bash "$RELAY_SCRIPTS/tailscale-setup.sh"); then
     did "The relay runs in the background, on Tailscale"
 else
     todo "The relay did not start on Tailscale; see the lines above, then run whistle setup again"
@@ -440,6 +452,6 @@ fi
 # within 10 minutes; showing it again makes a fresh one.
 if [ "$PAIR_NOW" = yes ] && [ "$problems" -eq 0 ]; then
     printf '\nOn your iPhone: install Tailscale from the App Store and sign in with the same account as here, then open Whistle and scan this code.\n\n'
-    HERDR_SETUP_MENU=1 bash "$RELAY_SCRIPTS/plugin-setup-link.sh" || { printf 'The pairing code could not be shown. Run: whistle setup --pair\n'; problems=1; }
+    (relay_plugin_env && HERDR_SETUP_MENU=1 bash "$RELAY_SCRIPTS/plugin-setup-link.sh") || { printf 'The pairing code could not be shown. Run: whistle setup --pair\n'; problems=1; }
 fi
 [ "$problems" -eq 0 ]
