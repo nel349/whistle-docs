@@ -44,8 +44,9 @@ RELAY="${HERDR_RELAY_BIN:-${XDG_DATA_HOME:-$HOME/.local/share}/herdr-mobile-rela
 RELAY_SCRIPTS="$(dirname "$RELAY")/relay"
 RELAY_REPO="nel349/herdr-mobile-relay"
 # The oldest relay release that has everything setup relies on: 0.25.3 takes agent-mail from your
-# other computers. An older release is updated; a build of your own (version "dev") is left alone.
-RELAY_MIN="0.25.3"
+# other computers, 0.25.5 shows agy's permission questions on the phone when it is fitted to it.
+# An older release is updated; a build of your own (version "dev") is left alone.
+RELAY_MIN="0.25.5"
 WHISTLE_RELAYS="${XDG_CONFIG_HOME:-$HOME/.config}/whistle/relays"
 STATUS_LINE="$HERE/statusline.sh"
 # How to pair a session: the `whistle` command when it is this install, else the script itself.
