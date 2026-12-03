@@ -1,0 +1,54 @@
+---
+title: Install on the laptop
+description: Herdr, Tailscale, the relay, and the whistle command.
+---
+
+import { Tabs, TabItem, Steps } from '@astrojs/starlight/components';
+
+On Windows, open Ubuntu on WSL2 first and run every command below inside it. [Windows (WSL2)](/whistle-docs/guides/windows/) covers the one-time WSL2 setup.
+
+<Steps>
+
+1. **Install Herdr**, if you do not have it yet.
+
+   ```sh
+   curl -fsSL https://herdr.dev/install.sh | sh
+   ```
+
+2. **Install Tailscale and sign in.** On a Mac, install the Tailscale app from [tailscale.com/download](https://tailscale.com/download) and sign in. On Linux or WSL2:
+
+   ```sh
+   curl -fsSL https://tailscale.com/install.sh | sh
+   sudo tailscale up
+   sudo tailscale set --operator=$USER
+   ```
+
+   In the [Tailscale admin console](https://login.tailscale.com/admin/dns), turn on MagicDNS and HTTPS certificates.
+
+3. **Install the relay** as a Herdr plugin.
+
+   ```sh
+   herdr plugin install nel349/herdr-mobile-relay
+   ```
+
+   When its setup menu opens, choose **Always on Tailscale** and keep the port it offers. The relay then runs in the background and starts again with the laptop.
+
+4. **Install the whistle command.**
+
+   ```sh
+   curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh
+   ```
+
+   It puts the command in `~/.local/bin/whistle` and its files in `~/.local/share/whistle`. Every file is checked against its published checksum before anything is replaced.
+
+5. **Run setup.**
+
+   ```sh
+   whistle setup
+   ```
+
+   It checks each piece the phone needs, fixes what it safely can, and says what it found and what it changed. Run it again at any time: what is already right is left alone. To only look, without changing anything, run `whistle check`.
+
+</Steps>
+
+Next: [pair your phone](/whistle-docs/start/pair/).

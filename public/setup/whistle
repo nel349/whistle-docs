@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# The `whistle` command on the laptop: one name for Whistle's setup scripts.
+set -euo pipefail
+
+# The folder this command really lives in, following the link put on PATH.
+SELF="${BASH_SOURCE[0]}"
+while [ -L "$SELF" ]; do
+    target="$(readlink "$SELF")"
+    case "$target" in /*) SELF="$target" ;; *) SELF="$(dirname "$SELF")/$target" ;; esac
+done
+HERE="$(cd "$(dirname "$SELF")" && pwd)"
+INSTALL_URL="${WHISTLE_INSTALL_URL:-https://nel349.github.io/whistle-docs/install.sh}"
+
+usage() {
+    cat <<'USAGE'
+whistle: connect the Herdr sessions on this laptop to the Whistle app on your iPhone.
+
+  whistle setup            check everything the phone needs and fix what it safely can
+  whistle check            only look: say what is missing, change nothing
+  whistle pair [session]   give a Herdr session its own relay and show its pairing code
+                           (run it from a pane inside that session, or name the session)
+  whistle update           install the latest version of this command
+  whistle version          the version installed
+
+Docs: https://nel349.github.io/whistle-docs/
+USAGE
+}
+
+case "${1:-help}" in
+    setup) shift; exec "$HERE/whistle-setup.sh" "$@" ;;
+    check) shift; exec "$HERE/whistle-setup.sh" --check "$@" ;;
+    pair) shift; exec "$HERE/add-herdr-session.sh" "$@" ;;
+    update) curl -fsSL "$INSTALL_URL" | sh ;;
+    version|--version|-v) cat "$HERE/VERSION" 2>/dev/null || echo "unknown (not installed by install.sh)" ;;
+    help|--help|-h) usage ;;
+    *) printf 'whistle: unknown command %s\n\n' "$1" >&2; usage >&2; exit 2 ;;
+esac

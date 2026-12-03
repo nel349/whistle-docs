@@ -1,0 +1,36 @@
+---
+title: Whistle
+description: Read and answer the coding agents on your laptop from your iPhone.
+template: splash
+hero:
+  tagline: Read and answer the coding agents running on your laptop, from your iPhone. Approve a command, answer a question, send the next prompt, wherever you are.
+  actions:
+    - text: Get started
+      link: /whistle-docs/start/what-you-need/
+      icon: right-arrow
+    - text: Let your agent set it up
+      link: /whistle-docs/guides/agent-setup/
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## Set up in three steps
+
+<CardGrid>
+	<Card title="1. Install on the laptop" icon="laptop">
+		Herdr, Tailscale and the relay, then one line for the `whistle` command. [Install](/whistle-docs/start/install/)
+	</Card>
+	<Card title="2. Scan once" icon="seti:image">
+		The laptop shows a code. Point Whistle's camera at it. Nothing is typed, no address is copied. [Pair your phone](/whistle-docs/start/pair/)
+	</Card>
+	<Card title="3. Use it" icon="comment">
+		Your sessions as an inbox, each one as a chat, with its plan pinned at the top. [Using Whistle](/whistle-docs/guides/using/)
+	</Card>
+</CardGrid>
+
+```sh
+curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh
+```
+
+Whistle works with Claude Code sessions running in [Herdr](https://herdr.dev), on macOS, Linux, and Windows through WSL2. Antigravity CLI support is in testing.

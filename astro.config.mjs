@@ -1,0 +1,43 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+
+export default defineConfig({
+	site: 'https://nel349.github.io',
+	base: '/whistle-docs',
+	integrations: [
+		starlight({
+			title: 'Whistle',
+			description: 'Read and answer the coding agents on your laptop from your iPhone.',
+			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/nel349/whistle-docs' }],
+			editLink: { baseUrl: 'https://github.com/nel349/whistle-docs/edit/main/' },
+			sidebar: [
+				{
+					label: 'Start here',
+					items: [
+						{ label: 'What you need', slug: 'start/what-you-need' },
+						{ label: 'Install on the laptop', slug: 'start/install' },
+						{ label: 'Pair your phone', slug: 'start/pair' },
+					],
+				},
+				{
+					label: 'Guides',
+					items: [
+						{ label: 'Add another Herdr session', slug: 'guides/another-session' },
+						{ label: 'Let your agent set it up', slug: 'guides/agent-setup' },
+						{ label: 'Using Whistle', slug: 'guides/using' },
+						{ label: 'Windows (WSL2)', slug: 'guides/windows' },
+					],
+				},
+				{
+					label: 'Help',
+					items: [
+						{ label: 'Troubleshooting', slug: 'help/troubleshooting' },
+						{ label: 'How it works', slug: 'help/how-it-works' },
+						{ label: 'The whistle command', slug: 'help/command' },
+					],
+				},
+			],
+		}),
+	],
+});
