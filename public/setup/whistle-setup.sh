@@ -296,6 +296,9 @@ relay_plugin_env() {
     [ -n "$config" ] || config="${XDG_CONFIG_HOME:-$HOME/.config}/herdr/plugins/config/herdr-mobile-relay.events"
     export HERDR_PLUGIN_CONFIG_DIR="$config"
     export HERDR_PLUGIN_ID="herdr-mobile-relay.events"
+    # The phone app the relay's code names: the one this relay serves (its menu's choice 1). Whistle
+    # reads only the pairing details from the code, so the relay need not ask.
+    export HERDR_PHONE_APP_URL="${HERDR_PHONE_APP_URL:-relay}"
     HERDR_BIN_PATH="$(command -v herdr)" && export HERDR_BIN_PATH
 }
 
