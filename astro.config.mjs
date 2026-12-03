@@ -19,6 +19,7 @@ export default defineConfig({
 					items: [
 						{ label: 'What you need', slug: 'start/what-you-need' },
 						{ label: 'Install on the laptop', slug: 'start/install' },
+						{ label: 'Set up Tailscale', slug: 'guides/tailscale' },
 						{ label: 'Pair your phone', slug: 'start/pair' },
 					],
 				},
