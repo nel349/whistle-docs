@@ -22,7 +22,7 @@ Supported: macOS, Linux, and Windows only inside WSL2 (Ubuntu). On Windows, run 
 6. Run `whistle setup`. Report what it found and changed. If it lists something only the person can do, say it in one line each.
 7. Pair the phone:
    - For the main Herdr session: `herdr plugin action invoke setup-link --plugin herdr-mobile-relay.events`
-   - For a named Herdr session (macOS today): `whistle pair <session>`, or `whistle pair` from a pane inside it.
+   - For a named Herdr session: `whistle pair <session>`, or `whistle pair` from a pane inside it. On Linux and WSL2 it draws the code in the terminal; do not copy or repeat it, and if it prints a link instead, tell the person to open it on the phone without repeating it yourself.
    Then tell the person: open Whistle and point the camera at the code on the laptop's screen (for another session: session switcher, then **Add another**). The code works once, within 10 minutes; run the command again for a fresh one.
 
 ## Rules for you

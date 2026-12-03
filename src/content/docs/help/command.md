@@ -7,7 +7,7 @@ description: Every subcommand, and where it keeps its files.
 |---|---|
 | `whistle setup` | Checks everything the phone needs and fixes what it safely can, then says what it found and changed. Safe to run again. |
 | `whistle check` | Only looks: says what is missing, changes nothing. |
-| `whistle pair [session]` | Gives a Herdr session its own relay and shows its pairing code. Run it from a pane inside that session, or name the session. macOS today. |
+| `whistle pair [session]` | Gives a Herdr session its own relay and shows its pairing code. Run it from a pane inside that session, or name the session. |
 | `whistle update` | Installs the latest version of the command. |
 | `whistle version` | The version installed. |
 

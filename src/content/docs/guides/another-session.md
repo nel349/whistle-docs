@@ -18,7 +18,7 @@ It reads which Herdr session it is in, and which Claude account the pane uses (f
 1. gives that session its own relay, with its own folder, ports and key, under `~/.config/whistle/relays/<session>`;
 2. starts it as a background service that comes back after a restart;
 3. publishes it on your tailnet, on a port no other Tailscale rule uses;
-4. opens a one-use pairing code on the laptop's screen.
+4. shows a one-use pairing code on the laptop's screen.
 
 ## From anywhere else
 
@@ -35,5 +35,5 @@ In Whistle, open the session switcher, tap **Add another**, and scan the code. T
 Running `whistle pair` again is safe: it keeps the settings it already made and shows a fresh code.
 
 :::note
-`whistle pair` runs on macOS today. Linux and WSL2 support is in testing.
+On macOS the code opens as a picture on the screen. On Linux and WSL2, `whistle pair` runs the relay as a systemd user service and draws the code in the terminal; on WSL2, turn systemd on first ([Windows (WSL2)](/whistle-docs/guides/windows/)).
 :::
