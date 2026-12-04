@@ -633,7 +633,7 @@ cache_path = os.path.join(
     os.environ.get("TMPDIR") or "/tmp",
     f"whistle-claude-session-{os.getuid()}-{safe_pane}",
 )
-cache_val = f"{sock_token}\n{session_id}\n{transcript_path or ''}"
+cache_val = f"v2\n{sock_token}\n{session_id}\n{transcript_path or ''}"
 try:
     with open(cache_path, encoding="utf-8") as fh:
         if fh.read() == cache_val:
@@ -641,12 +641,14 @@ try:
 except OSError:
     pass
 
+# Herdr 0.9.5 ignores a replacement agent_session_id unless session_start_source is set.
 params = {
     "pane_id": pane_id,
     "source": "herdr:claude",
     "agent": "claude",
     "seq": time.time_ns(),
     "agent_session_id": session_id,
+    "session_start_source": "resume",
 }
 if transcript_path:
     params["agent_session_path"] = transcript_path
@@ -662,16 +664,27 @@ try:
     client.settimeout(0.5)
     client.connect(socket_path)
     client.sendall((json.dumps(request) + "\n").encode())
+    raw_resp = b""
     try:
-        client.recv(4096)
+        raw_resp = client.recv(4096)
     except Exception:
         pass
     client.close()
-    try:
-        with open(cache_path, "w", encoding="utf-8") as fh:
-            fh.write(cache_val)
-    except OSError:
-        pass
+    applied = False
+    if raw_resp:
+        try:
+            reply = json.loads(raw_resp.decode("utf-8", "replace").splitlines()[0])
+            applied = isinstance(reply, dict) and not reply.get("error") and (
+                reply.get("type") == "ok" or reply.get("ok") is True or "result" in reply
+            )
+        except Exception:
+            applied = False
+    if applied:
+        try:
+            with open(cache_path, "w", encoding="utf-8") as fh:
+                fh.write(cache_val)
+        except OSError:
+            pass
 except Exception:
     pass
 PY
