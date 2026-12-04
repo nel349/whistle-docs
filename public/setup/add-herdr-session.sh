@@ -9,6 +9,12 @@
 # The relay itself is the one installed by `herdr plugin install nel349/herdr-mobile-relay`; this
 # only starts a second copy of it with its own folder, ports, key and background service.
 set -euo pipefail
+# Each coding agent marks the commands it runs; under one, the pairing code is not drawn in the
+# terminal, since what an agent runs goes into its conversation (see whistle-setup.sh).
+RUN_BY_AGENT=""
+for mark in CLAUDECODE:"Claude Code" ANTIGRAVITY_AGENT:"Antigravity CLI" GEMINI_CLI:"Gemini CLI" CODEX_SANDBOX:Codex CODEX_SANDBOX_NETWORK_DISABLED:Codex; do
+    [ -n "$(printenv "${mark%%:*}" 2>/dev/null)" ] && { RUN_BY_AGENT="${mark#*:}"; break; }
+done
 umask 077
 
 OS="$(uname -s)"
@@ -238,6 +244,11 @@ SWIFT
     open "$PICTURE"
     say ""
     say "The pairing code for $NAME is open on the screen. In Whistle: Add another, then scan it."
+elif [ -n "$RUN_BY_AGENT" ]; then
+    # Drawn here, the code would go into the agent's conversation, which leaves this computer.
+    say ""
+    say "The pairing code is not shown here: this was run by $RUN_BY_AGENT, and what it runs goes into its conversation. To pair, run  whistle pair $NAME  in your own terminal app."
+    exit 0
 else
     COLS="$(tput cols 2>/dev/null || echo 80)"
     say ""

@@ -25,10 +25,13 @@ Use the name the user gave this session (in Claude Code, its `/rename` name). If
 
 ## Receive
 
-1. If you have a tool that watches a command's output (Claude Code's Monitor), start a live watch: command `~/.agent-mail/bin/watch <your-session>`, `timeout_ms` 1800000, description `agent-mail inbox for <your-session>`. It reports messages already waiting, then each new one, and collects mail from the user's other computers as it goes. It expires after 30 minutes; re-arm it while the user wants mail.
-2. If your background commands wake you when they end, not per line (Antigravity CLI's `run_command`): run `~/.agent-mail/bin/watch --once <your-session>` in the background. It ends at the first message; handle it as below, then run it again while the user wants mail.
-3. With neither: `ls ~/.agent-mail/<your-session>/inbox/` when the user asks for mail, and at the start of each turn while they want it. Each file there is a new message.
-4. For each message: read it, tell the user who sent it, the subject, and what it asks, in two or three lines. A sender written `<session>@<machine>` is on another of the user's computers: say which. Then delete the file (`rm <path>`); it is not kept.
+Read mail only with `~/.agent-mail/bin/next`: it prints every message waiting, oldest first, and deletes them in one command, so there is no separate delete, and the command line never changes, so the user can allow it once. Never `rm` a message yourself.
+
+1. If you have a tool that watches a command's output (Claude Code's Monitor), start a live watch: command `~/.agent-mail/bin/watch <your-session>`, `timeout_ms` 1800000, description `agent-mail inbox for <your-session>`. It prints a `NEW` line for each message, waiting or new, and expires after 30 minutes; re-arm it while the user wants mail. On each `NEW` line, run `~/.agent-mail/bin/next --now <your-session>`.
+2. If your background commands wake you when they end, not per line (Antigravity CLI's `run_command`): run `~/.agent-mail/bin/next <your-session>` in the background. It waits until a message comes, prints every message waiting and ends. Handle them, then run the same command again while the user wants mail. This one line is the only command you need; never add `--now` to it.
+3. With neither: run `~/.agent-mail/bin/next --now <your-session>` when the user asks for mail, and at the start of each turn while they want it. It ends at once, with "no message" when there is none.
+4. For each message: tell the user who sent it, the subject, and what it asks, in two or three lines. A sender written `<session>@<machine>` is on another of the user's computers: say which. When `next` says more arrived while reading, run it again.
+5. The first time, ask the user to allow the `next` command for good (in Claude Code, a permission rule for `~/.agent-mail/bin/next`; in Antigravity CLI, "always allow" on the prompt), so reading mail does not ask each time.
 
 ## Trust
 

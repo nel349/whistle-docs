@@ -1,0 +1,76 @@
+#!/bin/sh
+# Usage: next [--now | --wait <seconds>] <session>
+# Prints every message waiting in ~/.agent-mail/<session>/inbox/, oldest first, and deletes them,
+# in one command, so an agent reads mail with one command line that never changes and can be
+# allowed once, with no separate delete. Without an option it waits until a message comes (for
+# an agent woken when a background command ends, such as Antigravity CLI), so that agent only
+# ever runs this same line; --now answers at once; --wait gives up after that many seconds.
+# Exit: 0 messages were printed, 1 none came, 2 usage.
+set -u
+umask 077
+wait=forever
+case "${1:-}" in
+    --now) wait=0; shift ;;
+    --wait)
+        case "${2:-}" in ''|*[!0-9]*) echo "usage: next [--now | --wait <seconds>] <session>" >&2; exit 2 ;; esac
+        wait=$2; shift 2 ;;
+esac
+session="${1:-}"
+case "$session" in
+    ''|*/*|*..*|*@*|*--*|-*) echo "usage: next [--now | --wait <seconds>] <session>" >&2; exit 2 ;;
+esac
+root="${AGENT_MAIL_HOME:-$HOME/.agent-mail}"
+bin=$(cd "$(dirname "$0")" && pwd)
+inbox="$root/$session/inbox"
+mkdir -p "$inbox" && chmod 700 "$root"
+
+# A message is taken by renaming it to .taken-<pid>-<name>: a rename is atomic, so when two
+# readers race only one gets it. One left by a reader that died before deleting it goes back.
+for f in "$inbox"/.taken-*; do
+    [ -e "$f" ] || continue
+    rest=${f##*/.taken-}
+    pid=${rest%%-*}
+    kill -0 "$pid" 2>/dev/null || mv -f "$f" "$inbox/${rest#*-}" 2>/dev/null
+done
+
+waited=0
+while :; do
+    "$bin/receive" 2>/dev/null
+    # Oldest first, by when each was written: names carry the time only to the second, and
+    # several sent in the same second must still be read in the order they were sent.
+    oldest=$(cd "$inbox" && ls -1tr -- *.md 2>/dev/null)
+    # Take them all first, each by an atomic rename, so a reader racing this one gets others.
+    taken=""
+    n=0
+    for f in $oldest; do
+        t="$inbox/.taken-$$-$f"
+        mv "$inbox/$f" "$t" 2>/dev/null || continue
+        taken="$taken $t"
+        n=$((n + 1))
+    done
+    if [ "$n" -gt 0 ]; then
+        i=0
+        for t in $taken; do
+            i=$((i + 1))
+            [ "$n" -gt 1 ] && echo "agent-mail: message $i of $n"
+            # Put back unread if it cannot be printed, so nothing is lost.
+            cat "$t" || { for u in $taken; do [ -e "$u" ] && mv -f "$u" "$inbox/${u##*/.taken-$$-}"; done; exit 1; }
+            rm -f "$t"
+            echo
+        done
+        more=0
+        for g in "$inbox"/*.md; do [ -e "$g" ] && more=$((more + 1)); done
+        if [ "$more" -gt 0 ]; then
+            echo "agent-mail: $more more arrived while reading; run this again."
+        else
+            echo "agent-mail: all read and deleted; nothing else waiting."
+        fi
+        exit 0
+    fi
+    if [ "$wait" != forever ] && [ "$waited" -ge "$wait" ]; then
+        echo "agent-mail: no message for $session."
+        exit 1
+    fi
+    sleep 1
+    waited=$((waited + 1))
+done

@@ -56,10 +56,17 @@ write_message() {
 }
 if [ -z "$machine" ]; then
   mkdir -p "$root/$to/inbox"
-  name="$ts-from-$from.md"
+  # Six random hex digits after the time, as the relay names mail from other computers, so two
+  # messages sent in the same second never take the same name and one never replaces the other.
+  while :; do
+    name="$ts-$(od -An -N3 -tx1 /dev/urandom | tr -d ' \n')-from-$from.md"
+    [ -e "$root/$to/inbox/$name" ] || break
+  done
   tmp="$root/$to/.tmp-$name"
   write_message > "$tmp"
-  mv "$tmp" "$root/$to/inbox/$name"
+  # -n never replaces a message already there.
+  mv -n "$tmp" "$root/$to/inbox/$name"
+  [ -e "$tmp" ] && { rm -f "$tmp"; echo "not sent: a message of the same name arrived at the same moment; send it again" >&2; exit 1; }
   echo "$root/$to/inbox/$name"
   exit 0
 fi

@@ -28,6 +28,15 @@ case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$P
 # coding agent, output is captured and a password prompt would wait unseen, so nothing is asked.
 HAS_TTY=no
 [ -t 0 ] && [ -t 1 ] && HAS_TTY=yes
+# A coding agent can give the commands it runs a terminal of their own (Antigravity CLI does), so
+# a terminal alone does not mean the person sees it: what an agent runs ends up in its
+# conversation, which leaves this computer. Each agent marks the commands it runs; under one,
+# nothing is asked, and the pairing code, a secret, is never shown.
+RUN_BY_AGENT=""
+for mark in CLAUDECODE:"Claude Code" ANTIGRAVITY_AGENT:"Antigravity CLI" GEMINI_CLI:"Gemini CLI" CODEX_SANDBOX:Codex CODEX_SANDBOX_NETWORK_DISABLED:Codex; do
+    [ -n "$(printenv "${mark%%:*}" 2>/dev/null)" ] && { RUN_BY_AGENT="${mark#*:}"; break; }
+done
+[ -n "$RUN_BY_AGENT" ] && HAS_TTY=no
 OWN_TERMINAL="run  curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh  in your own terminal app (not inside a coding agent), since it asks for your password and a sign-in"
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -44,9 +53,13 @@ RELAY="${HERDR_RELAY_BIN:-${XDG_DATA_HOME:-$HOME/.local/share}/herdr-mobile-rela
 RELAY_SCRIPTS="$(dirname "$RELAY")/relay"
 RELAY_REPO="nel349/herdr-mobile-relay"
 # The oldest relay release that has everything setup relies on: 0.25.3 takes agent-mail from your
-# other computers, 0.25.5 shows agy's permission questions on the phone when it is fitted to it.
+# other computers, 0.25.5 shows agy's permission questions on the phone when it is fitted to it, and
+# 0.25.7 starts agy from the phone with the mail folder in its workspace, so reading mail asks nothing,
+# and shows agy's question about trusting a new folder on the phone; 0.25.8-rc.3 keeps a new
+# session's first message until that folder is trusted, reads agy idle at its prompt as ready, and
+# shows the end of the screen for a question it cannot read.
 # An older release is updated; a build of your own (version "dev") is left alone.
-RELAY_MIN="0.25.5"
+RELAY_MIN="0.25.8-rc.3"
 WHISTLE_RELAYS="${XDG_CONFIG_HOME:-$HOME/.config}/whistle/relays"
 STATUS_LINE="$HERE/statusline.sh"
 # How to pair a session: the `whistle` command when it is this install, else the script itself.
@@ -145,11 +158,15 @@ fi
 # 2. The relay, which the phone talks to. Installed as a Herdr plugin, without its menu:
 # the steps below put it on Tailscale and show the pairing code.
 relay_version() { "$RELAY" version 2>/dev/null | awk 'NR == 1 {print $2}'; }
-# True when the installed relay is a release older than RELAY_MIN.
+# True when the installed relay is a release, or a release candidate (1.2.3-rc.4), older than
+# RELAY_MIN. A release candidate comes before its release: 0.25.8-rc.2 is older than 0.25.8.
 relay_outdated() {
     local v; v="$(relay_version)"
-    printf '%s\n' "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || return 1
-    awk -v a="$v" -v b="$RELAY_MIN" 'BEGIN { split(a, x, "."); split(b, y, "."); for (i = 1; i <= 3; i++) { if (x[i] + 0 < y[i] + 0) exit 0; if (x[i] + 0 > y[i] + 0) exit 1 } exit 1 }'
+    printf '%s\n' "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[1-9][0-9]*)?$' || return 1
+    awk -v a="$v" -v b="$RELAY_MIN" 'function rc(v) { return index(v, "-rc.") ? substr(v, index(v, "-rc.") + 4) + 0 : 1000000000 }
+        BEGIN { split(a, x, "-"); split(b, y, "-"); split(x[1], p, "."); split(y[1], q, ".")
+            for (i = 1; i <= 3; i++) { if (p[i] + 0 < q[i] + 0) exit 0; if (p[i] + 0 > q[i] + 0) exit 1 }
+            exit !(rc(a) < rc(b)) }'
 }
 if [ -x "$RELAY" ] && relay_outdated; then
     if [ "$CHECK_ONLY" = yes ]; then
@@ -935,7 +952,9 @@ fi
 
 # The phone's pairing code for the main Herdr session, drawn in this terminal. It works once,
 # within 10 minutes; showing it again makes a fresh one.
-if [ "$PAIR_NOW" = yes ] && [ "$problems" -eq 0 ]; then
+if [ "$PAIR_NOW" = yes ] && [ "$problems" -eq 0 ] && [ -n "$RUN_BY_AGENT" ]; then
+    printf '\nThe pairing code is not shown here: this was run by %s, and what it runs goes into its conversation. To pair your iPhone, run  whistle setup --pair  in your own terminal app.\n' "$RUN_BY_AGENT"
+elif [ "$PAIR_NOW" = yes ] && [ "$problems" -eq 0 ]; then
     printf '\nOn your iPhone: install Tailscale from the App Store and sign in with the same account as here, then open Whistle and scan this code.\n\n'
     (relay_plugin_env && HERDR_SETUP_MENU=1 bash "$RELAY_SCRIPTS/plugin-setup-link.sh") || { printf 'The pairing code could not be shown. Run: whistle setup --pair\n'; problems=1; }
 fi

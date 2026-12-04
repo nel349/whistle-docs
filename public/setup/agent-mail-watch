@@ -1,8 +1,8 @@
 #!/bin/sh
 # Usage: watch [--once] <session>
 # Prints "NEW <path>" once for each message in ~/.agent-mail/<session>/inbox/, including ones already
-# waiting, and deletes expired messages (receive) as it goes. With --once it stops after
-# the first message it prints, for agents woken when a background command ends (agy), not per line.
+# waiting, and deletes expired messages (receive) as it goes; the message is then read with next.
+# With --once it stops after the first message it prints (older agents; next waits by itself).
 set -u
 umask 077
 once=no

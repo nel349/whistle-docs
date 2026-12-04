@@ -16,7 +16,7 @@ umask 022
 BASE_URL="${WHISTLE_BASE_URL:-https://nel349.github.io/whistle-docs/setup}"
 HOME_DIR="${WHISTLE_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/whistle}"
 BIN_DIR="${WHISTLE_BIN_DIR:-$HOME/.local/bin}"
-FILES="whistle whistle-setup.sh add-herdr-session.sh statusline.sh agent-mail.sh agent-mail-send agent-mail-receive agent-mail-watch agent-mail-tailscale-cli agent-mail-SKILL.md VERSION"
+FILES="whistle whistle-setup.sh add-herdr-session.sh statusline.sh agent-mail.sh agent-mail-send agent-mail-receive agent-mail-watch agent-mail-next agent-mail-tailscale-cli agent-mail-SKILL.md VERSION"
 
 say() { printf '%s\n' "$*"; }
 fail() { printf 'whistle install: %s\n' "$*" >&2; exit 1; }
@@ -52,7 +52,7 @@ mkdir -p "$HOME_DIR" "$BIN_DIR"
 for file in $FILES; do
     mv -f "$WORK/$file" "$HOME_DIR/$file"
 done
-chmod 755 "$HOME_DIR/whistle" "$HOME_DIR/whistle-setup.sh" "$HOME_DIR/add-herdr-session.sh" "$HOME_DIR/statusline.sh" "$HOME_DIR/agent-mail.sh" "$HOME_DIR"/agent-mail-send "$HOME_DIR"/agent-mail-receive "$HOME_DIR"/agent-mail-watch "$HOME_DIR"/agent-mail-tailscale-cli
+chmod 755 "$HOME_DIR/whistle" "$HOME_DIR/whistle-setup.sh" "$HOME_DIR/add-herdr-session.sh" "$HOME_DIR/statusline.sh" "$HOME_DIR/agent-mail.sh" "$HOME_DIR"/agent-mail-send "$HOME_DIR"/agent-mail-receive "$HOME_DIR"/agent-mail-watch "$HOME_DIR"/agent-mail-next "$HOME_DIR"/agent-mail-tailscale-cli
 ln -sf "$HOME_DIR/whistle" "$BIN_DIR/whistle"
 
 say "Installed whistle $(cat "$HOME_DIR/VERSION") in $HOME_DIR"
