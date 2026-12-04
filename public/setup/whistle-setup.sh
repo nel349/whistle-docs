@@ -401,7 +401,6 @@ ensure_linux_herdr_service() {
     desired="$(cat <<EOF
 [Unit]
 Description=Herdr terminal multiplexer server
-After=default.target
 Before=herdr-mobile-relay.service
 
 [Service]
@@ -533,6 +532,16 @@ warm_tailscale_tls() {
 if default_relay_running; then
     ok "The relay runs in the background"
     [ "$CHECK_ONLY" = no ] && persist_wsl_tailscale_bin
+elif [ "$OS" = Linux ] && [ "$CHECK_ONLY" = no ] && [ -f "$HOME/.config/systemd/user/herdr-mobile-relay.service" ] \
+    && systemctl --user start herdr-mobile-relay.service >/dev/null 2>&1; then
+    waited=0
+    while [ "$waited" -lt 15 ] && ! default_relay_running; do sleep 1; waited=$((waited + 1)); done
+    if default_relay_running; then
+        did "Started the background relay (herdr-mobile-relay.service)"
+        persist_wsl_tailscale_bin
+    else
+        todo "herdr-mobile-relay.service did not become ready; check: journalctl --user -u herdr-mobile-relay.service -n 40"
+    fi
 elif [ ! -x "$RELAY_SCRIPTS/tailscale-setup.sh" ] || [ "$TAILSCALE_READY" = no ]; then
     todo "The relay is not running yet; it starts once the relay is installed and Tailscale is signed in"
 elif [ "$CHECK_ONLY" = yes ]; then
