@@ -556,7 +556,166 @@ else
     todo "The relay did not start on Tailscale; see the lines above and $SETUP_LOG, then run the same command again"
 fi
 
-# 4. Claude's status line, which tells the phone how full a session is and how much of the plan is used.
+# 4. Claude Code: Herdr integration hook, session-sync companion hook, and Whistle's status line.
+if command -v claude >/dev/null 2>&1 && command -v herdr >/dev/null 2>&1; then
+    claude_hook="$(herdr integration status 2>/dev/null | grep -E '^claude:' || true)"
+    if grep -q 'current' <<<"$claude_hook"; then
+        ok "Claude Code has Herdr's integration hook"
+    elif [ "$CHECK_ONLY" = yes ]; then
+        todo "Claude Code has no current Herdr integration hook; setup would install it"
+    elif herdr integration install claude >/dev/null 2>&1; then
+        did "Claude Code: Herdr integration hook installed"
+    else
+        todo "Claude Code: could not install Herdr's integration hook (run: herdr integration install claude)"
+    fi
+fi
+
+ensure_claude_session_hook() {
+    local dir="$1" settings="$2" hook_dir="$1/hooks" hook_file="$1/hooks/whistle-claude-session.sh"
+    local hook_cmd="sh '$hook_file'" desired current="" script_current=no wired=no tmp
+    desired="$(cat <<'HOOK'
+#!/bin/sh
+# Installed by Whistle (whistle-setup.sh) beside Herdr's managed hook.
+# Re-reports Claude Code's active session_id and transcript_path to Herdr on
+# UserPromptSubmit and Stop so a session UUID rotated after SessionStart (for
+# example after first-time folder trust) stays attached to its live transcript.
+set -eu
+
+[ "${HERDR_ENV:-}" = "1" ] || exit 0
+[ -n "${HERDR_SOCKET_PATH:-}" ] || exit 0
+[ -n "${HERDR_PANE_ID:-}" ] || exit 0
+command -v python3 >/dev/null 2>&1 || exit 0
+
+hook_input_file="$(mktemp "${TMPDIR:-/tmp}/whistle-claude-hook.XXXXXX")" || exit 0
+trap 'rm -f "$hook_input_file"' EXIT HUP INT TERM
+cat >"$hook_input_file" 2>/dev/null || true
+
+WHISTLE_HOOK_INPUT_FILE="$hook_input_file" python3 - <<'PY'
+import json
+import os
+import random
+import socket
+import time
+
+pane_id = os.environ.get("HERDR_PANE_ID", "")
+socket_path = os.environ.get("HERDR_SOCKET_PATH", "")
+hook_input_file = os.environ.get("WHISTLE_HOOK_INPUT_FILE", "")
+if not pane_id or not socket_path or not hook_input_file:
+    raise SystemExit(0)
+
+try:
+    with open(hook_input_file, encoding="utf-8") as fh:
+        raw = fh.read()
+    hook_input = json.loads(raw) if raw.strip() else {}
+except Exception:
+    raise SystemExit(0)
+
+if "CURSOR_VERSION" in os.environ or "cursor_version" in hook_input:
+    raise SystemExit(0)
+if hook_input.get("agent_id"):
+    raise SystemExit(0)
+
+session_id = hook_input.get("session_id")
+transcript_path = hook_input.get("transcript_path")
+if not isinstance(session_id, str) or not session_id:
+    raise SystemExit(0)
+if not isinstance(transcript_path, str) or not transcript_path:
+    transcript_path = None
+
+try:
+    sock_stat = os.stat(socket_path)
+    sock_token = f"{sock_stat.st_dev}:{sock_stat.st_ino}"
+except OSError:
+    sock_token = socket_path
+
+safe_pane = "".join(c if c.isalnum() or c in "-_" else "_" for c in pane_id)
+cache_path = os.path.join(
+    os.environ.get("TMPDIR") or "/tmp",
+    f"whistle-claude-session-{os.getuid()}-{safe_pane}",
+)
+cache_val = f"{sock_token}\n{session_id}\n{transcript_path or ''}"
+try:
+    with open(cache_path, encoding="utf-8") as fh:
+        if fh.read() == cache_val:
+            raise SystemExit(0)
+except OSError:
+    pass
+
+params = {
+    "pane_id": pane_id,
+    "source": "herdr:claude",
+    "agent": "claude",
+    "seq": time.time_ns(),
+    "agent_session_id": session_id,
+}
+if transcript_path:
+    params["agent_session_path"] = transcript_path
+
+request = {
+    "id": f"whistle:claude:{int(time.time() * 1000)}:{random.randrange(1_000_000):06d}",
+    "method": "pane.report_agent_session",
+    "params": params,
+}
+
+try:
+    client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    client.settimeout(0.5)
+    client.connect(socket_path)
+    client.sendall((json.dumps(request) + "\n").encode())
+    try:
+        client.recv(4096)
+    except Exception:
+        pass
+    client.close()
+    try:
+        with open(cache_path, "w", encoding="utf-8") as fh:
+            fh.write(cache_val)
+    except OSError:
+        pass
+except Exception:
+    pass
+PY
+HOOK
+)"
+    [ -f "$hook_file" ] && [ -x "$hook_file" ] && current="$(cat "$hook_file" 2>/dev/null || true)"
+    [ "$current" = "$desired" ] && script_current=yes
+    if [ -f "$settings" ] && jq -e --arg cmd "$hook_cmd" '
+        ((.hooks.UserPromptSubmit // []) | any(.hooks[]? | .command == $cmd))
+        and ((.hooks.Stop // []) | any(.hooks[]? | .command == $cmd))
+    ' "$settings" >/dev/null 2>&1; then
+        wired=yes
+    fi
+
+    if [ "$script_current" = yes ] && [ "$wired" = yes ]; then
+        ok "Claude account $(basename "$dir") has Whistle's session-sync hook"
+        return 0
+    fi
+    if [ "$CHECK_ONLY" = yes ]; then
+        todo "Claude account $(basename "$dir") is missing Whistle's session-sync hook; setup would install it"
+        return 0
+    fi
+
+    mkdir -p "$hook_dir"
+    printf '%s\n' "$desired" > "$hook_file"
+    chmod 755 "$hook_file"
+    tmp="$(mktemp "$dir/.settings.XXXXXX")"
+    if { [ -f "$settings" ] && cat "$settings" || printf '{}\n'; } | jq --arg cmd "$hook_cmd" '
+        .hooks = (.hooks // {})
+        | if ((.hooks.UserPromptSubmit // []) | any(.hooks[]? | .command == $cmd)) then .
+          else .hooks.UserPromptSubmit = ((.hooks.UserPromptSubmit // []) + [{"hooks": [{"type": "command", "command": $cmd, "timeout": 5}]}])
+          end
+        | if ((.hooks.Stop // []) | any(.hooks[]? | .command == $cmd)) then .
+          else .hooks.Stop = ((.hooks.Stop // []) + [{"hooks": [{"type": "command", "command": $cmd, "timeout": 5}]}])
+          end
+    ' > "$tmp" 2>/dev/null; then
+        mv "$tmp" "$settings"
+        did "Claude account $(basename "$dir"): Whistle's session-sync hook installed"
+    else
+        rm -f "$tmp"
+        todo "Claude account $(basename "$dir"): could not register Whistle's session-sync hook in $settings"
+    fi
+}
+
 if command -v jq >/dev/null 2>&1; then
     for dir in "$HOME/.claude" "$HOME"/.claude-*; do
         [ -d "$dir" ] || continue
@@ -566,6 +725,7 @@ if command -v jq >/dev/null 2>&1; then
         # writing a fresh one would lose everything else in it.
         if [ -f "$settings" ] && ! jq empty "$settings" >/dev/null 2>&1; then
             todo "Claude account $(basename "$dir"): could not read $settings (not readable, or not valid JSON); it is left alone"
+            continue
         elif [ "$current" = "$STATUS_LINE" ]; then
             ok "Claude account $(basename "$dir") has Whistle's status line"
         elif [ -n "$current" ]; then
@@ -580,6 +740,7 @@ if command -v jq >/dev/null 2>&1; then
                 rm -f "$tmp"; todo "Claude account $(basename "$dir"): could not set the status line in $settings"
             fi
         fi
+        ensure_claude_session_hook "$dir" "$settings"
     done
 fi
 
