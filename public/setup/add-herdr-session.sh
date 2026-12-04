@@ -126,6 +126,7 @@ else
         [ -d "$AGY_DIR" ] && printf "HERDR_AGY_DATA_DIRS='%s'\n" "$AGY_DIR"
         printf "HERDR_PLUGIN_CONFIG_DIR='%s'\n" "$BASE"
         printf "XDG_CACHE_HOME='%s'\n" "$BASE/cache"
+        case "$TAILSCALE_BIN" in *.exe) printf "HERDR_TAILSCALE_BIN='%s'\n" "$TAILSCALE_BIN" ;; esac
     } > "$ENV_FILE"
     chmod 600 "$ENV_FILE"
     say "Made $NAME's relay: local port $PORT, tailnet port $TAILNET_PORT."

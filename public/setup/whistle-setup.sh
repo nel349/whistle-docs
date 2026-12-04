@@ -362,6 +362,9 @@ relay_plugin_env() {
     # The phone app the relay's code names: the one this relay serves (its menu's choice 1). Whistle
     # reads only the pairing details from the code, so the relay need not ask.
     export HERDR_PHONE_APP_URL="${HERDR_PHONE_APP_URL:-relay}"
+    # Skip interactive optional prompts inside relay/setup.sh (e.g. Linux voice download) that would
+    # otherwise deadlock behind quietly + answer_yes.
+    export HERDR_SETUP_YES=1
     HERDR_BIN_PATH="$(command -v herdr)" && export HERDR_BIN_PATH
     local ts_bin
     if [ -z "${HERDR_TAILSCALE_BIN:-}" ] && ts_bin="$(tailscale_cli 2>/dev/null)"; then
@@ -369,17 +372,134 @@ relay_plugin_env() {
     fi
 }
 
+# 3a.5. On Linux/WSL2, systemd stops processes spawned by the relay when the relay stops, so the
+# relay refuses to auto-start Herdr itself. Install a separate user service (herdr.service) so
+# Herdr starts automatically on login and is already running before Step 3b checks relay health.
+ensure_linux_herdr_service() {
+    [ "$OS" = Linux ] && command -v herdr >/dev/null 2>&1 || return 0
+    [ -d /run/systemd/system ] && systemctl --user status >/dev/null 2>&1 || return 0
+    local herdr_bin herdr_sock unit_dir unit_file waited=0
+    herdr_bin="$(command -v herdr)"
+    herdr_sock="${XDG_CONFIG_HOME:-$HOME/.config}/herdr/herdr.sock"
+    unit_dir="$HOME/.config/systemd/user"
+    unit_file="$unit_dir/herdr.service"
+
+    if [ -S "$herdr_sock" ] && [ -f "$unit_file" ]; then
+        ok "Herdr server is running and enabled to auto-start (herdr.service)"
+        return 0
+    fi
+    if [ "$CHECK_ONLY" = yes ]; then
+        if [ -S "$herdr_sock" ]; then
+            todo "Herdr is running, but herdr.service is not installed to auto-start it on login; setup would enable it"
+        else
+            todo "Herdr server is not running yet; setup would start and enable herdr.service"
+        fi
+        return 0
+    fi
+
+    mkdir -p "$unit_dir"
+    cat > "$unit_file" <<EOF
+[Unit]
+Description=Herdr terminal multiplexer server
+After=default.target
+
+[Service]
+Type=simple
+ExecStart="$herdr_bin" server
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
+EOF
+    chmod 600 "$unit_file"
+    systemctl --user daemon-reload >/dev/null 2>&1 || true
+    systemctl --user enable herdr.service >/dev/null 2>&1 || true
+
+    if [ -S "$herdr_sock" ]; then
+        did "Herdr server is running and enabled to auto-start on login (herdr.service)"
+        return 0
+    fi
+
+    systemctl --user start herdr.service >/dev/null 2>&1 || true
+    # First-boot Herdr inside a WSL2 VM can take up to ~70s before the socket appears.
+    while [ ! -S "$herdr_sock" ] && [ "$waited" -lt 90 ]; do
+        sleep 1
+        waited=$((waited + 1))
+    done
+    if [ -S "$herdr_sock" ]; then
+        did "Herdr server started and enabled to auto-start on login (herdr.service)"
+    else
+        todo "Herdr server did not answer on $herdr_sock within 90s; check: journalctl --user -u herdr.service -n 40"
+    fi
+}
+ensure_linux_herdr_service
+
+# If a prior tailscale-setup.sh was interrupted before its rollback ran, relay.env can hold a stale
+# HERDR_TAILSCALE_PORT with no service installed, blocking retries with "already set up".
+clear_stale_tailscale_port() {
+    local env_file="$HERDR_PLUGIN_CONFIG_DIR/relay.env" tmp
+    [ -f "$env_file" ] && grep -q '^HERDR_TAILSCALE_PORT=' "$env_file" || return 0
+    if [ "$OS" = Darwin ]; then
+        [ ! -f "$HOME/Library/LaunchAgents/com.herdr-mobile-relay.service.plist" ] || return 0
+    else
+        [ ! -f "$HOME/.config/systemd/user/herdr-mobile-relay.service" ] || return 0
+    fi
+    tmp="$(mktemp "$HERDR_PLUGIN_CONFIG_DIR/.relay.env.XXXXXX")"
+    grep -v '^HERDR_TAILSCALE_PORT=' "$env_file" > "$tmp" || true
+    chmod 600 "$tmp"
+    mv -f "$tmp" "$env_file"
+}
+
+# Persist Windows host tailscale.exe into relay.env on WSL2 so the background systemd relay can
+# run tailscale whois (needed for incoming agent-mail sender verification on port 8442).
+persist_wsl_tailscale_bin() {
+    [ "$IS_WSL" = yes ] && [ -n "${HERDR_TAILSCALE_BIN:-}" ] || return 0
+    case "$HERDR_TAILSCALE_BIN" in *.exe) ;; *) return 0 ;; esac
+    relay_plugin_env || return 0
+    local env_file="$HERDR_PLUGIN_CONFIG_DIR/relay.env"
+    [ -f "$env_file" ] || return 0
+    if grep -q '^HERDR_TAILSCALE_BIN=' "$env_file"; then
+        return 0
+    fi
+    printf "HERDR_TAILSCALE_BIN='%s'\n" "$HERDR_TAILSCALE_BIN" >> "$env_file"
+    chmod 600 "$env_file"
+    if [ "$OS" = Linux ] && systemctl --user is-active --quiet herdr-mobile-relay.service 2>/dev/null; then
+        systemctl --user restart herdr-mobile-relay.service >/dev/null 2>&1 || true
+        local waited=0
+        while [ "$waited" -lt 15 ]; do
+            curl -fsS --max-time 2 "http://127.0.0.1:${HERDR_RELAY_PORT:-8375}/readyz" >/dev/null 2>&1 && break
+            sleep 1
+            waited=$((waited + 1))
+        done
+    fi
+    did "Saved Windows Tailscale path in relay.env for background mail verification"
+}
+
+# Trigger Tailscale's initial Let's Encrypt certificate provisioning before showing the QR so the
+# first phone connection does not time out waiting on cert issuance.
+warm_tailscale_tls() {
+    [ -x "$RELAY" ] || return 0
+    local addr
+    addr="$("$RELAY" tailscale address --port "${HERDR_TAILSCALE_PORT:-8443}" 2>/dev/null | tr -d '\r')" || return 0
+    [ -n "$addr" ] || return 0
+    quietly "Warming Tailscale HTTPS certificate" curl -fsS --max-time 30 "$addr/readyz" || true
+}
+
 # 3b. The relay running in the background, on Tailscale, for the main Herdr session.
 if default_relay_running; then
     ok "The relay runs in the background"
+    [ "$CHECK_ONLY" = no ] && persist_wsl_tailscale_bin
 elif [ ! -x "$RELAY_SCRIPTS/tailscale-setup.sh" ] || [ "$TAILSCALE_READY" = no ]; then
     todo "The relay is not running yet; it starts once the relay is installed and Tailscale is signed in"
 elif [ "$CHECK_ONLY" = yes ]; then
     todo "The relay is not running; setup would start it on Tailscale"
 elif [ "$HAS_TTY" = no ]; then
     todo "The relay is not running. To start it on Tailscale, $OWN_TERMINAL"
-elif relay_plugin_env && quietly "Starting the relay in the background on Tailscale" answer_yes bash "$RELAY_SCRIPTS/tailscale-setup.sh"; then
+elif relay_plugin_env && clear_stale_tailscale_port && quietly "Starting the relay in the background on Tailscale" answer_yes bash "$RELAY_SCRIPTS/tailscale-setup.sh"; then
     did "The relay runs in the background, on Tailscale"
+    persist_wsl_tailscale_bin
+    warm_tailscale_tls
 else
     todo "The relay did not start on Tailscale; see the lines above and $SETUP_LOG, then run the same command again"
 fi
