@@ -475,6 +475,52 @@ EOF
         todo "Herdr server did not answer on $herdr_sock within 90s; check: journalctl --user -u herdr.service -n 40"
     fi
 }
+
+# 3a.5b. On WSL2 with Windows Tailscale (DNS tunnel 10.255.255.254 + tailnet search domain),
+# Go's pure resolver can fail DNS lookups for cgo-linked CLIs like `agy` ("no such host" /
+# "plan model not specified"). Setting GODEBUG=netdns=cgo uses glibc's working resolver for both
+# Herdr-launched panes (via drop-in, written before herdr.service starts) and interactive shells.
+ensure_wsl_go_dns() {
+    [ "$IS_WSL" = yes ] || return 0
+    local dropin_dir="$HOME/.config/systemd/user/herdr.service.d"
+    local dropin="$dropin_dir/godebug.conf"
+    local desired current="" changed=no rc
+    desired="$(cat <<'EOF'
+[Service]
+Environment=GODEBUG=netdns=cgo
+EOF
+)"
+    [ -f "$dropin" ] && current="$(cat "$dropin" 2>/dev/null || true)"
+    local shells_ok=yes
+    for rc in "$HOME/.bashrc" "$HOME/.profile"; do
+        [ -f "$rc" ] && grep -q 'netdns=cgo' "$rc" 2>/dev/null || shells_ok=no
+    done
+    if [ "$current" = "$desired" ] && [ "$shells_ok" = yes ]; then
+        ok "WSL2 Go DNS workaround is configured (GODEBUG=netdns=cgo)"
+        return 0
+    fi
+    if [ "$CHECK_ONLY" = yes ]; then
+        todo "WSL2 Go DNS workaround (GODEBUG=netdns=cgo) is not configured for herdr.service / shells; setup would add it"
+        return 0
+    fi
+    if [ "$current" != "$desired" ]; then
+        mkdir -p "$dropin_dir"
+        printf '%s\n' "$desired" > "$dropin"
+        chmod 600 "$dropin"
+        [ -d /run/systemd/system ] && systemctl --user daemon-reload >/dev/null 2>&1 || true
+        changed=yes
+    fi
+    for rc in "$HOME/.bashrc" "$HOME/.profile"; do
+        if [ ! -f "$rc" ] || ! grep -q 'netdns=cgo' "$rc" 2>/dev/null; then
+            printf '\n# Whistle WSL2: use glibc DNS resolver for Go CLIs (e.g. agy)\nexport GODEBUG=netdns=cgo\n' >> "$rc"
+            changed=yes
+        fi
+    done
+    if [ "$changed" = yes ]; then
+        did "Configured WSL2 Go DNS workaround (GODEBUG=netdns=cgo in herdr.service.d/godebug.conf and shell profiles)"
+    fi
+}
+ensure_wsl_go_dns
 ensure_linux_herdr_service
 
 # If a prior tailscale-setup.sh was interrupted before its rollback ran, relay.env can hold a stale
