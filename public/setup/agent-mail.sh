@@ -81,7 +81,7 @@ relay_takes_mail() {
 route_state() {
     local cli status
     cli="$(tailscale_cli)" || { echo none; return; }
-    status="$("$cli" serve status --json 2>/dev/null)" || { echo none; return; }
+    status="$("$cli" serve status --json 2>/dev/null | tr -d '\r')" || { echo none; return; }
     printf '%s' "$status" | jq -r --arg p "$MAIL_PORT" --arg t "$MAIL_TARGET" '
         if ((.TCP // {})[$p]) == null then "free"
         elif ([(.Web // {}) | to_entries[] | select(.key | endswith(":" + $p)) | .value.Handlers["/mail"].Proxy] | index($t)) != null then "ours"
@@ -93,7 +93,7 @@ why_unreachable() {
     local cli
     command -v jq >/dev/null 2>&1 || { echo "jq is not installed"; return; }
     cli="$(tailscale_cli)" || { echo "Tailscale is not installed"; return; }
-    "$cli" status --json 2>/dev/null | jq -e '.BackendState == "Running"' >/dev/null 2>&1 || { echo "Tailscale is not signed in"; return; }
+    "$cli" status --json 2>/dev/null | tr -d '\r' | jq -e '.BackendState == "Running"' >/dev/null 2>&1 || { echo "Tailscale is not signed in"; return; }
     case "$(route_state)" in
         ours) relay_takes_mail || echo "the relay is not running, or is too old to take mail" ;;
         taken) echo "tailnet port $MAIL_PORT is used by another Tailscale Serve rule of yours, left alone" ;;
@@ -119,7 +119,7 @@ unpublish_route() {
 machine_name() {
     local cli
     cli="$("$HERE/agent-mail-tailscale-cli")" || return 1
-    "$cli" status --json 2>/dev/null | sed -n 's/.*"DNSName": *"\([^".]*\)\..*/\1/p' | head -1
+    "$cli" status --json 2>/dev/null | tr -d '\r' | sed -n 's/.*"DNSName": *"\([^".]*\)\..*/\1/p' | head -1
 }
 
 case "${1:-status}" in

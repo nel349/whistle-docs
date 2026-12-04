@@ -178,12 +178,17 @@ fi
 # 3. Tailscale, the private network between the phone and this machine.
 TAILSCALE_READY=no
 OPERATOR="${USER:-$(id -un)}"
-# The command, where each kind of install keeps it: on PATH, or inside the Mac app.
+# The command, where each kind of install keeps it: on PATH, inside the Mac app, or Windows host tailscale.exe from WSL2.
 tailscale_cli() {
     local candidate
     for candidate in "$(command -v tailscale 2>/dev/null)" /Applications/Tailscale.app/Contents/MacOS/Tailscale "$HOME/Applications/Tailscale.app/Contents/MacOS/Tailscale"; do
         [ -n "$candidate" ] && [ -x "$candidate" ] && { printf '%s\n' "$candidate"; return 0; }
     done
+    if [ "$IS_WSL" = yes ]; then
+        for candidate in "$(command -v tailscale.exe 2>/dev/null)" "/mnt/c/Program Files/Tailscale/tailscale.exe"; do
+            [ -n "$candidate" ] && [ -x "$candidate" ] && { printf '%s\n' "$candidate"; return 0; }
+        done
+    fi
     return 1
 }
 # On Linux, signing in is started here and finished by the person, at the link Tailscale prints.
@@ -224,6 +229,18 @@ mac_tailscale_pkg_install() {
 check_tailscale() {
     local cli
     if cli="$(tailscale_cli)"; then
+        case "$cli" in
+            *.exe)
+                export HERDR_TAILSCALE_BIN="$cli"
+                if "$cli" status >/dev/null 2>&1; then
+                    ok "Windows Tailscale is signed in (using host tailscale.exe; ensure networkingMode=mirrored in %USERPROFILE%\\.wslconfig so Tailscale Serve reaches WSL localhost)"
+                    TAILSCALE_READY=yes
+                else
+                    todo "Windows Tailscale is installed but not signed in. Open Tailscale on Windows and sign in with the same account as your iPhone, then run whistle setup again"
+                fi
+                return
+                ;;
+        esac
         if "$cli" status >/dev/null 2>&1; then
             ok "Tailscale is signed in"
             TAILSCALE_READY=yes
@@ -242,22 +259,7 @@ check_tailscale() {
     fi
 
     if [ "$IS_WSL" = yes ]; then
-        local win_ts=""
-        if command -v tailscale.exe >/dev/null 2>&1; then
-            win_ts="tailscale.exe"
-        elif [ -x "/mnt/c/Program Files/Tailscale/tailscale.exe" ]; then
-            win_ts="/mnt/c/Program Files/Tailscale/tailscale.exe"
-        fi
-        if [ -n "$win_ts" ]; then
-            if "$win_ts" status >/dev/null 2>&1; then
-                ok "Windows Tailscale is signed in (using host tailscale.exe; ensure networkingMode=mirrored in %USERPROFILE%\\.wslconfig so Tailscale Serve reaches WSL localhost)"
-                TAILSCALE_READY=yes
-            else
-                todo "Windows Tailscale is installed but not signed in. Open Tailscale on Windows and sign in with the same account as your iPhone"
-            fi
-            return
-        fi
-        todo "Tailscale is not installed in WSL2 or Windows. Install Tailscale on Windows (https://tailscale.com/download) with WSL mirrored networking, or install Linux Tailscale inside WSL2"
+        todo "Tailscale is not installed in WSL2 or Windows. Install Tailscale on Windows (winget install Tailscale.Tailscale or https://tailscale.com/download/windows) with WSL mirrored networking, or install Linux Tailscale inside WSL2"
         return
     fi
 
@@ -311,7 +313,7 @@ TAILSCALE_DNS_ADMIN="https://login.tailscale.com/admin/dns"
 tailnet_https_ready() {
     local cli status
     cli="$(tailscale_cli)" || return 1
-    status="$("$cli" status --json 2>/dev/null)" || return 1
+    status="$("$cli" status --json 2>/dev/null | tr -d '\r')" || return 1
     jq -e '(.Self.DNSName // "" | endswith(".ts.net.")) and ((.CertDomains // []) | length > 0)' <<<"$status" >/dev/null 2>&1
 }
 if [ "$TAILSCALE_READY" = yes ] && tailscale_cli >/dev/null && command -v jq >/dev/null 2>&1; then
@@ -322,7 +324,13 @@ if [ "$TAILSCALE_READY" = yes ] && tailscale_cli >/dev/null && command -v jq >/d
         TAILSCALE_READY=no
     else
         did "One switch in Tailscale: on the page opening now ($TAILSCALE_DNS_ADMIN), turn on MagicDNS if it is off, and under HTTPS Certificates click Enable"
-        if [ "$OS" = Darwin ]; then open "$TAILSCALE_DNS_ADMIN" 2>/dev/null; else xdg-open "$TAILSCALE_DNS_ADMIN" >/dev/null 2>&1 || true; fi
+        if [ "$OS" = Darwin ]; then
+            open "$TAILSCALE_DNS_ADMIN" 2>/dev/null
+        elif [ "$IS_WSL" = yes ] && command -v cmd.exe >/dev/null 2>&1; then
+            cmd.exe /c start "" "$TAILSCALE_DNS_ADMIN" >/dev/null 2>&1 || true
+        else
+            xdg-open "$TAILSCALE_DNS_ADMIN" >/dev/null 2>&1 || true
+        fi
         if wait_for "HTTPS certificates to be on" tailnet_https_ready; then
             did "Tailscale has MagicDNS and HTTPS certificates on"
         else
@@ -355,6 +363,10 @@ relay_plugin_env() {
     # reads only the pairing details from the code, so the relay need not ask.
     export HERDR_PHONE_APP_URL="${HERDR_PHONE_APP_URL:-relay}"
     HERDR_BIN_PATH="$(command -v herdr)" && export HERDR_BIN_PATH
+    local ts_bin
+    if [ -z "${HERDR_TAILSCALE_BIN:-}" ] && ts_bin="$(tailscale_cli 2>/dev/null)"; then
+        case "$ts_bin" in *.exe) export HERDR_TAILSCALE_BIN="$ts_bin" ;; esac
+    fi
 }
 
 # 3b. The relay running in the background, on Tailscale, for the main Herdr session.

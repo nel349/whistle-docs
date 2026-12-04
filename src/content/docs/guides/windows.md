@@ -7,41 +7,71 @@ On Windows 10 (build 19041 or later) or Windows 11, Whistle's laptop side runs i
 
 ## 1. Install Ubuntu on WSL2
 
-In PowerShell:
+Open **Terminal (Admin)** (right-click the Start button → **Terminal (Admin)**, or open PowerShell as Administrator) and run:
 
 ```powershell
 wsl --install -d Ubuntu
 ```
 
-## 2. Turn on systemd
+On a fresh Windows PC, **restart Windows** when prompted. After restarting, check that Ubuntu is installed:
 
-The relay runs as a background service, which needs systemd. Inside Ubuntu, put this in `/etc/wsl.conf`:
+```powershell
+wsl -l -v
+```
 
-```ini
-[boot]
-systemd=true
+If `wsl -l -v` shows no installed distributions yet, run `wsl --install -d Ubuntu` once more (don't rely on Start menu search) and finish creating your Linux username and password.
+
+## 2. Check that systemd is on
+
+The relay runs as a background service, which needs systemd. Open Ubuntu (`wsl`) and check `/etc/wsl.conf`:
+
+```bash
+cat /etc/wsl.conf 2>/dev/null || true
+```
+
+Fresh Ubuntu on WSL2 already ships `/etc/wsl.conf` with `[boot]` / `systemd=true` **and** `[user]` / `default=<your-username>`. **Do not overwrite `/etc/wsl.conf`**, or WSL will forget your default Linux user. Only if `systemd=true` is missing, append it safely:
+
+```bash
+grep -q 'systemd=true' /etc/wsl.conf 2>/dev/null || printf '\n[boot]\nsystemd=true\n' | sudo tee -a /etc/wsl.conf
 ```
 
 ## 3. Choose how Tailscale reaches WSL2
 
-**Windows 11: mirrored networking (recommended).** Use the Windows Tailscale app, and let WSL2 share the Windows network. In `%USERPROFILE%\.wslconfig`:
-
-```ini
-[wsl2]
-networkingMode=mirrored
-```
-
-**Windows 10, or without mirrored networking:** install Tailscale inside Ubuntu instead, as [Install on the laptop](/whistle-docs/start/install/) shows for Linux.
-
-Then restart WSL2 once, from PowerShell:
+**Windows 11: mirrored networking (recommended).** Install Tailscale for Windows (from `https://tailscale.com/download/windows` or with `winget`):
 
 ```powershell
+winget install Tailscale.Tailscale
+```
+
+Open **Tailscale** from the Windows system tray and **sign in** with the same account as your iPhone before continuing.
+
+Then turn on mirrored networking in `%USERPROFILE%\.wslconfig` (without overwriting existing settings) and restart WSL2 once:
+
+```powershell
+$cfg = "$env:USERPROFILE\.wslconfig"
+if (-not (Test-Path $cfg) -or -not ((Get-Content -Raw $cfg) -match '(?im)^\s*networkingMode\s*=\s*mirrored\s*$')) {
+    Add-Content -Path $cfg -Value "`n[wsl2]`nnetworkingMode=mirrored"
+}
 wsl --shutdown
 ```
 
+**Windows 10, or without mirrored networking:** install Tailscale inside Ubuntu instead, as [Install on the laptop](/whistle-docs/start/install/) shows for Linux, then run `wsl --shutdown` in PowerShell.
+
 ## 4. Install inside Ubuntu
 
-Open Ubuntu and follow [Install on the laptop](/whistle-docs/start/install/). Herdr's installer needs `curl`; if it is missing: `sudo apt-get update && sudo apt-get install -y curl`.
+Open Ubuntu (`wsl`) and install `curl`, `git`, and `jq` (fresh Ubuntu ships `curl` and `git`, but **not `jq`**, which Whistle setup and `agent-mail` need):
+
+```bash
+sudo apt-get update && sudo apt-get install -y curl git jq
+```
+
+Then follow [Install on the laptop](/whistle-docs/start/install/):
+
+```bash
+curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh
+```
+
+On a fresh Ubuntu install, `~/.local/bin` joins `PATH` on the next login shell — open a new Ubuntu tab (or run `export PATH="$HOME/.local/bin:$PATH"`) to run `whistle` and `herdr` by name.
 
 ## Keeping it running while you are away
 

@@ -32,11 +32,11 @@ ts=$(date -u +%Y-%m-%dT%H%M%SZ)
 here=""
 if [ -n "$machine" ]; then
   ts_cli=$("$bin/tailscale-cli") || { echo "Tailscale is not installed here; it carries mail between machines" >&2; exit 1; }
-  here=$("$ts_cli" status --json 2>/dev/null | sed -n 's/.*"DNSName": *"\([^".]*\)\..*/\1/p' | head -1)
+  status_json=$("$ts_cli" status --json 2>/dev/null | tr -d '\r')
+  here=$(printf '%s\n' "$status_json" | sed -n 's/.*"DNSName": *"\([^".]*\)\..*/\1/p' | head -1)
   [ -n "$here" ] || { echo "Tailscale is not signed in here; it carries mail between machines" >&2; exit 1; }
   # Only to your computers: a phone or tablet would keep the message in its Files app.
   command -v jq >/dev/null 2>&1 || { echo "jq is needed to check the machine; install it (brew install jq, or apt-get install jq)" >&2; exit 1; }
-  status_json=$("$ts_cli" status --json 2>/dev/null)
   os=$(printf '%s' "$status_json" | jq -r --arg m "$machine" '[.Self, (.Peer[]?)] | map(select((.DNSName | split(".")[0]) == ($m | ascii_downcase) or .HostName == $m)) | .[0].OS // empty')
   suffix=$(printf '%s' "$status_json" | jq -r '.MagicDNSSuffix // empty')
   case "$os" in
