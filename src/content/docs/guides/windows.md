@@ -65,11 +65,13 @@ Open Ubuntu (`wsl`) and install `curl`, `git`, and `jq` (fresh Ubuntu ships `cur
 sudo apt-get update && sudo apt-get install -y curl git jq
 ```
 
-Then follow [Install on the laptop](/whistle-docs/start/install/):
+Then run the one-line Whistle installer in your Ubuntu terminal (if running inside Claude Code, prefix it with `!` because Claude Code auto mode blocks piped shell installers):
 
 ```bash
 curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh
 ```
+
+Setup automatically installs and starts both **`herdr.service`** and **`herdr-mobile-relay.service`** (`systemd --user`), persists the Windows Tailscale path for background `agent-mail`, and prints your pairing QR code. You do not need to start `herdr` or an agent manually — once paired, tap **New session** in Whistle on your iPhone to launch Claude Code or Antigravity CLI inside WSL2.
 
 On a fresh Ubuntu install, `~/.local/bin` joins `PATH` on the next login shell — open a new Ubuntu tab (or run `export PATH="$HOME/.local/bin:$PATH"`) to run `whistle` and `herdr` by name.
 

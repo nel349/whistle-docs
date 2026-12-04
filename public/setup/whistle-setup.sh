@@ -226,6 +226,16 @@ mac_tailscale_pkg_install() {
     rm -rf "$work"
     return "$status"
 }
+wsl_has_mirrored_networking() {
+    [ "$IS_WSL" = yes ] || return 1
+    local win_home="" linux_home=""
+    if command -v cmd.exe >/dev/null 2>&1 && command -v wslpath >/dev/null 2>&1; then
+        win_home="$(cmd.exe /c echo %USERPROFILE% 2>/dev/null | tr -d '\r\n')"
+        [ -n "$win_home" ] && linux_home="$(wslpath -u -- "$win_home" 2>/dev/null || true)"
+    fi
+    [ -n "$linux_home" ] && [ -f "$linux_home/.wslconfig" ] \
+        && grep -Eiq '^[[:space:]]*networkingMode[[:space:]]*=[[:space:]]*mirrored[[:space:]]*$' "$linux_home/.wslconfig"
+}
 check_tailscale() {
     local cli
     if cli="$(tailscale_cli)"; then
@@ -233,7 +243,11 @@ check_tailscale() {
             *.exe)
                 export HERDR_TAILSCALE_BIN="$cli"
                 if "$cli" status >/dev/null 2>&1; then
-                    ok "Windows Tailscale is signed in (using host tailscale.exe; ensure networkingMode=mirrored in %USERPROFILE%\\.wslconfig so Tailscale Serve reaches WSL localhost)"
+                    if wsl_has_mirrored_networking; then
+                        ok "Windows Tailscale is signed in (WSL2 mirrored networking enabled)"
+                    else
+                        ok "Windows Tailscale is signed in (using host tailscale.exe; ensure networkingMode=mirrored in %USERPROFILE%\\.wslconfig so Tailscale Serve reaches WSL localhost)"
+                    fi
                     TAILSCALE_READY=yes
                 else
                     todo "Windows Tailscale is installed but not signed in. Open Tailscale on Windows and sign in with the same account as your iPhone, then run whistle setup again"
@@ -378,33 +392,21 @@ relay_plugin_env() {
 ensure_linux_herdr_service() {
     [ "$OS" = Linux ] && command -v herdr >/dev/null 2>&1 || return 0
     [ -d /run/systemd/system ] && systemctl --user status >/dev/null 2>&1 || return 0
-    local herdr_bin herdr_sock unit_dir unit_file waited=0
+    local herdr_bin herdr_sock unit_dir unit_file desired current="" service_active=no unit_current=no waited=0
     herdr_bin="$(command -v herdr)"
     herdr_sock="${XDG_CONFIG_HOME:-$HOME/.config}/herdr/herdr.sock"
     unit_dir="$HOME/.config/systemd/user"
     unit_file="$unit_dir/herdr.service"
 
-    if [ -S "$herdr_sock" ] && [ -f "$unit_file" ]; then
-        ok "Herdr server is running and enabled to auto-start (herdr.service)"
-        return 0
-    fi
-    if [ "$CHECK_ONLY" = yes ]; then
-        if [ -S "$herdr_sock" ]; then
-            todo "Herdr is running, but herdr.service is not installed to auto-start it on login; setup would enable it"
-        else
-            todo "Herdr server is not running yet; setup would start and enable herdr.service"
-        fi
-        return 0
-    fi
-
-    mkdir -p "$unit_dir"
-    cat > "$unit_file" <<EOF
+    desired="$(cat <<EOF
 [Unit]
 Description=Herdr terminal multiplexer server
 After=default.target
+Before=herdr-mobile-relay.service
 
 [Service]
 Type=simple
+Environment="PATH=%h/.local/bin:%h/.cargo/bin:%h/.bun/bin:%h/.opencode/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin:/usr/bin:/bin"
 ExecStart="$herdr_bin" server
 Restart=on-failure
 RestartSec=5
@@ -412,12 +414,51 @@ RestartSec=5
 [Install]
 WantedBy=default.target
 EOF
-    chmod 600 "$unit_file"
-    systemctl --user daemon-reload >/dev/null 2>&1 || true
-    systemctl --user enable herdr.service >/dev/null 2>&1 || true
+)"
+    [ -f "$unit_file" ] && current="$(cat "$unit_file" 2>/dev/null || true)"
+    [ "$current" = "$desired" ] && unit_current=yes
+    systemctl --user is-active --quiet herdr.service 2>/dev/null && service_active=yes
 
+    if [ "$service_active" = yes ] && [ "$unit_current" = yes ]; then
+        ok "Herdr server runs in the background (herdr.service)"
+        return 0
+    fi
+    if [ "$CHECK_ONLY" = yes ]; then
+        if [ "$service_active" = yes ]; then
+            todo "herdr.service is running with an older unit file; setup would update its PATH"
+        elif [ -S "$herdr_sock" ] && [ "$unit_current" = yes ]; then
+            ok "Herdr is running manually; herdr.service is enabled to auto-start on next login"
+        elif [ -S "$herdr_sock" ]; then
+            todo "Herdr is running manually, and herdr.service needs installing/updating for auto-start; setup would configure it"
+        else
+            todo "Herdr server is not running yet; setup would start and enable herdr.service"
+        fi
+        return 0
+    fi
+
+    if [ "$unit_current" = no ]; then
+        mkdir -p "$unit_dir"
+        printf '%s\n' "$desired" > "$unit_file"
+        chmod 600 "$unit_file"
+        systemctl --user daemon-reload >/dev/null 2>&1 || true
+    fi
+    systemctl --user enable herdr.service >/dev/null 2>&1 || true
+    # Best-effort user lingering so WSL2/Linux user services stay alive without an open login shell.
+    if command -v loginctl >/dev/null 2>&1 \
+        && [ "$(loginctl show-user "$OPERATOR" -p Linger --value 2>/dev/null || true)" != yes ]; then
+        loginctl enable-linger "$OPERATOR" >/dev/null 2>&1 || true
+    fi
+
+    if [ "$service_active" = yes ]; then
+        did "Updated herdr.service (new PATH applies on next Herdr restart)"
+        return 0
+    fi
     if [ -S "$herdr_sock" ]; then
-        did "Herdr server is running and enabled to auto-start on login (herdr.service)"
+        if [ "$unit_current" = yes ]; then
+            ok "Herdr is running manually; herdr.service is enabled to auto-start on next login"
+        else
+            did "herdr.service updated and enabled for auto-start (a manually started Herdr is running now; it will switch to herdr.service on next login)"
+        fi
         return 0
     fi
 
@@ -427,8 +468,10 @@ EOF
         sleep 1
         waited=$((waited + 1))
     done
-    if [ -S "$herdr_sock" ]; then
+    if [ -S "$herdr_sock" ] && systemctl --user is-active --quiet herdr.service 2>/dev/null; then
         did "Herdr server started and enabled to auto-start on login (herdr.service)"
+    elif [ -S "$herdr_sock" ]; then
+        did "Herdr server is answering on $herdr_sock (herdr.service enabled)"
     else
         todo "Herdr server did not answer on $herdr_sock within 90s; check: journalctl --user -u herdr.service -n 40"
     fi
