@@ -1,0 +1,24 @@
+#!/bin/sh
+# Usage: whoami
+# Prints this session's agent-mail name: the name of its tab in Herdr, which the Whistle app
+# shows and which the relay looks for when mail arrives. A session that picked a name of its own
+# was never told about its mail (4 Dec 2026: "whistle", in the tab "whistle-app").
+# Exit: 0 the name was printed, 1 there is none to print (the reason is said).
+set -u
+tab="${HERDR_TAB_ID:-}"
+if [ -z "$tab" ]; then
+  echo "agent-mail: this session is not in a Herdr tab, so it has no name the relay knows. Use the name the user gave this session; the relay cannot tell it about mail." >&2
+  exit 1
+fi
+herdr_bin="${HERDR_BIN_PATH:-herdr}"
+label=$("$herdr_bin" tab get "$tab" 2>/dev/null | sed -n 's/.*"label"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
+if [ -z "$label" ]; then
+  echo "agent-mail: Herdr did not say this tab's name. Ask the user what this session is called." >&2
+  exit 1
+fi
+case "$label" in
+  */*|*..*|*@*|*--*|-*|.*|*" "*)
+    echo "agent-mail: this tab is called \"$label\", which cannot be a mail name (no spaces, /, .., @ or --, and no . or - first). Ask the user to rename the tab, then run this again." >&2
+    exit 1 ;;
+esac
+echo "$label"

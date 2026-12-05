@@ -41,7 +41,8 @@ for f in "$inbox"/.taken-*; do
 done
 
 # Fresh means renewed within the last minute: the relay renews it every 20 seconds.
-if [ "$wait" != 0 ] && [ -n "$(find "$root/$session/.relay-wakes" -mmin -1 2>/dev/null)" ]; then
+# Each relay keeps a marker of its own (.relay-wakes, or .relay-wakes-<relay>).
+if [ "$wait" != 0 ] && [ -n "$(find "$root/$session" -maxdepth 1 -name '.relay-wakes*' -mmin -1 2>/dev/null | head -1)" ]; then
     echo "agent-mail: no need to wait. The Whistle relay on this computer types a line into your prompt when mail for $session arrives and you are at an empty prompt; read it then with ~/.agent-mail/bin/next --now $session."
     exit 3
 fi

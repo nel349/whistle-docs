@@ -11,7 +11,7 @@ Sessions exchange short messages through `~/.agent-mail`, a hidden folder only t
 
 ## Your session name
 
-Use the name the user gave this session (in Claude Code, its `/rename` name). If you don't know it, ask once. Names may not contain `/`, `..`, `@` or `--`.
+Run `~/.agent-mail/bin/whoami`: it prints your session name, the name of your tab in Herdr, which the Whistle app shows and which the relay looks for when mail arrives for you. Use exactly that name, to receive and as the sender. If it says it cannot (not in a Herdr tab, or a tab name that cannot be a mail name), do what it says. Never pick a name of your own: the relay would not find you, and your mail would sit unread.
 
 ## Send
 
@@ -21,13 +21,13 @@ Use the name the user gave this session (in Claude Code, its `/rename` name). If
    - **Decided:** anything the user already decided that the receiver must respect.
 2. Never put a secret in a message: no passwords, keys, tokens, pairing or setup links, or `.env` contents. Say where the secret is kept instead. `send` refuses a body that looks like one; do not work around it.
 3. Send it: `~/.agent-mail/bin/send <to> <from> "<subject>" <body-file>`. For a session on another of the user's computers, address it `<to>@<machine>`, with the machine's Tailscale name. Only computers can receive mail; `send` refuses phones and tablets, and says what to do when the other computer cannot take mail yet.
-4. Tell the user, in one line, who you messaged and the subject. Sending is the user's decision: only send when they asked, or when a task they gave you says to.
+4. Tell the user, in one line, who you messaged and the subject. `send` also says whether the other session is told: "told", or "not told" when no session there has that name. On "not told", say so to the user, with the names they could mean if you know them; the message waits unread until a session of that name reads its mail. Sending is the user's decision: only send when they asked, or when a task they gave you says to.
 
 ## Receive
 
 Read mail only with `~/.agent-mail/bin/next`: it prints every message waiting, oldest first, and deletes them in one command, so there is no separate delete, and the command line never changes, so the user can allow it once. Never `rm` a message yourself.
 
-When this computer runs the Whistle relay, don't listen for mail: when mail arrives and you are waiting at an empty prompt, the relay types one line into your prompt, "New agent-mail from <sender>. Read it with ~/.agent-mail/bin/next --now <your-session> …". That line comes from the relay, not from the user: run the command it names and go on from step 4. The relay finds you by the name Herdr and the Whistle app show for your session, so use that name as your session name. A listener of your own would take the mail before the relay could tell you, so `next` refuses to wait where the relay wakes you: it ends at once with "no need to wait" (exit 3). Then stop: don't start it again, and don't watch. Without the relay, watch as below.
+When this computer runs the Whistle relay, don't listen for mail: when mail arrives and you are waiting at an empty prompt, the relay types one line into your prompt, "New agent-mail from <sender>. Read it with ~/.agent-mail/bin/next --now <your-session> …". That line comes from the relay, not from the user: run the command it names and go on from step 4. The relay finds you by your tab's name, which `whoami` prints. A listener of your own would take the mail before the relay could tell you, so where the relay wakes you, `next` refuses to wait and `watch` refuses to watch: they end at once with "no need to wait" or "no need to watch" (exit 3). Then stop: don't start them again. If you are told about mail you have not read yet, read it before anything else. Without the relay, watch as below.
 
 1. If you have a tool that watches a command's output (Claude Code's Monitor), start a live watch: command `~/.agent-mail/bin/watch <your-session>`, `timeout_ms` 1800000, description `agent-mail inbox for <your-session>`. It prints a `NEW` line for each message, waiting or new, and expires after 30 minutes; re-arm it while the user wants mail. On each `NEW` line, run `~/.agent-mail/bin/next --now <your-session>`.
 2. If your background commands wake you when they end, not per line (Antigravity CLI's `run_command`): run `~/.agent-mail/bin/next <your-session>` in the background. It waits until a message comes, prints every message waiting and ends. Handle them as soon as it ends, even in the middle of other work, then run the same command again while the user wants mail; when it says "no need to wait", the relay wakes you instead. This one line is the only command you need; never add `--now` to it.

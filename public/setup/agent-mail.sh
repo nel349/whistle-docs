@@ -20,7 +20,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="${AGENT_MAIL_HOME:-$HOME/.agent-mail}"
 OFF_FLAG="${XDG_CONFIG_HOME:-$HOME/.config}/whistle/agent-mail-off"
 SKILL_DIRS=("$HOME/.claude/skills/agent-mail" "$HOME/.agents/skills/agent-mail")
-SCRIPTS=(send receive watch next tailscale-cli)
+SCRIPTS=(send receive watch next whoami tailscale-cli)
 MAIL_PORT="$(sed -n 's/^mail_port=//p' "$HERE/agent-mail-send")"
 RELAY_PORT="${HERDR_RELAY_PORT:-8375}"
 MAIL_TARGET="http://127.0.0.1:$RELAY_PORT/mail"
