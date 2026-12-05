@@ -74,7 +74,7 @@ if [ -z "$machine" ]; then
   waited=0
   while [ -z "$(find "$root/$to" -maxdepth 1 -name '.relay-wakes*' -mmin -1 2>/dev/null | head -1)" ]; do
     if [ "$waited" -ge 12 ]; then
-      echo "not told: no session on this computer has the name $to (the name its tab shows in Herdr and the Whistle app), or no Whistle relay runs here, so none is told. It is read only if a session called $to checks its mail."
+      echo "not told: no single session on this computer has the name $to (none has it, or more than one does; it is the name a tab shows in Herdr and the Whistle app), or no Whistle relay runs here, so none is told. It is read only if a session called $to checks its mail."
       exit 0
     fi
     sleep 0.25
@@ -98,7 +98,7 @@ case "$code" in
     # A relay from 0.25.8-rc.10 says whether a session there is told.
     case "$(jq -r 'if has("told") then (.told|tostring) else "" end' "$work/reply.json" 2>/dev/null)" in
       true) echo "told: $to on $machine hears of it as soon as it waits at an empty prompt." ;;
-      false) echo "not told: no session on $machine has the name $to (the name its tab shows in Herdr and the Whistle app), so none is told. It is read only if a session called $to checks its mail." ;;
+      false) echo "not told: no single session on $machine has the name $to (none has it, or more than one does; it is the name a tab shows in Herdr and the Whistle app), so none is told. It is read only if a session called $to checks its mail." ;;
     esac ;;
   000) echo "not sent: $machine did not answer ($(tr -d '\n' < "$work/error")). Is it on, awake and on Tailscale? If so, run the Whistle install line there once: it sets up the relay that receives mail." >&2; exit 1 ;;
   404) echo "not sent: ${said:-$machine does not accept mail yet}. On $machine, run the Whistle install line once: it sets up agent-mail and a relay that receives it." >&2; exit 1 ;;

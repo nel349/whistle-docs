@@ -15,12 +15,12 @@ Run `~/.agent-mail/bin/whoami`: it prints your session name, the name of your ta
 
 ## Send
 
-1. Write the body to a temp file (your scratchpad, or a file from `mktemp`). Keep it under about 300 words:
+1. Write the body to a file with your file-writing tool (in your scratchpad), not with a shell command. Keep it under about 300 words:
    - **Ask:** what you need from the other session, or "FYI, no action".
    - **Context:** only the facts the receiver needs, with file paths instead of pasted content.
    - **Decided:** anything the user already decided that the receiver must respect.
 2. Never put a secret in a message: no passwords, keys, tokens, pairing or setup links, or `.env` contents. Say where the secret is kept instead. `send` refuses a body that looks like one; do not work around it.
-3. Send it: `~/.agent-mail/bin/send <to> <from> "<subject>" <body-file>`. For a session on another of the user's computers, address it `<to>@<machine>`, with the machine's Tailscale name. Only computers can receive mail; `send` refuses phones and tablets, and says what to do when the other computer cannot take mail yet.
+3. Send it: `~/.agent-mail/bin/send <to> <from> "<subject>" <body-file>`, as a command on its own, never joined to another with `;`, `&&` or a variable, so the user can allow it once and it never asks again. For a session on another of the user's computers, address it `<to>@<machine>`, with the machine's Tailscale name. Only computers can receive mail; `send` refuses phones and tablets, and says what to do when the other computer cannot take mail yet.
 4. Tell the user, in one line, who you messaged and the subject. `send` also says whether the other session is told: "told", or "not told" when no session there has that name. On "not told", say so to the user, with the names they could mean if you know them; the message waits unread until a session of that name reads its mail. Sending is the user's decision: only send when they asked, or when a task they gave you says to.
 
 ## Receive

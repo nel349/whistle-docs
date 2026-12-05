@@ -58,9 +58,9 @@ RELAY_REPO="nel349/herdr-mobile-relay"
 # and shows agy's question about trusting a new folder on the phone; 0.25.8-rc.3 keeps a new
 # session's first message until that folder is trusted, reads agy idle at its prompt as ready, and
 # shows the end of the screen for a question it cannot read; 0.25.8-rc.5 finds questions Herdr
-# did not flag, and tells a session when agent-mail arrives for it (rc.6: agy too, after its first turn); rc.8 refuses a session name already in use; rc.9 marks the sessions it wakes, so agent-mail's next does not listen there and take the mail first; rc.10 finds a session by any of its names, tells it again when it left mail unread, and tells the sender whether a session is told.
+# did not flag, and tells a session when agent-mail arrives for it (rc.6: agy too, after its first turn); rc.8 refuses a session name already in use; rc.9 marks the sessions it wakes, so agent-mail's next does not listen there and take the mail first; rc.10 finds a session by any of its names, tells it again when it left mail unread, and tells the sender whether a session is told; rc.11 tells a new session under a name afresh.
 # An older release is updated; a build of your own (version "dev") is left alone.
-RELAY_MIN="0.25.8-rc.10"
+RELAY_MIN="0.25.8-rc.11"
 WHISTLE_RELAYS="${XDG_CONFIG_HOME:-$HOME/.config}/whistle/relays"
 STATUS_LINE="$HERE/statusline.sh"
 # How to pair a session: the `whistle` command when it is this install, else the script itself.
