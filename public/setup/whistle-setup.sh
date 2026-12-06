@@ -136,7 +136,7 @@ for tool in curl git jq; do
 done
 
 if [ "$IS_WSL" = yes ]; then
-    if [ -d /run/systemd/system ] && systemctl --user status >/dev/null 2>&1; then
+    if [ -d /run/systemd/system ] && systemctl --user show-environment >/dev/null 2>&1; then
         ok "WSL2 systemd user services are active (${WSL_DISTRO_NAME:-WSL2})"
     else
         todo "WSL2 systemd is not active. Add '[boot]\\nsystemd=true' to /etc/wsl.conf, run 'wsl --shutdown' in PowerShell, and reopen WSL"
@@ -509,8 +509,9 @@ Environment=GODEBUG=netdns=cgo
 EOF
 )"
     [ -f "$dropin" ] && current="$(cat "$dropin" 2>/dev/null || true)"
-    local shells_ok=yes
-    for rc in "$HOME/.bashrc" "$HOME/.profile"; do
+    local shells_ok=yes rc_files="$HOME/.bashrc $HOME/.profile"
+    [ -f "$HOME/.zshrc" ] && rc_files="$rc_files $HOME/.zshrc"
+    for rc in $rc_files; do
         [ -f "$rc" ] && grep -q 'netdns=cgo' "$rc" 2>/dev/null || shells_ok=no
     done
     if [ "$current" = "$desired" ] && [ "$shells_ok" = yes ]; then
@@ -528,7 +529,7 @@ EOF
         [ -d /run/systemd/system ] && systemctl --user daemon-reload >/dev/null 2>&1 || true
         changed=yes
     fi
-    for rc in "$HOME/.bashrc" "$HOME/.profile"; do
+    for rc in $rc_files; do
         if [ ! -f "$rc" ] || ! grep -q 'netdns=cgo' "$rc" 2>/dev/null; then
             printf '\n# Whistle WSL2: use glibc DNS resolver for Go CLIs (e.g. agy)\nexport GODEBUG=netdns=cgo\n' >> "$rc"
             changed=yes

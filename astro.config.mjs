@@ -40,6 +40,7 @@ export default defineConfig({
 						{ label: 'Troubleshooting', slug: 'help/troubleshooting' },
 						{ label: 'How it works', slug: 'help/how-it-works' },
 						{ label: 'The whistle command', slug: 'help/command' },
+						{ label: 'Privacy Policy', slug: 'help/privacy' },
 					],
 				},
 			],
