@@ -28,6 +28,7 @@ LABEL_PREFIX="com.whistle.relay"
 FIRST_LOCAL_PORT=8381        # the default relay holds 8375 and 8376
 FIRST_TAILNET_PORT=8452      # the default relay is published on 8443/8451
 READY_SECONDS=30
+DEFAULT_APNS_GATEWAY="${WHISTLE_APNS_GATEWAY:-https://whistle-apns-gateway.vercel.app}"
 
 say() { printf '%s\n' "$*"; }
 fail() { printf '✗ %s\n' "$*" >&2; exit 1; }
@@ -132,6 +133,13 @@ else
         [ -d "$AGY_DIR" ] && printf "HERDR_AGY_DATA_DIRS='%s'\n" "$AGY_DIR"
         printf "HERDR_PLUGIN_CONFIG_DIR='%s'\n" "$BASE"
         printf "XDG_CACHE_HOME='%s'\n" "$BASE/cache"
+        case "$DEFAULT_APNS_GATEWAY" in
+            ''|off|none|false) ;;
+            *)
+                printf "WHISTLE_APNS_GATEWAY='%s'\n" "$DEFAULT_APNS_GATEWAY"
+                [ -n "${WHISTLE_APNS_GATEWAY_TOKEN:-}" ] && printf "WHISTLE_APNS_GATEWAY_TOKEN='%s'\n" "$WHISTLE_APNS_GATEWAY_TOKEN"
+                ;;
+        esac
         case "$TAILSCALE_BIN" in *.exe) printf "HERDR_TAILSCALE_BIN='%s'\n" "$TAILSCALE_BIN" ;; esac
     } > "$ENV_FILE"
     chmod 600 "$ENV_FILE"

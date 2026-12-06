@@ -58,9 +58,10 @@ RELAY_REPO="nel349/herdr-mobile-relay"
 # and shows agy's question about trusting a new folder on the phone; 0.25.8-rc.3 keeps a new
 # session's first message until that folder is trusted, reads agy idle at its prompt as ready, and
 # shows the end of the screen for a question it cannot read; 0.25.8-rc.5 finds questions Herdr
-# did not flag, and tells a session when agent-mail arrives for it (rc.6: agy too, after its first turn); rc.8 refuses a session name already in use; rc.9 marks the sessions it wakes, so agent-mail's next does not listen there and take the mail first; rc.10 finds a session by any of its names, tells it again when it left mail unread, and tells the sender whether a session is told; rc.11 tells a new session under a name afresh.
+# did not flag, and tells a session when agent-mail arrives for it (rc.6: agy too, after its first turn); rc.8 refuses a session name already in use; rc.9 marks the sessions it wakes, so agent-mail's next does not listen there and take the mail first; rc.10 finds a session by any of its names, tells it again when it left mail unread, and tells the sender whether a session is told; rc.11 tells a new session under a name afresh; rc.12 adds remote APNs push notifications.
 # An older release is updated; a build of your own (version "dev") is left alone.
-RELAY_MIN="0.25.8-rc.11"
+RELAY_MIN="0.25.8-rc.12"
+WHISTLE_DEFAULT_APNS_GATEWAY="https://whistle-apns-gateway.vercel.app"
 WHISTLE_RELAYS="${XDG_CONFIG_HOME:-$HOME/.config}/whistle/relays"
 STATUS_LINE="$HERE/statusline.sh"
 # How to pair a session: the `whistle` command when it is this install, else the script itself.
@@ -583,6 +584,37 @@ persist_wsl_tailscale_bin() {
     did "Saved Windows Tailscale path in relay.env for background mail verification"
 }
 
+# Configure the stateless APNs push gateway in relay.env so the phone receives notifications
+# even when Whistle is closed (W32). Leaves any existing WHISTLE_APNS_GATEWAY value untouched,
+# and skips when WHISTLE_APNS_GATEWAY=off or none.
+persist_apns_gateway() {
+    local gateway_url="${WHISTLE_APNS_GATEWAY:-$WHISTLE_DEFAULT_APNS_GATEWAY}"
+    case "$gateway_url" in ''|off|none|false) return 0 ;; esac
+    relay_plugin_env || return 0
+    local env_file="$HERDR_PLUGIN_CONFIG_DIR/relay.env"
+    [ -f "$env_file" ] || return 0
+    if grep -q '^WHISTLE_APNS_GATEWAY=' "$env_file"; then
+        return 0
+    fi
+    printf "WHISTLE_APNS_GATEWAY='%s'\n" "$gateway_url" >> "$env_file"
+    if [ -n "${WHISTLE_APNS_GATEWAY_TOKEN:-}" ]; then
+        printf "WHISTLE_APNS_GATEWAY_TOKEN='%s'\n" "$WHISTLE_APNS_GATEWAY_TOKEN" >> "$env_file"
+    fi
+    chmod 600 "$env_file"
+    if [ "$OS" = Darwin ]; then
+        launchctl kickstart -k "gui/$(id -u)/com.herdr-mobile-relay.service" >/dev/null 2>&1 || true
+    elif [ "$OS" = Linux ] && systemctl --user is-active --quiet herdr-mobile-relay.service 2>/dev/null; then
+        systemctl --user restart herdr-mobile-relay.service >/dev/null 2>&1 || true
+    fi
+    local waited=0
+    while [ "$waited" -lt 15 ]; do
+        curl -fsS --max-time 2 "http://127.0.0.1:${HERDR_RELAY_PORT:-8375}/readyz" >/dev/null 2>&1 && break
+        sleep 1
+        waited=$((waited + 1))
+    done
+    did "Configured remote push notifications (APNs gateway: $gateway_url)"
+}
+
 # Trigger Tailscale's initial Let's Encrypt certificate provisioning before showing the QR so the
 # first phone connection does not time out waiting on cert issuance.
 warm_tailscale_tls() {
@@ -597,6 +629,7 @@ warm_tailscale_tls() {
 if default_relay_running; then
     ok "The relay runs in the background"
     [ "$CHECK_ONLY" = no ] && persist_wsl_tailscale_bin
+    [ "$CHECK_ONLY" = no ] && persist_apns_gateway
 elif [ "$OS" = Linux ] && [ "$CHECK_ONLY" = no ] && [ -f "$HOME/.config/systemd/user/herdr-mobile-relay.service" ] \
     && systemctl --user start herdr-mobile-relay.service >/dev/null 2>&1; then
     waited=0
@@ -604,6 +637,7 @@ elif [ "$OS" = Linux ] && [ "$CHECK_ONLY" = no ] && [ -f "$HOME/.config/systemd/
     if default_relay_running; then
         did "Started the background relay (herdr-mobile-relay.service)"
         persist_wsl_tailscale_bin
+        persist_apns_gateway
     else
         todo "herdr-mobile-relay.service did not become ready; check: journalctl --user -u herdr-mobile-relay.service -n 40"
     fi
@@ -616,6 +650,7 @@ elif [ "$HAS_TTY" = no ]; then
 elif relay_plugin_env && clear_stale_tailscale_port && quietly "Starting the relay in the background on Tailscale" answer_yes bash "$RELAY_SCRIPTS/tailscale-setup.sh"; then
     did "The relay runs in the background, on Tailscale"
     persist_wsl_tailscale_bin
+    persist_apns_gateway
     warm_tailscale_tls
 else
     todo "The relay did not start on Tailscale; see the lines above and $SETUP_LOG, then run the same command again"
