@@ -522,18 +522,19 @@ Every connection travels through two independent encryption layers:
 
 ## Relay WebSocket surface (`herdr-mobile-relay` `0.25.8-rc.12`+)
 
-The relay advertises supported features in its hello capabilities list so Whistle degrades gracefully against older relays:
+The relay advertises supported features in its hello capabilities list so Whistle degrades gracefully against older relays. Wire message `type` values sent inside `e2ee` frames (`e2ee_client_hello` → `e2ee_client_finish` → `e2ee`):
 
-| Capability / Operation | Direction | Purpose |
+| Wire Message `type` (`action`) | Direction | Purpose |
 |---|---|---|
-| Live conversation feed (`open`, `older`, `watch`) | Phone ↔ Relay | Streams structured turns, tool steps, thinking narration, plan tasks, and paginated history |
-| `send_prompt` (idempotent request ID) | Phone → Relay | Queues/delivers a message to the session; retries with the same ID never double-type |
-| `answer_interaction` | Phone → Relay | Answers permission prompts and structured multi-choice questions |
-| `create_session`, `create_directory`, `start_herdr` | Phone → Relay | Launches new agent tabs in Herdr or brings Herdr back up if stopped |
-| `list_files`, `read_file`, `git_diff` | Phone → Relay | Read-only folder browser, line-addressed file viewer (key/secret paths refused), colored diffs |
-| `attachment_file` / chunked upload | Phone ↔ Relay | Uploads photos/files (up to 20 MB) directly to the laptop session and reads images/videos back |
+| `get_conversation_history`, `get_conversation_updates`, `unwatch_conversation` | Phone ↔ Relay | Streams structured turns, tool steps, thinking narration, plan tasks, and paginated history |
+| `command` (`action: "submit_prompt"`, with request ID) | Phone → Relay | Delivers a prompt to the session; retries sharing the same request ID never double-type |
+| `answer_question`, `navigate_question`, `respond` | Phone → Relay | Answers structured multi-step questions and permission approval prompts |
+| `agent_start`, `list_directories`, `create_directory`, `command` (`action: "start_herdr"`) | Phone → Relay | Launches new agent tabs in Herdr, browses/creates folders, or starts Herdr if stopped |
+| `read_pane`, `send_terminal_text`, `command` (`action: "send_keys"`), `pane_split`, `lease_pane_size`, `release_pane_size` | Phone ↔ Relay | Reads ANSI terminal panes, sends keys/text, opens sibling shells, and fits pane width to phone |
+| `workspace_tree`, `workspace_folder`, `workspace_file`, `local_file`, `workspace_git_status`, `workspace_git_diff` | Phone → Relay | Read-only folder browser, line-addressed file viewer (key/secret paths refused), and colored git diffs |
+| `upload_begin`, `upload_chunk`, `upload_finish`, `attachment_file`, `workspace_file_part`, `local_file_part` | Phone ↔ Relay | Chunked photo/file uploads (up to 20 MB) to the laptop session and streamed image/video reads |
 | `list_slash_commands` | Phone → Relay | Lists built-in slash commands and shared skills for `/` autocomplete |
-| `apns_push` (`register_apns_token`, `unregister_apns_token`) | Phone → Relay | Registers the iPhone's APNs device token in the laptop's local `push/apns_tokens.json` |
+| `register_apns_token`, `unregister_apns_token` (capability: `apns_push`) | Phone → Relay | Registers or removes the iPhone's APNs device token in the laptop's local `push/apns_tokens.json` |
 
 ## Stateless APNs Gateway HTTP API
 

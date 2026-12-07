@@ -1,4 +1,4 @@
-/* Whistle Technical Field Manual theme — Space Grotesk + IBM Plex Sans + IBM Plex Mono */
+/* Whistle Sharp Architectural Field Manual — 0px radius, Jet Obsidian Dark + Drafting Vellum Light */
 
 @font-face {
 	font-family: 'Space Grotesk';
@@ -71,61 +71,59 @@
 	--whistle-display: 'Space Grotesk', 'IBM Plex Sans', sans-serif;
 	--sl-line-height-headings: 1.32;
 
-	--sl-color-accent-low: #0a2926;
-	--sl-color-accent: #2dd4bf;
-	--sl-color-accent-high: #99f6e4;
+	--sl-color-accent-low: #082924;
+	--sl-color-accent: #19e5c6;
+	--sl-color-accent-high: #9ef7e9;
 
-	--sl-color-white: #edf2f7;
+	--sl-color-white: #f1f5f9;
 	--sl-color-gray-1: #d9e2ec;
-	--sl-color-gray-2: #a8b7c9;
-	--sl-color-gray-3: #7f91a6;
-	--sl-color-gray-4: #485668;
-	--sl-color-gray-5: #1c2531;
-	--sl-color-gray-6: #111822;
-	--sl-color-black: #0b0f14;
+	--sl-color-gray-2: #a5b4c6;
+	--sl-color-gray-3: #7c8da1;
+	--sl-color-gray-4: #3a4c5e;
+	--sl-color-gray-5: #212c38;
+	--sl-color-gray-6: #0c1118;
+	--sl-color-black: #050709;
 
-	--sl-color-bg: #0b0f14;
-	--sl-color-bg-nav: #0d131a;
-	--sl-color-bg-sidebar: #0d131a;
-	--sl-color-bg-inline-code: #141d28;
-	--sl-color-hairline-light: rgba(159, 176, 195, 0.16);
-	--sl-color-hairline-shade: rgba(159, 176, 195, 0.14);
-
-	--whistle-surface: #101720;
-	--whistle-surface-alt: #0e141c;
-	--whistle-accent-text: #061715;
+	--sl-color-bg: #050709;
+	--sl-color-bg-nav: #050709;
+	--sl-color-bg-sidebar: #090d12;
+	--sl-color-bg-inline-code: #0f1620;
+	--sl-color-hairline-light: #212c38;
+	--sl-color-hairline-shade: #212c38;
 }
 
 :root[data-theme='light'] {
-	--sl-color-accent-low: #d4f5ef;
-	--sl-color-accent: #0f766e;
-	--sl-color-accent-high: #115e59;
+	--sl-color-accent-low: #d6ede8;
+	--sl-color-accent: #0a6e63;
+	--sl-color-accent-high: #074f47;
 
-	--sl-color-white: #0c141d;
-	--sl-color-gray-1: #1e293b;
-	--sl-color-gray-2: #334155;
-	--sl-color-gray-3: #4b5c70;
-	--sl-color-gray-4: #94a3b8;
-	--sl-color-gray-5: #dbe3ec;
-	--sl-color-gray-6: #f1f5f9;
-	--sl-color-black: #ffffff;
+	--sl-color-white: #11151a;
+	--sl-color-gray-1: #1f2730;
+	--sl-color-gray-2: #353f4b;
+	--sl-color-gray-3: #566371;
+	--sl-color-gray-4: #8e97a1;
+	--sl-color-gray-5: #c6beb0;
+	--sl-color-gray-6: #ebe5d8;
+	--sl-color-black: #f3efe6;
 
-	--sl-color-bg: #f9fbfc;
-	--sl-color-bg-nav: #f4f8fa;
-	--sl-color-bg-sidebar: #f4f8fa;
-	--sl-color-bg-inline-code: #eaf0f5;
-	--sl-color-hairline-light: rgba(15, 23, 42, 0.10);
-	--sl-color-hairline-shade: rgba(15, 23, 42, 0.10);
-
-	--whistle-surface: #ffffff;
-	--whistle-surface-alt: #f3f7fa;
-	--whistle-accent-text: #ffffff;
+	--sl-color-bg: #f3efe6;
+	--sl-color-bg-nav: #f3efe6;
+	--sl-color-bg-sidebar: #ebe5d8;
+	--sl-color-bg-inline-code: #e4ddd0;
+	--sl-color-hairline-light: #c6beb0;
+	--sl-color-hairline-shade: #c6beb0;
 }
 
-/* Browser surfaces: selection, caret, focus rings, scrollbars, underline rhythm */
+/* Strictly rectilinear 0px geometry across Starlight docs to match the landing page */
+*,
+*::before,
+*::after {
+	border-radius: 0 !important;
+}
+
 ::selection {
-	background: color-mix(in srgb, var(--sl-color-accent) 28%, transparent);
-	color: var(--sl-color-white);
+	background: var(--sl-color-accent);
+	color: var(--sl-color-black);
 }
 
 html {
@@ -135,7 +133,7 @@ html {
 }
 
 a {
-	text-underline-offset: 0.2em;
+	text-underline-offset: 0.24em;
 	text-decoration-thickness: 1px;
 }
 
@@ -144,7 +142,6 @@ a {
 	outline-offset: 2px;
 }
 
-/* Display & reading typography */
 h1,
 h2,
 h3,
@@ -152,6 +149,12 @@ h4,
 .site-title {
 	font-family: var(--whistle-display);
 	text-wrap: balance;
+}
+
+.site-title {
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	font-size: 1.05rem;
 }
 
 h1 {
@@ -166,39 +169,16 @@ h4 {
 	line-height: 1.38;
 }
 
-.sl-markdown-content h1,
-.sl-markdown-content h2,
-.sl-markdown-content h3,
-.sl-markdown-content h4,
 .sl-markdown-content p,
 .sl-markdown-content li {
+	text-wrap: pretty;
 	line-height: 1.62;
-}
-
-.sl-markdown-content h1 {
-	line-height: 1.32;
-}
-
-.sl-markdown-content h2,
-.sl-markdown-content h3 {
-	line-height: 1.38;
+	max-width: 58ch;
 }
 
 .sl-markdown-content code,
 .sl-markdown-content pre {
 	line-height: 1.5;
-}
-
-p,
-li {
-	text-wrap: pretty;
-	line-height: 1.62;
-}
-
-/* Calm reading measure (<75 rendered chars in IBM Plex Sans) */
-:not([data-has-hero]) .sl-markdown-content p,
-:not([data-has-hero]) .sl-markdown-content li {
-	max-width: 58ch;
 }
 
 .sl-markdown-content td,
@@ -213,200 +193,4 @@ nav.sidebar a {
 
 table {
 	font-variant-numeric: tabular-nums;
-}
-
-.w-table-wrap {
-	overflow-x: auto;
-	-webkit-overflow-scrolling: touch;
-}
-
-/* Navbar logo */
-.site-title img {
-	border-radius: 6px;
-}
-
-/* Splash hero: neutral elevation, zero colored halo */
-.hero {
-	padding-block: clamp(2.25rem, 5vw, 4rem);
-	gap: clamp(1.75rem, 4vw, 3.25rem);
-}
-
-.hero img {
-	border-radius: 24%;
-	max-width: 216px;
-	box-shadow: 0 22px 44px -18px rgba(0, 0, 0, 0.45);
-}
-
-.hero .tagline {
-	font-size: clamp(1.04rem, 1.35vw, 1.2rem);
-	line-height: 1.6;
-	color: var(--sl-color-gray-2);
-	max-width: 50ch;
-}
-
-:root:not([data-theme='light']) .sl-link-button.primary {
-	color: var(--whistle-accent-text);
-	font-weight: 600;
-}
-
-/* Landing page sections: hairline-ruled technical manual aesthetic */
-.w-section {
-	margin-top: 3.5rem;
-	padding-top: 2rem;
-	border-top: 1px solid var(--sl-color-hairline-light);
-}
-
-.w-section:first-of-type {
-	margin-top: 1.5rem;
-}
-
-.w-section > h2 {
-	margin-top: 0;
-	margin-bottom: 0.55rem;
-	font-size: clamp(1.45rem, 2.2vw, 1.85rem);
-}
-
-.w-lead {
-	margin-top: 0;
-	margin-bottom: 1.5rem;
-	color: var(--sl-color-gray-2);
-	max-width: 56ch;
-}
-
-/* Dual-track launch deck: Human Terminal vs Coding Agent */
-.w-launch-grid {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 1.25rem;
-	margin-top: 1.25rem;
-}
-
-@media (max-width: 56rem) {
-	.w-launch-grid {
-		grid-template-columns: minmax(0, 1fr);
-	}
-}
-
-.w-panel {
-	min-width: 0;
-	max-width: 100%;
-	padding: 1.35rem 1.4rem;
-	border-radius: 12px;
-	border: 1px solid var(--sl-color-hairline-light);
-	background: var(--whistle-surface);
-	display: flex;
-	flex-direction: column;
-	gap: 0.7rem;
-}
-
-.w-panel h3 {
-	margin: 0;
-	font-size: 1.08rem;
-}
-
-.w-panel p {
-	margin: 0;
-	font-size: 0.94rem;
-	color: var(--sl-color-gray-2);
-}
-
-.w-panel .expressive-code {
-	margin-top: 0.25rem;
-	max-width: 100%;
-	min-width: 0;
-}
-
-.w-panel .expressive-code pre,
-.w-panel .expressive-code code {
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
-	word-break: break-word;
-}
-
-.w-panel-foot {
-	margin-top: auto;
-	padding-top: 0.45rem;
-	font-size: 0.88rem;
-	color: var(--sl-color-gray-3);
-}
-
-/* Signal architecture schematic (authored geometric vector frame) */
-.w-diagram-wrap {
-	margin: 1.5rem 0 0;
-	padding: clamp(0.9rem, 2.5vw, 1.5rem);
-	border-radius: 12px;
-	border: 1px solid var(--sl-color-hairline-light);
-	background: var(--whistle-surface-alt);
-	overflow-x: auto;
-}
-
-.w-diagram {
-	display: block;
-	width: 100%;
-	height: auto;
-}
-
-.w-diagram text {
-	font-family: var(--sl-font);
-}
-
-.w-diagram .w-mono {
-	font-family: var(--sl-font-mono);
-}
-
-/* Specification ledger: two-column hairline-ruled list (no generic icon-tile cards) */
-.w-ledger {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 0 2.5rem;
-	margin-top: 1rem;
-}
-
-@media (max-width: 48rem) {
-	.w-ledger {
-		grid-template-columns: 1fr;
-	}
-}
-
-.w-ledger-item {
-	padding: 1.15rem 0;
-	border-bottom: 1px solid var(--sl-color-hairline-light);
-}
-
-.w-ledger-item h3 {
-	margin: 0 0 0.35rem;
-	font-size: 1.02rem;
-	color: var(--sl-color-white);
-}
-
-.w-ledger-item p {
-	margin: 0;
-	font-size: 0.94rem;
-	line-height: 1.58;
-	color: var(--sl-color-gray-2);
-}
-
-/* Footer strip on landing page */
-.w-colophon {
-	margin-top: 3rem;
-	padding: 1.25rem 0 0.5rem;
-	border-top: 1px solid var(--sl-color-hairline-light);
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.65rem 1.5rem;
-	font-size: 0.9rem;
-	color: var(--sl-color-gray-3);
-	align-items: center;
-}
-
-.w-colophon a {
-	color: var(--sl-color-gray-1);
-}
-
-.w-colophon a:hover {
-	color: var(--sl-color-accent);
-}
-
-.expressive-code .frame {
-	border-radius: 10px;
 }
