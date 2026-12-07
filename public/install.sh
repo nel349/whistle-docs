@@ -67,6 +67,6 @@ say ""
 # terminal instead, when the person sees it. Under a coding agent the output is captured, so
 # setup asks nothing and says which steps need the person's own terminal.
 if [ -t 1 ] && (exec </dev/tty) 2>/dev/null; then
-    exec "$HOME_DIR/whistle" setup --pair </dev/tty
+    WHISTLE_SETUP_FRESH=1 exec "$HOME_DIR/whistle" setup --pair </dev/tty
 fi
-exec "$HOME_DIR/whistle" setup
+WHISTLE_SETUP_FRESH=1 exec "$HOME_DIR/whistle" setup

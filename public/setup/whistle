@@ -15,7 +15,8 @@ usage() {
     cat <<'USAGE'
 whistle: connect the Herdr sessions on this laptop to the Whistle app on your iPhone.
 
-  whistle setup            install and start what the phone needs, and fix what it safely can
+  whistle setup            update this command, then install and start what the phone needs,
+                           and fix what it safely can
                            (--pair: then show the pairing code; --check: only look)
   whistle check            only look: say what is missing, change nothing
   whistle mail [on|off]    agents here message sessions on your other computers (on by default);
@@ -29,8 +30,32 @@ Docs: https://nel349.github.io/whistle-docs/
 USAGE
 }
 
+# Setup first brings this command up to date, then runs the new copy: a laptop whose setup was
+# older still accepted relay rc.11, so `whistle setup` alone left it there (6 Dec 2026). The
+# install line has just installed the latest when it runs setup, and a copy not installed by
+# install.sh (no VERSION file) is someone's checkout: neither is updated here.
+update_then_setup() {
+    if [ -n "${WHISTLE_SETUP_FRESH:-}" ] || [ ! -f "$HERE/VERSION" ]; then
+        exec "$HERE/whistle-setup.sh" "$@"
+    fi
+    local before work said
+    before="$(cat "$HERE/VERSION")"
+    work="$(mktemp -d)"
+    if curl -fsSL --connect-timeout 10 --max-time 60 "$INSTALL_URL" -o "$work/install.sh" 2>"$work/error" \
+        && WHISTLE_INSTALL_ONLY=1 WHISTLE_HOME="$HERE" sh "$work/install.sh" >"$work/out" 2>>"$work/error"; then
+        if [ "$(cat "$HERE/VERSION")" != "$before" ]; then
+            printf 'Updated whistle from %s to %s.\n\n' "$before" "$(cat "$HERE/VERSION")"
+        fi
+    else
+        said="$(tr '\n' ' ' < "$work/error" | sed 's/ *$//')"
+        printf 'whistle: could not get the latest version (%s); setting up with the installed %s.\n\n' "${said:-no reason given}" "$before" >&2
+    fi
+    rm -rf "$work"
+    WHISTLE_SETUP_FRESH=1 exec "$HERE/whistle" setup "$@"
+}
+
 case "${1:-help}" in
-    setup) shift; exec "$HERE/whistle-setup.sh" "$@" ;;
+    setup) shift; update_then_setup "$@" ;;
     check) shift; exec "$HERE/whistle-setup.sh" --check "$@" ;;
     pair) shift; exec "$HERE/add-herdr-session.sh" "$@" ;;
     mail) shift; exec "$HERE/agent-mail.sh" "${1:-status}" ;;
