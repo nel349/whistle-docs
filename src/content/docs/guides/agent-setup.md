@@ -1,22 +1,24 @@
 ---
 title: Let your agent set it up
-description: Paste one prompt into Claude Code or another agent, and it installs and pairs Whistle with you.
+description: Paste one prompt into Claude Code, Antigravity CLI, or Codex, and it walks through setup, pairing, and troubleshooting with you.
 ---
 
-Your coding agent can do the laptop side for you. Open a session of Claude Code, Antigravity CLI, Codex or any agent that can run commands, inside Herdr, and paste:
+Your coding agent can check your laptop, spot what is missing, and walk you through every step. Open **Claude Code**, **Antigravity CLI**, **Codex**, or any agent with shell access and paste:
 
 ```text
 Set up Whistle on this laptop so I can use my coding agents from my iPhone. Read https://nel349.github.io/whistle-docs/agent-guide.md and follow it step by step.
 ```
 
-The agent checks what is there, tells you the Tailscale steps that are yours, and gives you the [one install line](/whistle-docs/start/install/) to run in your own terminal, since it asks for your password and a confirmation. Afterwards it confirms with `whistle check`.
+The agent detects your OS (macOS, Linux, or Windows WSL2), checks Herdr, the relay, and Tailscale with read-only commands, walks you through any Tailscale or WSL2 prerequisite steps, gives you the [one install line](/whistle-docs/start/install/) to run in your own terminal, and verifies everything with `whistle check` afterward.
 
-## What only you can do
+## What only you do
 
-- **Sign in to Tailscale**, on the laptop and on the phone. An agent cannot sign in for you.
-- **Run the install line** in your terminal, and confirm once when it asks to start the relay on Tailscale.
-- **Scan the code** with Whistle.
+- **Sign in to Tailscale** on your laptop and your iPhone, and enable HTTPS Certificates once in the Tailscale admin console.
+- **Run the install line** in your own terminal app (Terminal, iTerm, or Ubuntu on WSL2) so passwords, confirmations, and the pairing QR code stay private on your screen.
+- **Scan the QR code** with Whistle on your iPhone.
 
-## What the guide tells the agent
+## How the agent docs are structured
 
-The [agent guide](/whistle-docs/agent-guide.md) is plain Markdown, written for agents: an index of [runbooks](/whistle-docs/guides/runbooks/), one per job, plus rules. The main one is that the pairing link is a secret: the agent never prints or repeats it, and the code on your screen is the only place it appears.
+- **[agent-guide.md](/whistle-docs/agent-guide.md)** — plain Markdown entry point with safety rules and a table of 7 task-specific [runbooks](/whistle-docs/guides/runbooks/) (setup, Tailscale, pairing, extra Herdr sessions, push notifications, `agent-mail`, and unreachable-laptop recovery).
+- **[llms.txt](/whistle-docs/llms.txt)** — complete Markdown index of all runbooks and documentation pages.
+- Every page on this site advertises both links in `<head>` via `<link rel="alternate">` so agents reading any URL discover them automatically.

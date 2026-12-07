@@ -1,24 +1,33 @@
 ---
 title: How it works
-description: The relay, the tailnet, and what is encrypted.
+description: The relay, the tailnet, end-to-end encryption, and stateless push notifications.
 ---
 
-## Three parts
+## Three core parts
 
-- **Herdr** runs your agents in terminal panes and knows, for each one, whether it is working, waiting on you, or done.
-- **The relay**, [herdr-mobile-relay](https://github.com/nel349/herdr-mobile-relay), runs in the background on the laptop. It watches Herdr, reads each agent's own conversation record, and sends changes to the phone as they happen. It types what you send into the right pane, and passes on your answers to questions and approval prompts.
-- **Whistle**, on the iPhone, shows it all and sends your answers back.
+- **Herdr** runs your coding agents (Claude Code, Antigravity CLI, and sibling shells) in terminal panes and tracks whether each one is working, waiting on you, or ready.
+- **The relay**, [herdr-mobile-relay](https://github.com/nel349/herdr-mobile-relay), runs locally in the background on your laptop. It watches Herdr, reads each agent's structured conversation log, streams updates to your phone, types your replies into the right pane, and answers permission prompts and structured questions.
+- **Whistle**, on your iPhone, renders conversations, files, diffs, Live Activities, and answer cards, and sends your replies back.
 
 ## The connection
 
-The relay publishes itself on your tailnet with an HTTPS address that only your own devices can reach. Nothing is opened to the internet.
+The relay publishes itself on your private Tailscale tailnet with an HTTPS address that only your own devices can reach. Nothing is opened to the public internet.
 
-On top of that, the phone and the relay encrypt everything between them end to end, with a key made when you pair. The pairing code carries that key once; after pairing, the phone keeps its own credential in the iPhone's Keychain.
+On top of Tailscale's WireGuard tunnel, Whistle and the relay encrypt every frame end to end (`herdr-e2ee-v2`, built on Apple's CryptoKit) using a key exchanged once via the pairing QR code. After pairing, the phone stores its device credential exclusively in the iPhone Keychain.
 
-## What stays on the laptop
+## Push notifications (optional & stateless)
 
-Your code, your conversations and your agent accounts stay on the laptop. The phone reads the conversation from the relay as you look at it, and keeps only what it needs to show it again quickly.
+When remote push notifications are enabled (on by default via `whistle setup`; opt out with `WHISTLE_APNS_GATEWAY=off`):
 
-## Licences
+- Your iPhone registers its Apple APNs device token directly with **your own laptop relay**.
+- When an agent needs approval, asks a question, or finishes, your laptop posts only a minimal alert (session title, generic action text, and pane ID — never code or transcripts) to the stateless APNs gateway (`https://whistle-apns-gateway.vercel.app`), which signs an Apple ES256 provider JWT and forwards it to Apple APNs.
+- The gateway stores **zero** tokens, messages, or user accounts.
 
-The relay is open source under AGPL-3.0, a fork of [0cv/herdr-mobile-relay](https://github.com/0cv/herdr-mobile-relay) with the features Whistle uses. Herdr is Apache 2.0.
+## What stays on your laptop
+
+Your source code, conversation logs, photos/attachments, and agent accounts stay strictly on your own laptop. Whistle caches recent conversation history locally on your iPhone for fast opens and offline draft safety.
+
+## Open-source licences
+
+- `herdr-mobile-relay` is open source under **GNU AGPL-3.0**, a fork of [0cv/herdr-mobile-relay](https://github.com/0cv/herdr-mobile-relay).
+- [Herdr](https://herdr.dev) is licensed under **Apache-2.0**.

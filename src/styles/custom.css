@@ -1,0 +1,164 @@
+/* Whistle brand theme: deep slate ink (#0b0f14) + luminous Cipher W teal (#2dd4bf). */
+
+:root {
+	--sl-color-accent-low: #0a2926;
+	--sl-color-accent: #2dd4bf;
+	--sl-color-accent-high: #99f6e4;
+
+	--sl-color-white: #f0f6fc;
+	--sl-color-gray-1: #dce4ee;
+	--sl-color-gray-2: #b4c0cf;
+	--sl-color-gray-3: #7d8b9e;
+	--sl-color-gray-4: #475365;
+	--sl-color-gray-5: #1f2937;
+	--sl-color-gray-6: #111822;
+	--sl-color-black: #0b0f14;
+
+	--sl-color-bg: #0b0f14;
+	--sl-color-bg-nav: rgba(11, 15, 20, 0.86);
+	--sl-color-bg-sidebar: #0d131b;
+	--sl-color-bg-inline-code: #141d29;
+	--sl-color-hairline-light: rgba(148, 163, 184, 0.14);
+	--sl-color-hairline-shade: rgba(148, 163, 184, 0.12);
+}
+
+:root[data-theme='light'] {
+	--sl-color-accent-low: #ccfbf1;
+	--sl-color-accent: #0f766e;
+	--sl-color-accent-high: #115e59;
+
+	--sl-color-white: #0f172a;
+	--sl-color-gray-1: #1e293b;
+	--sl-color-gray-2: #334155;
+	--sl-color-gray-3: #475569;
+	--sl-color-gray-4: #94a3b8;
+	--sl-color-gray-5: #e2e8f0;
+	--sl-color-gray-6: #f1f5f9;
+	--sl-color-black: #ffffff;
+
+	--sl-color-bg: #fbfdff;
+	--sl-color-bg-nav: rgba(251, 253, 255, 0.88);
+	--sl-color-bg-sidebar: #f4f8fb;
+	--sl-color-bg-inline-code: #edf3f8;
+	--sl-color-hairline-light: rgba(15, 23, 42, 0.08);
+	--sl-color-hairline-shade: rgba(15, 23, 42, 0.08);
+}
+
+/* Navbar logo: crisp rounded iOS-icon silhouette */
+.site-title img {
+	border-radius: 7px;
+	box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.25);
+}
+
+header.header {
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+}
+
+/* Splash hero polish */
+[data-has-hero] .page {
+	background:
+		radial-gradient(60rem 36rem at 76% 8%, rgba(45, 212, 191, 0.11), transparent 62%),
+		radial-gradient(42rem 28rem at 16% 18%, rgba(20, 184, 166, 0.07), transparent 60%),
+		var(--sl-color-bg);
+}
+
+:root[data-theme='light'] [data-has-hero] .page {
+	background:
+		radial-gradient(60rem 36rem at 76% 8%, rgba(15, 118, 110, 0.09), transparent 62%),
+		radial-gradient(42rem 28rem at 16% 18%, rgba(45, 212, 191, 0.08), transparent 60%),
+		var(--sl-color-bg);
+}
+
+.hero img {
+	border-radius: 26%;
+	box-shadow:
+		0 24px 64px -16px rgba(0, 0, 0, 0.55),
+		0 0 0 1px rgba(45, 212, 191, 0.26),
+		0 0 56px -14px rgba(45, 212, 191, 0.35);
+	max-width: 240px;
+}
+
+.hero h1 {
+	letter-spacing: -0.03em;
+}
+
+.hero .tagline {
+	font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+	line-height: 1.55;
+	color: var(--sl-color-gray-2);
+}
+
+/* Primary button contrast in dark mode */
+:root:not([data-theme='light']) .sl-link-button.primary {
+	color: #061412;
+	font-weight: 600;
+	box-shadow: 0 8px 28px -8px rgba(45, 212, 191, 0.55);
+}
+
+/* Card surfaces */
+.card {
+	border-radius: 14px;
+	border: 1px solid var(--sl-color-hairline-light);
+	background: color-mix(in srgb, var(--sl-color-gray-6) 76%, transparent);
+	transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.card:hover {
+	border-color: color-mix(in srgb, var(--sl-color-accent) 45%, var(--sl-color-hairline-light));
+	transform: translateY(-2px);
+}
+
+.card .icon {
+	border-radius: 8px;
+	border-color: color-mix(in srgb, var(--sl-color-accent) 35%, transparent);
+	background-color: color-mix(in srgb, var(--sl-color-accent) 12%, transparent);
+	color: var(--sl-color-accent);
+}
+
+/* Callout band for the one-line install / agent prompt on landing page */
+.whistle-band {
+	margin: 2rem 0 2.5rem;
+	padding: 1.4rem 1.5rem;
+	border-radius: 16px;
+	border: 1px solid color-mix(in srgb, var(--sl-color-accent) 28%, var(--sl-color-hairline-light));
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--sl-color-accent) 7%, var(--sl-color-gray-6)),
+		var(--sl-color-gray-6)
+	);
+}
+
+.whistle-band h3 {
+	margin-top: 0;
+	margin-bottom: 0.45rem;
+	font-size: 1.05rem;
+}
+
+.whistle-band p {
+	margin-top: 0;
+	margin-bottom: 0.9rem;
+	color: var(--sl-color-gray-2);
+}
+
+.whistle-meta {
+	margin-top: 2.5rem;
+	padding-top: 1.25rem;
+	border-top: 1px solid var(--sl-color-hairline-light);
+	font-size: 0.92rem;
+	color: var(--sl-color-gray-3);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.65rem 1.4rem;
+	align-items: center;
+}
+
+/* Cleaner tables and code blocks */
+.sl-markdown-content table {
+	border-radius: 10px;
+	overflow: hidden;
+}
+
+.expressive-code .frame {
+	border-radius: 12px;
+}

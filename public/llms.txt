@@ -1,0 +1,35 @@
+# Whistle Documentation
+
+> Whistle is a native iPhone app for reading and answering coding agents (Claude Code, Antigravity CLI, and other Herdr sessions) running on your own macOS, Linux, or Windows (WSL2) computers over an end-to-end encrypted Tailscale connection.
+
+## For Coding Agents (Start Here)
+- [Agent Guide & Runbook Index](https://nel349.github.io/whistle-docs/agent-guide.md): Primary instructions, rules, and runbook directory for AI coding agents helping a user set up or troubleshoot Whistle.
+- [Runbook: Set up a laptop](https://nel349.github.io/whistle-docs/runbooks/setup-laptop.md)
+- [Runbook: Get Tailscale working](https://nel349.github.io/whistle-docs/runbooks/tailscale.md)
+- [Runbook: Pair a phone](https://nel349.github.io/whistle-docs/runbooks/pair-phone.md)
+- [Runbook: Add another Herdr session](https://nel349.github.io/whistle-docs/runbooks/another-session.md)
+- [Runbook: Push notifications](https://nel349.github.io/whistle-docs/runbooks/push-notifications.md)
+- [Runbook: Messages between computers (agent-mail)](https://nel349.github.io/whistle-docs/runbooks/messages-between-computers.md)
+- [Runbook: Phone cannot reach laptop](https://nel349.github.io/whistle-docs/runbooks/phone-cannot-reach-laptop.md)
+
+## Human Documentation
+- [Home](https://nel349.github.io/whistle-docs/)
+- [What you need](https://nel349.github.io/whistle-docs/start/what-you-need/)
+- [Install on the laptop](https://nel349.github.io/whistle-docs/start/install/)
+- [Set up Tailscale](https://nel349.github.io/whistle-docs/guides/tailscale/)
+- [Pair your phone](https://nel349.github.io/whistle-docs/start/pair/)
+- [Using Whistle](https://nel349.github.io/whistle-docs/guides/using/)
+- [Push notifications](https://nel349.github.io/whistle-docs/guides/push-notifications/)
+- [Add another Herdr session](https://nel349.github.io/whistle-docs/guides/another-session/)
+- [Let your agent set it up](https://nel349.github.io/whistle-docs/guides/agent-setup/)
+- [Runbooks for agents](https://nel349.github.io/whistle-docs/guides/runbooks/)
+- [Messages between your computers](https://nel349.github.io/whistle-docs/guides/messages/)
+- [Windows (WSL2)](https://nel349.github.io/whistle-docs/guides/windows/)
+- [Troubleshooting](https://nel349.github.io/whistle-docs/help/troubleshooting/)
+- [How it works](https://nel349.github.io/whistle-docs/help/how-it-works/)
+- [The whistle command](https://nel349.github.io/whistle-docs/help/command/)
+- [Privacy Policy](https://nel349.github.io/whistle-docs/help/privacy/)
+
+## One-line Laptop Installer
+- `curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh`
+- Checksums: https://nel349.github.io/whistle-docs/setup/SHA256SUMS

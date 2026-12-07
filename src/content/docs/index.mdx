@@ -1,38 +1,74 @@
 ---
 title: Whistle
-description: Read and answer the coding agents on your laptop from your iPhone.
+description: Read and answer the coding agents running on your laptop, from your iPhone.
 template: splash
 hero:
-  tagline: Read and answer the coding agents running on your laptop, from your iPhone. Approve a command, answer a question, send the next prompt, wherever you are.
+  title: Your coding agents, in your pocket.
+  tagline: Read live sessions, approve tool calls, answer questions, inspect diffs, dictate prompts, and get push alerts from your own laptop — encrypted end to end over Tailscale, with zero cloud accounts.
+  image:
+    file: ../../assets/whistle-icon.svg
+    alt: Whistle Cipher W icon
   actions:
     - text: Get started
       link: /whistle-docs/start/what-you-need/
       icon: right-arrow
     - text: Let your agent set it up
       link: /whistle-docs/guides/agent-setup/
-      variant: minimal
+      variant: secondary
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
-## Set up in three steps
-
-<CardGrid>
-	<Card title="1. Install on the laptop" icon="laptop">
-		One line installs Herdr, the relay and the `whistle` command, and shows the pairing code. [Install](/whistle-docs/start/install/)
-	</Card>
-	<Card title="2. Scan once" icon="seti:image">
-		The laptop shows a code. Point Whistle's camera at it. Nothing is typed, no address is copied. [Pair your phone](/whistle-docs/start/pair/)
-	</Card>
-	<Card title="3. Use it" icon="comment">
-		Your sessions as an inbox, each one as a chat, with its plan pinned at the top. [Using Whistle](/whistle-docs/guides/using/)
-	</Card>
-</CardGrid>
+<div class="whistle-band">
+<h3>One line on your laptop</h3>
+<p>Installs Herdr, the relay, Tailscale, agent hooks, and remote push notifications — verified against published SHA-256 checksums — and ends with your pairing QR code.</p>
 
 ```sh
 curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh
 ```
 
-Setting up or fixing with a coding agent? Point it at the [agent guide and its runbooks](https://nel349.github.io/whistle-docs/agent-guide.md): `https://nel349.github.io/whistle-docs/agent-guide.md`
+<p style="margin-top: 0.9rem; margin-bottom: 0.45rem;"><strong>Prefer to let your coding agent guide you?</strong> Paste this into Claude Code, Antigravity CLI, or Codex:</p>
 
-Whistle works with Claude Code sessions running in [Herdr](https://herdr.dev), on macOS, Linux, and Windows through WSL2. Antigravity CLI support is in testing.
+```text
+Set up Whistle on this laptop so I can use my coding agents from my iPhone. Read https://nel349.github.io/whistle-docs/agent-guide.md and follow it step by step.
+```
+</div>
+
+## Set up in three steps
+
+<CardGrid>
+	<Card title="1. Install on the laptop" icon="laptop">
+		One command sets up Herdr, `herdr-mobile-relay`, Tailscale, status lines, and push alerts on macOS, Linux, or Windows (WSL2). [Install](/whistle-docs/start/install/)
+	</Card>
+	<Card title="2. Scan once" icon="approve-check-circle">
+		Point Whistle's camera at the one-use QR code on your laptop. Nothing to type, no account to create. You can also try the offline interactive demo first. [Pair your phone](/whistle-docs/start/pair/)
+	</Card>
+	<Card title="3. Steer from anywhere" icon="comment">
+		Approve commands, answer multi-step questions, browse files & git diffs, dictate replies, attach photos or code, and get APNs push notifications when a session needs you. [Using Whistle](/whistle-docs/guides/using/)
+	</Card>
+</CardGrid>
+
+## Built for real agent workflows
+
+<CardGrid>
+	<Card title="Approvals & questions, never buried" icon="warning">
+		Sessions waiting on you rise to the top of your inbox. Review the exact command or multi-choice preview and approve or reply with one tap.
+	</Card>
+	<Card title="Push alerts & Lock Screen cards" icon="bell">
+		Live Activities track active runs on your Lock Screen and Dynamic Island, and remote APNs push alerts wake you even when Whistle is closed. [Push notifications](/whistle-docs/guides/push-notifications/)
+	</Card>
+	<Card title="Voice, photos, files & diffs" icon="document">
+		Dictate with on-device Apple speech, attach photos or files up to 20 MB, open any file link from a reply, and read syntax-highlighted code and git diffs.
+	</Card>
+	<Card title="Private by architecture" icon="seti:lock">
+		Your code and transcripts never leave your laptop. Connections run over your private Tailscale tailnet with end-to-end `herdr-e2ee-v2` encryption. [How it works](/whistle-docs/help/how-it-works/)
+	</Card>
+</CardGrid>
+
+<div class="whistle-meta">
+	<span>Works with <strong>Claude Code</strong> and <strong>Antigravity CLI</strong> in <a href="https://herdr.dev">Herdr</a></span>
+	<span>macOS · Linux · Windows (WSL2)</span>
+	<a href="/whistle-docs/agent-guide.md">Agent Guide (Markdown)</a>
+	<a href="/whistle-docs/llms.txt">llms.txt</a>
+	<a href="/whistle-docs/help/privacy/">Privacy Policy</a>
+</div>

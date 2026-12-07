@@ -7,10 +7,10 @@ On Windows, open Ubuntu on WSL2 first and run the line inside it. [Windows (WSL2
 
 ## Before you start: Tailscale
 
-Tailscale is the private network between the phone and the laptop. The line below installs it if it is missing; what needs your account is yours to do:
+Tailscale is the private network between your phone and your laptop. The line below installs it if it is missing; the two account steps are yours:
 
-- **Sign in** when it asks: in the Tailscale app on a Mac, or at the link it prints on Linux. Sign in on the iPhone too, with the same account.
-- In the [Tailscale admin console](https://login.tailscale.com/admin/dns), turn on MagicDNS and HTTPS certificates, once.
+- **Sign in** when it asks: in the Tailscale app on macOS, or at the link it prints on Linux. Sign in on your iPhone too, with the same account.
+- In the [Tailscale admin console](https://login.tailscale.com/admin/dns), turn on **MagicDNS** and **HTTPS Certificates**, once.
 
 New to Tailscale? [Set up Tailscale](/whistle-docs/guides/tailscale/) walks through it.
 
@@ -20,22 +20,24 @@ New to Tailscale? [Set up Tailscale](/whistle-docs/guides/tailscale/) walks thro
 curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh
 ```
 
-It:
+It verifies every downloaded file against published SHA-256 checksums, then:
 
-1. installs the `whistle` command, checking every file against its published checksum;
-2. installs Herdr, if you do not have it;
-3. installs the relay as a Herdr plugin;
-4. installs Tailscale if it is missing and waits while you sign in: on a Mac with Homebrew if you have it, else Tailscale's signed installer; on Linux, Tailscale's install script (it asks for your password);
-5. starts the relay in the background on Tailscale, so it comes back after a restart (it asks you to confirm once);
-6. sets Claude's status line, so the phone can show how full a session is;
-7. shows the phone's pairing code.
+1. installs the `whistle` command in `~/.local/bin/whistle`;
+2. installs [Herdr](https://herdr.dev) if missing (and configures `herdr.service` on Linux/WSL2);
+3. installs or updates `herdr-mobile-relay` (`0.25.8-rc.12` or newer) as a Herdr plugin;
+4. installs Tailscale if missing and waits while you sign in;
+5. starts the relay in the background on Tailscale so it survives restarts (asks you to confirm once);
+6. configures Claude Code and Antigravity CLI hooks and status lines so the phone shows context usage and stays attached to live transcripts;
+7. enables remote push notifications via the stateless APNs gateway (opt out with `WHISTLE_APNS_GATEWAY=off`);
+8. enables `agent-mail` between your computers (turn off anytime with `whistle mail off`);
+9. displays a one-use QR pairing code for your iPhone.
 
-If something is left for you to do, it says what, in one line each. Do it, then run the same line again: what is already right is left alone.
+If anything is left for you to do, setup prints one clear line per item. Fix it, then run the same command again — everything already configured is left untouched.
 
-Next: [scan the code with your phone](/whistle-docs/start/pair/).
+Next: [Pair your phone](/whistle-docs/start/pair/).
 
-## Later
+## Useful follow-up commands
 
-- `whistle check` looks at everything and changes nothing.
-- `whistle setup --pair` shows a fresh pairing code.
-- `whistle update` updates the command.
+- `whistle check` — checks every piece without changing anything.
+- `whistle setup --pair` — shows a fresh one-use pairing QR code.
+- `whistle update` — updates the `whistle` command itself.

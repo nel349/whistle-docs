@@ -1,32 +1,45 @@
 ---
 title: The whistle command
-description: Every subcommand, and where it keeps its files.
+description: Every subcommand, environment option, and file location.
 ---
 
 | Command | What it does |
 |---|---|
-| `whistle setup` | Installs Herdr and the relay if they are missing, installs Tailscale and waits while you sign in, starts the relay on Tailscale, and fixes what it safely can, then says what it found and changed. Safe to run again. |
-| `whistle setup --pair` | The same, then shows the phone's pairing code for your main Herdr. The install line runs this. |
-| `whistle check` | Only looks: says what is missing, changes nothing. |
-| `whistle mail [on\|off]` | Whether agents here can message your other computers ([Messages between your computers](/whistle-docs/guides/messages/)). On by default. |
-| `whistle pair [session]` | Gives a Herdr session its own relay and shows its pairing code. Run it from a pane inside that session, or name the session. |
-| `whistle update` | Installs the latest version of the command. |
-| `whistle version` | The version installed. |
+| `whistle setup` | Installs or updates Herdr, `herdr-mobile-relay` (`0.25.8-rc.12`+), Tailscale, agent hooks/status lines, remote push gateway, and `agent-mail`, and starts the relay on Tailscale. Safe to re-run anytime. |
+| `whistle setup --pair` | Runs `whistle setup`, then draws a fresh one-use QR pairing code for your main Herdr session. The one-line installer runs this. |
+| `whistle check` | Read-only check: reports every component with `✓` or `✗` without changing anything. |
+| `whistle pair [session]` | Gives a named Herdr session its own relay and shows its pairing QR code. Run inside that session's pane or pass the session name. |
+| `whistle mail [on\|off]` | Shows status or turns [messages between your computers](/whistle-docs/guides/messages/) on or off. On by default. |
+| `whistle update` | Downloads and verifies the latest `whistle` scripts against `SHA256SUMS`. |
+| `whistle version` | Prints the installed `whistle` version. |
 
-## Where it lives
+## Environment options
 
-- The command: `~/.local/bin/whistle`, a link to the real one.
-- Its files: `~/.local/share/whistle` (set `WHISTLE_HOME` to change it at install).
-- Relays made by `whistle pair`: `~/.config/whistle/relays/<session>`.
+| Variable | Default | Purpose |
+|---|---|---|
+| `WHISTLE_APNS_GATEWAY` | `https://whistle-apns-gateway.vercel.app` | Stateless APNs push gateway URL written to `relay.env`. Set to `off` to opt out of remote push notifications, or point to your own self-hosted gateway. |
+| `WHISTLE_APNS_GATEWAY_TOKEN` | *(unset)* | Optional Bearer token if using a private/self-hosted APNs gateway. |
+| `WHISTLE_HOME` | `~/.local/share/whistle` | Where the `whistle` scripts are installed. |
+| `WHISTLE_INSTALL_ONLY` | *(unset)* | Set to `1` when running `install.sh` to install/update `whistle` without running `whistle setup --pair`. |
+
+## Where files live
+
+- Command symlink: `~/.local/bin/whistle`
+- Scripts: `~/.local/share/whistle`
+- Default relay config: `~/.config/herdr/plugins/config/herdr-mobile-relay.events/relay.env`
+- Extra Herdr session relays (`whistle pair`): `~/.config/whistle/relays/<session>/relay.env`
+- Setup log (owner-readable only, `0600`): `~/.local/state/whistle/setup.log`
 
 ## What `whistle setup` touches
 
-- Claude's status line, in each Claude account's settings, so the phone can show how full a session is. A status line of your own is left alone.
-- Herdr's agent detection rules, reloaded into every running Herdr session without stopping it.
+- **Claude Code:** Herdr's integration hook, Whistle's `session-sync` hook (keeps rotated session UUIDs attached to live transcripts), and Whistle's status line (existing custom status lines are left untouched).
+- **Antigravity CLI:** Herdr's integration hook and Whistle's stacked status line.
+- **Herdr:** reloads local agent-detection rules into every running Herdr session without restarting it.
+- **Skills:** syncs shared skills (including `agent-mail`) across `~/.claude/skills` and `~/.agents/skills`.
 
-## Installing again, or removing it
+## Updating or removing
 
-The install line is also the update, and runs `whistle setup --pair` after it. It checks every file against its published checksum and replaces nothing if one does not match. `whistle update` updates the command only.
+Running the one-line installer again updates `whistle` (verifying every file against `SHA256SUMS`) and re-runs `whistle setup --pair`:
 
 ```sh
 curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh
