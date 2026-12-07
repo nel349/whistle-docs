@@ -5,8 +5,8 @@
 # are the names to send to; a sender used to guess, and a guess nobody had sat unread (6 Dec 2026).
 # The Whistle relays keep the list: on this computer each one writes ~/.agent-mail/.sessions-*,
 # and on another computer its relay answers it over the tailnet, only to your own Tailscale
-# account, as it takes mail. A session in a Herdr session without a relay is told nothing, so it is
-# not listed.
+# account, as it takes mail. A relay from 0.25.8-rc.14 also tells, and lists, the sessions of the
+# computer's Herdr sessions that have no relay of their own.
 # --near <name> keeps the names close to <name> (one holds the other, or they share a word), or
 # all of them when none is: send prints these when no session has the name it was given.
 # Exit: 0 listed (even none), 1 the list could not be read (the reason is said), 2 usage.
@@ -62,7 +62,7 @@ else
 fi
 
 if [ ! -s "$list" ]; then
-  echo "No session on $where is told about mail: no Whistle relay there lists one. A session is told only in a Herdr session that has a relay (whistle setup pairs one)."
+  echo "No session on $where is told about mail: no Whistle relay there lists one. A Whistle relay tells the sessions of every Herdr session on its computer; whistle setup installs it."
   exit 0
 fi
 LC_ALL=C sort -f -o "$list" "$list"

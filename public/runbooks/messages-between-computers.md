@@ -22,7 +22,7 @@
 - **Receive (without a Whistle relay):** Claude Code uses `~/.agent-mail/bin/watch <your-session>` via Monitor; Antigravity CLI runs `~/.agent-mail/bin/next <your-session>` in the background; others run `~/.agent-mail/bin/next --now <your-session>` at turn start or when asked.
 - **Not sent:** `send` explains why. *"did not answer"*: the other computer is off, asleep, off Tailscale, or hasn't run `whistle setup`. *"does not accept mail yet"* or old relay: ask the person to run the install line on that computer once. Nothing is queued on failure — resend once fixed.
 - **"tailnet port 8442 is used by another Tailscale Serve rule":** the person already uses port `8442`; it is left alone. Say so plainly.
-- **A session is missing from `names`:** it is told about mail only in a Herdr session that has a Whistle relay; pair that Herdr session (`whistle setup --pair`), or read its mail with `next --now`. *"its relay is older than this list"*: run `whistle setup` on that computer.
+- **A session is missing from `names`:** a Whistle relay from `0.25.8-rc.14` tells the sessions of every Herdr session on its computer, so run `whistle setup` there to update it; until then, read the mail with `next --now`. *"its relay is older than this list"*: run `whistle setup` on that computer.
 - **A new session does not know `agent-mail`:** agents load skills on startup; start a new session.
 
 ## Done when

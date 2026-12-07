@@ -60,7 +60,7 @@ RELAY_REPO="nel349/herdr-mobile-relay"
 # shows the end of the screen for a question it cannot read; 0.25.8-rc.5 finds questions Herdr
 # did not flag, and tells a session when agent-mail arrives for it (rc.6: agy too, after its first turn); rc.8 refuses a session name already in use; rc.9 marks the sessions it wakes, so agent-mail's next does not listen there and take the mail first; rc.10 finds a session by any of its names, tells it again when it left mail unread, and tells the sender whether a session is told; rc.11 tells a new session under a name afresh; rc.12 adds remote APNs push notifications.
 # An older release is updated; a build of your own (version "dev") is left alone.
-RELAY_MIN="0.25.8-rc.13"
+RELAY_MIN="0.25.8-rc.14"
 WHISTLE_DEFAULT_APNS_GATEWAY="https://whistle-apns-gateway.vercel.app"
 WHISTLE_RELAYS="${XDG_CONFIG_HOME:-$HOME/.config}/whistle/relays"
 STATUS_LINE="$HERE/statusline.sh"
