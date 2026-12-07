@@ -3,6 +3,10 @@ title: Push notifications
 description: Get alerted when an agent needs approval, asks a question, or finishes — even when Whistle is closed.
 ---
 
+:::tip[Let your coding agent verify push notifications]
+Paste into your agent: `Read https://nel349.github.io/whistle-docs/runbooks/push-notifications.md and check if remote APNs push is working on this machine.`
+:::
+
 Whistle keeps you in the loop without having to babysit your screen.
 
 ## Two layers of alerts

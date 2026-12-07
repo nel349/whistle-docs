@@ -78,6 +78,27 @@ export default defineConfig({
 					},
 				},
 				{
+					tag: 'meta',
+					attrs: {
+						property: 'og:image',
+						content: 'https://nel349.github.io/whistle-docs/og-card.png',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
+						name: 'twitter:card',
+						content: 'summary_large_image',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
+						name: 'twitter:image',
+						content: 'https://nel349.github.io/whistle-docs/og-card.png',
+					},
+				},
+				{
 					tag: 'script',
 					attrs: { type: 'application/ld+json' },
 					content: softwareJsonLd,

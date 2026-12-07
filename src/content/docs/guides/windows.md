@@ -3,6 +3,10 @@ title: Windows (WSL2)
 description: Run Herdr, the relay and your agents inside Ubuntu on WSL2.
 ---
 
+:::tip[Let your coding agent check WSL2 for you]
+Inside Ubuntu on WSL2, paste: `Read https://nel349.github.io/whistle-docs/runbooks/setup-laptop.md and check my WSL2 setup for Whistle.`
+:::
+
 On Windows 10 (build 19041 or later) or Windows 11, Whistle's laptop side runs inside Ubuntu on WSL2. Set WSL2 up once, then follow [Install on the laptop](/whistle-docs/start/install/) inside Ubuntu.
 
 ## 1. Install Ubuntu on WSL2

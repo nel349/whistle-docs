@@ -3,6 +3,10 @@ title: Troubleshooting
 description: What you see, why it happens, and how to fix it.
 ---
 
+:::tip[Let your coding agent diagnose this machine]
+Paste into your agent: `Read https://nel349.github.io/whistle-docs/agent-guide.md and diagnose why Whistle isn't working on this laptop.`
+:::
+
 Start with `whistle check`. It inspects every component without changing anything — or paste the [agent troubleshooting prompt](/whistle-docs/guides/runbooks/) into your coding agent so it diagnoses the machine with you.
 
 | What you see | Why | What to do |

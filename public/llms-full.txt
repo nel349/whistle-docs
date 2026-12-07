@@ -90,6 +90,10 @@ Whistle, the open-source relay, Herdr, and Tailscale's personal plan are all fre
 Source: https://nel349.github.io/whistle-docs/start/install/
 Summary: One line sets up everything the phone needs, and ends with the pairing code.
 
+:::tip[Let your coding agent guide you]
+Paste into Claude Code, Antigravity CLI, or Codex: `Read https://nel349.github.io/whistle-docs/runbooks/setup-laptop.md and help me set up Whistle on this laptop.`
+:::
+
 On Windows, open Ubuntu on WSL2 first and run the line inside it. [Windows (WSL2)](/whistle-docs/guides/windows/) covers the one-time WSL2 setup.
 
 ## Before you start: Tailscale
@@ -269,6 +273,10 @@ If you run Claude Code under multiple accounts (`CLAUDE_CONFIG_DIR`), `whistle s
 Source: https://nel349.github.io/whistle-docs/guides/push-notifications/
 Summary: Get alerted when an agent needs approval, asks a question, or finishes — even when Whistle is closed.
 
+:::tip[Let your coding agent verify push notifications]
+Paste into your agent: `Read https://nel349.github.io/whistle-docs/runbooks/push-notifications.md and check if remote APNs push is working on this machine.`
+:::
+
 Whistle keeps you in the loop without having to babysit your screen.
 
 ## Two layers of alerts
@@ -414,6 +422,10 @@ This removes it from that computer, with any waiting messages. `whistle mail on`
 ## Windows (WSL2)
 Source: https://nel349.github.io/whistle-docs/guides/windows/
 Summary: Run Herdr, the relay and your agents inside Ubuntu on WSL2.
+
+:::tip[Let your coding agent check WSL2 for you]
+Inside Ubuntu on WSL2, paste: `Read https://nel349.github.io/whistle-docs/runbooks/setup-laptop.md and check my WSL2 setup for Whistle.`
+:::
 
 On Windows 10 (build 19041 or later) or Windows 11, Whistle's laptop side runs inside Ubuntu on WSL2. Set WSL2 up once, then follow [Install on the laptop](/whistle-docs/start/install/) inside Ubuntu.
 
@@ -662,6 +674,10 @@ To remove the command, delete `~/.local/bin/whistle` and `~/.local/share/whistle
 ## Troubleshooting
 Source: https://nel349.github.io/whistle-docs/help/troubleshooting/
 Summary: What you see, why it happens, and how to fix it.
+
+:::tip[Let your coding agent diagnose this machine]
+Paste into your agent: `Read https://nel349.github.io/whistle-docs/agent-guide.md and diagnose why Whistle isn't working on this laptop.`
+:::
 
 Start with `whistle check`. It inspects every component without changing anything — or paste the [agent troubleshooting prompt](/whistle-docs/guides/runbooks/) into your coding agent so it diagnoses the machine with you.
 

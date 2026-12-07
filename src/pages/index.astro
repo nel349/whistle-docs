@@ -10,6 +10,7 @@ const softwareJsonLd = JSON.stringify({
 	description:
 		'Native iPhone companion for reading, approving, and steering coding agents (Claude Code, Antigravity CLI, and other Herdr terminal agents) running on your own laptop over end-to-end encrypted Tailscale connections.',
 	url: 'https://nel349.github.io/whistle-docs/',
+	image: 'https://nel349.github.io/whistle-docs/og-card.png',
 	softwareHelp: 'https://nel349.github.io/whistle-docs/agent-guide.md',
 	offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 });
@@ -23,15 +24,18 @@ const softwareJsonLd = JSON.stringify({
 		<title>Whistle — Local-first iPhone remote for coding agents</title>
 		<meta
 			name="description"
-			content="Read live sessions, approve tool calls, answer questions, inspect diffs, dictate prompts, and get APNs push alerts straight from your own laptop — encrypted end to end over Tailscale."
+			content="Set up in two minutes with one line and one QR scan. Approve commands, answer questions, inspect git diffs, dictate prompts, and get APNs push alerts from your own laptop."
 		/>
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Whistle" />
 		<meta property="og:title" content="Whistle — Local-first iPhone remote for coding agents" />
 		<meta
 			property="og:description"
-			content="Native iPhone companion for Claude Code, Antigravity CLI, and Herdr agents on your own laptop. End-to-end encrypted over Tailscale, zero cloud accounts."
+			content="Native iPhone companion for Claude Code, Antigravity CLI, and Herdr agents on macOS, Linux, and Windows (WSL2). End-to-end encrypted over Tailscale, zero cloud accounts."
 		/>
+		<meta property="og:image" content="https://nel349.github.io/whistle-docs/og-card.png" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:image" content="https://nel349.github.io/whistle-docs/og-card.png" />
 		<link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
 		<link
 			rel="alternate"
@@ -105,7 +109,6 @@ const softwareJsonLd = JSON.stringify({
 				--signal-ink: #041715;
 				--signal-tint: rgba(25, 229, 198, 0.09);
 				--amber: #f5b642;
-				--amber-tint: rgba(245, 182, 66, 0.12);
 				--danger: #f06a6a;
 				--danger-tint: rgba(240, 106, 106, 0.12);
 				--font-display: 'Space Grotesk', -apple-system, sans-serif;
@@ -126,7 +129,6 @@ const softwareJsonLd = JSON.stringify({
 				--signal-ink: #faf7f1;
 				--signal-tint: rgba(10, 110, 99, 0.08);
 				--amber: #8a5300;
-				--amber-tint: rgba(138, 83, 0, 0.1);
 				--danger: #a62626;
 				--danger-tint: rgba(166, 38, 38, 0.09);
 			}
@@ -184,6 +186,25 @@ const softwareJsonLd = JSON.stringify({
 				text-wrap: pretty;
 			}
 
+			.ic {
+				width: 15px;
+				height: 15px;
+				flex-shrink: 0;
+				display: inline-block;
+				vertical-align: -2px;
+			}
+
+			.ic[hidden] {
+				display: none;
+			}
+
+			.ic-lg {
+				width: 18px;
+				height: 18px;
+				flex-shrink: 0;
+				color: var(--signal);
+			}
+
 			.frame {
 				max-width: 1280px;
 				margin: 0 auto;
@@ -199,7 +220,7 @@ const softwareJsonLd = JSON.stringify({
 				}
 			}
 
-			/* Masthead: strict Swiss broadcast strip */
+			/* Masthead */
 			.masthead {
 				position: sticky;
 				top: 0;
@@ -246,6 +267,7 @@ const softwareJsonLd = JSON.stringify({
 			.theme-switch {
 				display: inline-flex;
 				align-items: center;
+				gap: 0.45rem;
 				padding: 0 1.05rem;
 				font-family: var(--font-mono);
 				font-size: 0.78rem;
@@ -293,10 +315,10 @@ const softwareJsonLd = JSON.stringify({
 				}
 			}
 
-			/* Monumental editorial hero: full-width headline + hairline grid + Cipher W lattice */
+			/* Hero head + platform visual spec rail */
 			.hero-head {
 				display: grid;
-				grid-template-columns: minmax(0, 1fr) 260px;
+				grid-template-columns: minmax(0, 1fr) 292px;
 				border-bottom: 1px solid var(--rule);
 			}
 
@@ -307,7 +329,7 @@ const softwareJsonLd = JSON.stringify({
 			}
 
 			.hero-copy {
-				padding: clamp(2.2rem, 5vw, 4.25rem) clamp(1.25rem, 3.5vw, 2.75rem);
+				padding: clamp(2.1rem, 4.8vw, 3.85rem) clamp(1.25rem, 3.5vw, 2.75rem);
 			}
 
 			.hero-copy h1 {
@@ -318,11 +340,35 @@ const softwareJsonLd = JSON.stringify({
 			}
 
 			.hero-copy p {
-				margin: 1.4rem 0 0;
-				font-size: clamp(1rem, 1.3vw, 1.15rem);
+				margin: 1.25rem 0 0;
+				font-size: clamp(1rem, 1.3vw, 1.13rem);
 				color: var(--ink-2);
 				max-width: 54ch;
 				line-height: 1.6;
+			}
+
+			.os-row {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.65rem 1.35rem;
+				margin-top: 1.45rem;
+				padding-top: 1.15rem;
+				border-top: 1px solid var(--rule);
+				font-family: var(--font-mono);
+				font-size: 0.8rem;
+				color: var(--ink-2);
+			}
+
+			.os-item {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.45rem;
+				color: var(--ink);
+				font-weight: 700;
+			}
+
+			.os-item svg {
+				color: var(--signal);
 			}
 
 			.hero-meta-col {
@@ -337,13 +383,13 @@ const softwareJsonLd = JSON.stringify({
 				.hero-meta-col {
 					border-left: 0;
 					border-top: 1px solid var(--rule);
-					flex-direction: row;
-					flex-wrap: wrap;
+					display: grid;
+					grid-template-columns: repeat(2, minmax(0, 1fr));
 				}
 			}
 
 			.meta-cell {
-				padding: 1rem 1.25rem;
+				padding: 0.95rem 1.25rem;
 				border-bottom: 1px solid var(--rule);
 				font-family: var(--font-mono);
 				font-size: 0.76rem;
@@ -371,7 +417,7 @@ const softwareJsonLd = JSON.stringify({
 				color: var(--signal);
 			}
 
-			/* 3-step effortless install strip right below hero */
+			/* 3-step effortless install strip with inline technical marks */
 			.steps-strip {
 				display: grid;
 				grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -386,11 +432,11 @@ const softwareJsonLd = JSON.stringify({
 			}
 
 			.step-cell {
-				padding: 1.15rem clamp(1.1rem, 2.5vw, 1.75rem);
+				padding: 1.2rem clamp(1.1rem, 2.5vw, 1.75rem);
 				border-right: 1px solid var(--rule);
 				display: flex;
 				flex-direction: column;
-				gap: 0.3rem;
+				gap: 0.35rem;
 			}
 
 			.step-cell:last-child {
@@ -405,6 +451,13 @@ const softwareJsonLd = JSON.stringify({
 				.step-cell:last-child {
 					border-bottom: 0;
 				}
+			}
+
+			.step-top {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 0.5rem;
 			}
 
 			.step-num {
@@ -427,35 +480,138 @@ const softwareJsonLd = JSON.stringify({
 				margin: 0;
 				font-size: 0.88rem;
 				color: var(--ink-2);
-				line-height: 1.5;
+				line-height: 1.52;
 			}
 
-			/* Primary working console: 1-line Dispatch + Live Interactive Wire */
+			/* Primary working console: 4-OS Installer + Live Wire */
 			.console-grid {
 				display: grid;
-				grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+				grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
 				border-bottom: 1px solid var(--rule-strong);
 			}
 
-			@media (max-width: 960px) {
+			@media (max-width: 980px) {
 				.console-grid {
 					grid-template-columns: 1fr;
 				}
 			}
 
-			.wire-pane {
+			.install-pane {
 				border-right: 1px solid var(--rule);
+				display: flex;
+				flex-direction: column;
+				background: var(--bg);
+				min-width: 0;
+			}
+
+			@media (max-width: 980px) {
+				.install-pane {
+					border-right: 0;
+					border-bottom: 1px solid var(--rule);
+				}
+			}
+
+			.install-tabs {
+				display: grid;
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				border-bottom: 1px solid var(--rule);
+				background: var(--bg-band);
+			}
+
+			@media (max-width: 560px) {
+				.install-tabs {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+			}
+
+			.install-tab {
+				appearance: none;
+				border: 0;
+				border-right: 1px solid var(--rule);
+				border-bottom: 1px solid transparent;
+				background: transparent;
+				color: var(--ink-2);
+				font-family: var(--font-mono);
+				font-size: 0.74rem;
+				font-weight: 700;
+				letter-spacing: 0.03em;
+				text-transform: uppercase;
+				padding: 0.78rem 0.65rem;
+				cursor: pointer;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 0.42rem;
+			}
+
+			.install-tab:last-child {
+				border-right: 0;
+			}
+
+			.install-tab:hover {
+				color: var(--ink);
+				background: var(--bg-cell);
+			}
+
+			.install-tab[aria-selected='true'] {
+				background: var(--bg);
+				color: var(--signal);
+				border-bottom-color: var(--signal);
+			}
+
+			.install-inner {
+				padding: 1.4rem clamp(1.1rem, 2.5vw, 1.75rem);
+				display: flex;
+				flex-direction: column;
+				gap: 1rem;
+				flex: 1;
+			}
+
+			.install-pre {
+				margin: 0;
+				padding: 1rem;
+				background: var(--bg-cell);
+				border: 1px solid var(--rule-strong);
+				font-family: var(--font-mono);
+				font-size: 0.84rem;
+				line-height: 1.58;
+				color: var(--ink);
+				white-space: pre-wrap;
+				overflow-wrap: anywhere;
+			}
+
+			.install-bar {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.65rem;
+				align-items: center;
+			}
+
+			.install-note {
+				margin: 0;
+				font-size: 0.9rem;
+				color: var(--ink-2);
+				line-height: 1.58;
+				max-width: 52ch;
+			}
+
+			.install-links {
+				margin-top: auto;
+				padding-top: 0.9rem;
+				border-top: 1px solid var(--rule);
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.65rem 1.25rem;
+				font-family: var(--font-mono);
+				font-size: 0.78rem;
+			}
+
+			/* Interactive live wire console */
+			.wire-pane {
 				display: flex;
 				flex-direction: column;
 				background: var(--bg-cell);
 				min-width: 0;
-			}
-
-			@media (max-width: 960px) {
-				.wire-pane {
-					border-right: 0;
-					border-bottom: 1px solid var(--rule);
-				}
 			}
 
 			.channel-bar {
@@ -472,11 +628,11 @@ const softwareJsonLd = JSON.stringify({
 				background: transparent;
 				color: var(--ink-2);
 				font-family: var(--font-mono);
-				font-size: 0.76rem;
+				font-size: 0.74rem;
 				font-weight: 700;
 				letter-spacing: 0.04em;
 				text-transform: uppercase;
-				padding: 0.78rem 1rem;
+				padding: 0.78rem 0.9rem;
 				cursor: pointer;
 			}
 
@@ -492,9 +648,9 @@ const softwareJsonLd = JSON.stringify({
 
 			.wire-status {
 				margin-left: auto;
-				padding: 0.78rem 1rem;
+				padding: 0.78rem 0.9rem;
 				font-family: var(--font-mono);
-				font-size: 0.74rem;
+				font-size: 0.72rem;
 				font-weight: 700;
 				color: var(--amber);
 				text-transform: uppercase;
@@ -506,14 +662,14 @@ const softwareJsonLd = JSON.stringify({
 			}
 
 			.wire-body {
-				padding: 1.4rem clamp(1.1rem, 2.5vw, 1.75rem);
+				padding: 1.35rem clamp(1.1rem, 2.5vw, 1.65rem);
 				display: flex;
 				flex-direction: column;
-				gap: 1rem;
-				min-height: 280px;
+				gap: 0.95rem;
+				min-height: 272px;
 				font-family: var(--font-mono);
-				font-size: 0.84rem;
-				line-height: 1.6;
+				font-size: 0.83rem;
+				line-height: 1.58;
 			}
 
 			.wire-body[hidden] {
@@ -522,9 +678,9 @@ const softwareJsonLd = JSON.stringify({
 
 			.wire-line {
 				display: grid;
-				grid-template-columns: 92px minmax(0, 1fr);
-				gap: 0.85rem;
-				padding-bottom: 0.75rem;
+				grid-template-columns: 84px minmax(0, 1fr);
+				gap: 0.8rem;
+				padding-bottom: 0.7rem;
 				border-bottom: 1px solid var(--rule);
 			}
 
@@ -538,7 +694,7 @@ const softwareJsonLd = JSON.stringify({
 			.wire-tag {
 				color: var(--ink-3);
 				text-transform: uppercase;
-				font-size: 0.74rem;
+				font-size: 0.72rem;
 				font-weight: 700;
 				letter-spacing: 0.05em;
 			}
@@ -553,7 +709,7 @@ const softwareJsonLd = JSON.stringify({
 
 			.wire-prose {
 				font-family: var(--font-body);
-				font-size: 0.94rem;
+				font-size: 0.92rem;
 				color: var(--ink);
 				margin: 0;
 			}
@@ -561,7 +717,7 @@ const softwareJsonLd = JSON.stringify({
 			.wire-cmd {
 				background: var(--bg);
 				border: 1px solid var(--rule-strong);
-				padding: 0.75rem 0.9rem;
+				padding: 0.72rem 0.85rem;
 				color: var(--signal);
 				font-weight: 700;
 				overflow-wrap: anywhere;
@@ -580,12 +736,16 @@ const softwareJsonLd = JSON.stringify({
 				background: var(--bg);
 				color: var(--ink);
 				font-family: var(--font-mono);
-				font-size: 0.8rem;
+				font-size: 0.78rem;
 				font-weight: 700;
 				text-transform: uppercase;
 				letter-spacing: 0.05em;
-				padding: 0.62rem 1.15rem;
+				padding: 0.6rem 1.05rem;
 				cursor: pointer;
+				display: inline-flex;
+				align-items: center;
+				gap: 0.45rem;
+				text-decoration: none;
 			}
 
 			.key-btn.primary {
@@ -609,12 +769,12 @@ const softwareJsonLd = JSON.stringify({
 				width: 100%;
 				border-collapse: collapse;
 				font-family: var(--font-mono);
-				font-size: 0.8rem;
+				font-size: 0.78rem;
 				border: 1px solid var(--rule);
 			}
 
 			.diff-table td {
-				padding: 0.3rem 0.65rem;
+				padding: 0.28rem 0.6rem;
 				border-bottom: 1px solid var(--rule);
 				line-height: 1.5;
 			}
@@ -629,99 +789,13 @@ const softwareJsonLd = JSON.stringify({
 				color: var(--signal);
 			}
 
-			/* Right pane: One-Line Terminal / Agent Dispatch */
-			.install-pane {
-				display: flex;
-				flex-direction: column;
-				background: var(--bg);
-				min-width: 0;
-			}
-
-			.install-tabs {
-				display: grid;
-				grid-template-columns: 1fr 1fr;
-				border-bottom: 1px solid var(--rule);
-				background: var(--bg-band);
-			}
-
-			.install-tab {
-				appearance: none;
-				border: 0;
-				border-right: 1px solid var(--rule);
-				background: transparent;
-				color: var(--ink-2);
-				font-family: var(--font-mono);
-				font-size: 0.76rem;
-				font-weight: 700;
-				letter-spacing: 0.05em;
-				text-transform: uppercase;
-				padding: 0.78rem 1rem;
-				cursor: pointer;
-			}
-
-			.install-tab:last-child {
-				border-right: 0;
-			}
-
-			.install-tab[aria-selected='true'] {
-				background: var(--bg);
-				color: var(--signal);
-			}
-
-			.install-inner {
-				padding: 1.4rem clamp(1.1rem, 2.5vw, 1.75rem);
-				display: flex;
-				flex-direction: column;
-				gap: 1rem;
-				flex: 1;
-			}
-
-			.install-pre {
-				margin: 0;
-				padding: 1rem;
-				background: var(--bg-cell);
-				border: 1px solid var(--rule-strong);
-				font-family: var(--font-mono);
-				font-size: 0.85rem;
-				line-height: 1.58;
-				color: var(--ink);
-				white-space: pre-wrap;
-				overflow-wrap: anywhere;
-			}
-
-			.install-bar {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.65rem;
-				align-items: center;
-			}
-
-			.install-note {
-				margin: 0;
-				font-size: 0.9rem;
-				color: var(--ink-2);
-				line-height: 1.58;
-				max-width: 48ch;
-			}
-
-			.install-links {
-				margin-top: auto;
-				padding-top: 0.9rem;
-				border-top: 1px solid var(--rule);
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.65rem 1.25rem;
-				font-family: var(--font-mono);
-				font-size: 0.78rem;
-			}
-
-			/* Sections on strict 1px architectural grid */
+			/* Sections */
 			.section {
 				border-bottom: 1px solid var(--rule);
 			}
 
 			.section-head {
-				padding: clamp(2rem, 4vw, 3.25rem) clamp(1.25rem, 3.5vw, 2.75rem) 1.5rem;
+				padding: clamp(2rem, 4vw, 3.1rem) clamp(1.25rem, 3.5vw, 2.75rem) 1.5rem;
 				border-bottom: 1px solid var(--rule);
 				display: grid;
 				grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -736,8 +810,8 @@ const softwareJsonLd = JSON.stringify({
 			}
 
 			.section-head h2 {
-				font-size: clamp(1.65rem, 3vw, 2.5rem);
-				line-height: 1.15;
+				font-size: clamp(1.6rem, 2.8vw, 2.35rem);
+				line-height: 1.16;
 				letter-spacing: -0.03em;
 			}
 
@@ -748,7 +822,75 @@ const softwareJsonLd = JSON.stringify({
 				max-width: 54ch;
 			}
 
-			/* Architecture schematic: pure orthogonal rectilinear vector */
+			/* Real iPhone screenshots gallery */
+			.shot-grid {
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				background: var(--bg-cell);
+			}
+
+			@media (max-width: 860px) {
+				.shot-grid {
+					grid-template-columns: 1fr;
+				}
+			}
+
+			.shot-col {
+				border-right: 1px solid var(--rule);
+				display: flex;
+				flex-direction: column;
+			}
+
+			.shot-col:last-child {
+				border-right: 0;
+			}
+
+			@media (max-width: 860px) {
+				.shot-col {
+					border-right: 0;
+					border-bottom: 1px solid var(--rule);
+				}
+				.shot-col:last-child {
+					border-bottom: 0;
+				}
+			}
+
+			.shot-cap {
+				padding: 1rem 1.35rem;
+				border-bottom: 1px solid var(--rule);
+				background: var(--bg-band);
+				display: flex;
+				flex-direction: column;
+				gap: 0.25rem;
+			}
+
+			.shot-cap h3 {
+				font-size: 0.98rem;
+				color: var(--ink);
+			}
+
+			.shot-cap span {
+				font-size: 0.85rem;
+				color: var(--ink-2);
+			}
+
+			.shot-stage {
+				padding: 1.5rem 1.35rem;
+				display: flex;
+				justify-content: center;
+				align-items: flex-start;
+				background: var(--bg-cell);
+			}
+
+			.shot-stage img {
+				width: 100%;
+				max-width: 270px;
+				height: auto;
+				display: block;
+				border: 1px solid var(--rule-strong);
+			}
+
+			/* Architecture schematic */
 			.schematic-box {
 				padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1.25rem, 3.5vw, 2.75rem);
 				background: var(--bg-cell);
@@ -761,7 +903,7 @@ const softwareJsonLd = JSON.stringify({
 				display: block;
 			}
 
-			/* 2x3 numbered technical specification grid (zero rounded cards) */
+			/* 2x3 specification grid with crisp inline stroke icons */
 			.spec-grid {
 				display: grid;
 				grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -780,7 +922,7 @@ const softwareJsonLd = JSON.stringify({
 			}
 
 			.spec-cell {
-				padding: 1.5rem clamp(1.25rem, 2.5vw, 2rem);
+				padding: 1.45rem clamp(1.25rem, 2.5vw, 2rem);
 				border-right: 1px solid var(--rule);
 				border-bottom: 1px solid var(--rule);
 				display: flex;
@@ -788,8 +930,14 @@ const softwareJsonLd = JSON.stringify({
 				gap: 0.55rem;
 			}
 
+			.spec-head {
+				display: flex;
+				align-items: center;
+				gap: 0.6rem;
+			}
+
 			.spec-cell h3 {
-				font-size: 1.08rem;
+				font-size: 1.05rem;
 				line-height: 1.32;
 				color: var(--ink);
 			}
@@ -810,7 +958,7 @@ const softwareJsonLd = JSON.stringify({
 				color: var(--signal);
 			}
 
-			/* Tables: AgentX corpus + comparison */
+			/* Tables */
 			.table-scroll {
 				overflow-x: auto;
 				-webkit-overflow-scrolling: touch;
@@ -861,13 +1009,25 @@ const softwareJsonLd = JSON.stringify({
 				color: var(--ink);
 			}
 
-			.grid-table td.yes {
+			.cell-mark {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.45rem;
 				font-family: var(--font-mono);
+				font-size: 0.84rem;
 				font-weight: 700;
+			}
+
+			.cell-mark.yes {
 				color: var(--signal);
 			}
 
-			/* Colophon footer */
+			.cell-mark.no {
+				color: var(--ink-3);
+				font-weight: 400;
+			}
+
+			/* Footer */
 			.colophon {
 				padding: 1.5rem clamp(1.25rem, 3.5vw, 2.75rem);
 				display: flex;
@@ -918,7 +1078,14 @@ const softwareJsonLd = JSON.stringify({
 							id="theme-toggle"
 							aria-label="Switch color theme"
 						>
-							LIGHT
+							<svg class="ic" id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+								<circle cx="12" cy="12" r="4" />
+								<path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+							</svg>
+							<svg class="ic" id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" hidden>
+								<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+							</svg>
+							<span id="theme-label">LIGHT</span>
 						</button>
 						<a class="mast-install" href={`${base}/start/install/`}>Install</a>
 					</nav>
@@ -934,6 +1101,35 @@ const softwareJsonLd = JSON.stringify({
 							no cloud servers. Approve commands, answer questions, inspect diffs, and get push alerts
 							straight from Claude Code and Antigravity CLI on your own computer.
 						</p>
+						<div class="os-row" aria-label="Supported operating systems">
+							<span class="os-item">
+								<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+									<path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.09-.52 2.72-1.3Z" />
+								</svg>
+								macOS
+							</span>
+							<span class="os-item">
+								<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+									<path d="M12 3c-2.6 0-4.2 1.9-4.2 4.8 0 1.4.2 2.5-.7 3.7-1.1 1.4-2.1 2.9-2.1 4.7 0 2.1 1.2 3.4 2.7 3.8.5.9 1.6 1.5 2.9 1.5h2.8c1.3 0 2.4-.6 2.9-1.5 1.5-.4 2.7-1.7 2.7-3.8 0-1.8-1-3.3-2.1-4.7-.9-1.2-.7-2.3-.7-3.7C16.2 4.9 14.6 3 12 3Z" />
+									<path d="M9.7 8.5h.01M14.3 8.5h.01M10.5 11.2c.9.6 2.1.6 3 0" />
+								</svg>
+								Linux
+							</span>
+							<span class="os-item">
+								<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+									<path d="M3 5.55 10.6 4.5v7.1H3V5.55Zm8.6-1.2L21 3v8.6h-9.4V4.35ZM3 12.4h7.6v7.1L3 18.45V12.4Zm8.6 0H21V21l-9.4-1.35V12.4Z" />
+								</svg>
+								Windows (WSL2)
+							</span>
+							<span class="os-item">
+								<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+									<rect x="6" y="2.5" width="12" height="19" />
+									<line x1="10" y1="5.5" x2="14" y2="5.5" />
+									<line x1="11" y1="18.5" x2="13" y2="18.5" />
+								</svg>
+								iPhone (iOS 17+)
+							</span>
+						</div>
 					</div>
 					<div class="hero-meta-col" aria-label="System specification">
 						<div class="meta-cell">
@@ -949,37 +1145,111 @@ const softwareJsonLd = JSON.stringify({
 							<span class="meta-v">Claude Code · Antigravity CLI</span>
 						</div>
 						<div class="meta-cell">
-							<span class="meta-k">Platforms</span>
-							<span class="meta-v">iOS 17+ · macOS · Linux · WSL2</span>
+							<span class="meta-k">Encryption</span>
+							<span class="meta-v">Tailscale + herdr-e2ee-v2</span>
 						</div>
 					</div>
 				</section>
 
 				<section class="steps-strip" aria-label="Three-step setup">
 					<div class="step-cell">
-						<span class="step-num">Step 01</span>
+						<div class="step-top">
+							<span class="step-num">Step 01</span>
+							<svg class="ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+								<rect x="3" y="4" width="18" height="16" />
+								<path d="m7 9 3 3-3 3M13 15h4" />
+							</svg>
+						</div>
 						<span class="step-title">Paste one line (or ask your agent)</span>
 						<p class="step-desc">
-							One command installs and configures everything on macOS, Linux, or WSL2 automatically.
+							Pick your OS below. One command installs and configures everything automatically.
 						</p>
 					</div>
 					<div class="step-cell">
-						<span class="step-num">Step 02</span>
+						<div class="step-top">
+							<span class="step-num">Step 02</span>
+							<svg class="ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+								<rect x="3" y="3" width="7" height="7" />
+								<rect x="14" y="3" width="7" height="7" />
+								<rect x="3" y="14" width="7" height="7" />
+								<path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14h1" />
+							</svg>
+						</div>
 						<span class="step-title">Scan one QR code</span>
 						<p class="step-desc">
 							Point Whistle at the code on your screen. Nothing to type, no port forwarding, no account.
 						</p>
 					</div>
 					<div class="step-cell">
-						<span class="step-num">Step 03</span>
+						<div class="step-top">
+							<span class="step-num">Step 03</span>
+							<svg class="ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+								<rect x="6" y="2.5" width="12" height="19" />
+								<path d="m9.5 12 2 2 3.5-4" />
+							</svg>
+						</div>
 						<span class="step-title">Work from anywhere</span>
 						<p class="step-desc">
-							Your live sessions appear immediately — or tap Try interactive demo on iPhone before pairing.
+							Live sessions appear immediately — or tap Try interactive demo on iPhone before pairing.
 						</p>
 					</div>
 				</section>
 
-				<section class="console-grid" aria-label="Interactive dispatch console and installer">
+				<section class="console-grid" aria-label="OS installer and interactive dispatch console">
+					<div class="install-pane">
+						<div class="install-tabs" role="tablist" aria-label="Choose your platform">
+							<button type="button" class="install-tab" role="tab" aria-selected="true" data-mode="macos">
+								<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+									<path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.09-.52 2.72-1.3Z" />
+								</svg>
+								macOS
+							</button>
+							<button type="button" class="install-tab" role="tab" aria-selected="false" data-mode="linux">
+								<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+									<path d="M12 3c-2.6 0-4.2 1.9-4.2 4.8 0 1.4.2 2.5-.7 3.7-1.1 1.4-2.1 2.9-2.1 4.7 0 2.1 1.2 3.4 2.7 3.8.5.9 1.6 1.5 2.9 1.5h2.8c1.3 0 2.4-.6 2.9-1.5 1.5-.4 2.7-1.7 2.7-3.8 0-1.8-1-3.3-2.1-4.7-.9-1.2-.7-2.3-.7-3.7C16.2 4.9 14.6 3 12 3Z" />
+									<path d="M9.7 8.5h.01M14.3 8.5h.01" />
+								</svg>
+								Linux
+							</button>
+							<button type="button" class="install-tab" role="tab" aria-selected="false" data-mode="windows">
+								<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+									<path d="M3 5.55 10.6 4.5v7.1H3V5.55Zm8.6-1.2L21 3v8.6h-9.4V4.35ZM3 12.4h7.6v7.1L3 18.45V12.4Zm8.6 0H21V21l-9.4-1.35V12.4Z" />
+								</svg>
+								Windows
+							</button>
+							<button type="button" class="install-tab" role="tab" aria-selected="false" data-mode="agent">
+								<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+									<path d="m7 8 4 4-4 4M13 16h5" />
+									<rect x="2.5" y="3.5" width="19" height="17" />
+								</svg>
+								Agent
+							</button>
+						</div>
+						<div class="install-inner">
+							<pre class="install-pre" id="dispatch-code">curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh</pre>
+							<div class="install-bar">
+								<button type="button" class="key-btn primary" id="dispatch-copy">
+									<svg class="ic" id="copy-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+										<rect x="9" y="9" width="12" height="12" />
+										<path d="M5 15H3V3h12v2" />
+									</svg>
+									<span id="copy-label">Copy command</span>
+								</button>
+								<a class="key-btn" id="dispatch-guide" href={`${base}/start/install/`}>Setup guide</a>
+							</div>
+							<p class="install-note" id="dispatch-note">
+								Run in Terminal or iTerm on macOS. Installs Herdr, the relay, Tailscale, hooks, and
+								remote push notifications — verified against SHA-256 checksums — and prints your QR code.
+							</p>
+							<div class="install-links">
+								<a href={`${base}/guides/windows/`}>Windows WSL2 guide</a>
+								<a href={`${base}/guides/tailscale/`}>Tailscale setup</a>
+								<a href={`${base}/start/pair/`}>Pair iPhone</a>
+								<a href={`${base}/agent-guide.md`}>agent-guide.md</a>
+							</div>
+						</div>
+					</div>
+
 					<div class="wire-pane">
 						<div class="channel-bar" role="group" aria-label="Live preview channels">
 							<button type="button" class="channel-btn" aria-pressed="true" data-ch="approval">
@@ -997,20 +1267,19 @@ const softwareJsonLd = JSON.stringify({
 						<div class="wire-body" data-ch-panel="approval">
 							<div class="wire-line">
 								<span class="wire-tag">Session</span>
-								<span>whistle-api · Claude Code · mb-work (Herdr w1:p5)</span>
+								<span>api-refactor · Claude Code · mb-work (Herdr w1:p5)</span>
 							</div>
 							<div class="wire-line">
 								<span class="wire-tag">Plan</span>
-								<span>[3/4] Run Swift test suite and push release commit</span>
+								<span>[3/4] Run Swift test suite and push feat/rate-limiter</span>
 							</div>
 							<div class="wire-line">
 								<span class="wire-tag amber">Prompt</span>
 								<p class="wire-prose">
-									Fixed composer race in ComposerState.swift and added regression tests. Approve shell
-									execution below?
+									Added RateLimiter.swift with 14 passing tests. Approve command execution below?
 								</p>
 							</div>
-							<div class="wire-cmd" id="wire-cmd">$ swift test &amp;&amp; git push origin main</div>
+							<div class="wire-cmd" id="wire-cmd">$ git push -u origin feat/rate-limiter</div>
 							<div class="wire-keys" id="wire-keys">
 								<button type="button" class="key-btn primary" id="key-allow">Allow</button>
 								<button type="button" class="key-btn danger" id="key-deny">Deny</button>
@@ -1033,8 +1302,8 @@ const softwareJsonLd = JSON.stringify({
 								</tbody>
 							</table>
 							<p class="wire-prose">
-								Every file path and file:// link in an agent reply jumps straight to that line on your
-								laptop (read-only, secret paths blocked).
+								Open any conversation's … menu → Changes to view branch diffs, or tap any file:// link
+								in a reply to jump straight to that line.
 							</p>
 						</div>
 
@@ -1045,7 +1314,7 @@ const softwareJsonLd = JSON.stringify({
 							</div>
 							<div class="wire-line">
 								<span class="wire-tag amber">Alert</span>
-								<span>whistle-api needs approval — Tap to review command</span>
+								<span>api-refactor needs approval — Tap to review command</span>
 							</div>
 							<div class="wire-line">
 								<span class="wire-tag">Level</span>
@@ -1057,44 +1326,60 @@ const softwareJsonLd = JSON.stringify({
 							</p>
 						</div>
 					</div>
+				</section>
 
-					<div class="install-pane">
-						<div class="install-tabs" role="tablist">
-							<button
-								type="button"
-								class="install-tab"
-								role="tab"
-								aria-selected="true"
-								data-mode="human"
-							>
-								Terminal (1 line)
-							</button>
-							<button
-								type="button"
-								class="install-tab"
-								role="tab"
-								aria-selected="false"
-								data-mode="agent"
-							>
-								Coding Agent Prompt
-							</button>
-						</div>
-						<div class="install-inner">
-							<pre class="install-pre" id="dispatch-code">curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh</pre>
-							<div class="install-bar">
-								<button type="button" class="key-btn primary" id="dispatch-copy">Copy command</button>
-								<a class="key-btn" href={`${base}/start/install/`}>Setup guide</a>
+				<section class="section">
+					<div class="section-head">
+						<h2>Inside Whistle on iPhone</h2>
+						<p>
+							Captured directly from Whistle's built-in Interactive Demo Mode on iPhone 17 Pro — try
+							the exact same flows offline on your own iPhone before pairing a laptop.
+						</p>
+					</div>
+					<div class="shot-grid">
+						<div class="shot-col">
+							<div class="shot-cap">
+								<h3>01 · Prioritized session inbox</h3>
+								<span>Sessions waiting on you rise to the top above active runs.</span>
 							</div>
-							<p class="install-note" id="dispatch-note">
-								One command installs everything automatically on macOS, Linux, or WSL2 — verified with
-								SHA-256 checksums — and ends by showing your pairing QR code. Nothing to configure by
-								hand.
-							</p>
-							<div class="install-links">
-								<a href={`${base}/guides/windows/`}>Windows WSL2</a>
-								<a href={`${base}/guides/tailscale/`}>Tailscale</a>
-								<a href={`${base}/start/pair/`}>Pair iPhone</a>
-								<a href={`${base}/agent-guide.md`}>agent-guide.md</a>
+							<div class="shot-stage">
+								<img
+									src={`${base}/screenshots/demo-inbox.webp`}
+									alt="Whistle iPhone inbox showing api-refactor waiting for approval above working and recent sessions"
+									width="270"
+									height="586"
+									loading="lazy"
+								/>
+							</div>
+						</div>
+						<div class="shot-col">
+							<div class="shot-cap">
+								<h3>02 · Code blocks &amp; approval card</h3>
+								<span>Read formatted replies, inspect the exact command, and approve in one tap.</span>
+							</div>
+							<div class="shot-stage">
+								<img
+									src={`${base}/screenshots/demo-approval.webp`}
+									alt="Whistle iPhone chat view showing Swift code block and git push approval card"
+									width="270"
+									height="586"
+									loading="lazy"
+								/>
+							</div>
+						</div>
+						<div class="shot-col">
+							<div class="shot-cap">
+								<h3>03 · Live execution &amp; follow-up</h3>
+								<span>Confirmed actions resume immediately while the composer stays ready.</span>
+							</div>
+							<div class="shot-stage">
+								<img
+									src={`${base}/screenshots/demo-approved.webp`}
+									alt="Whistle iPhone chat view after approving command, showing live progress and ready composer"
+									width="270"
+									height="586"
+									loading="lazy"
+								/>
 							</div>
 						</div>
 					</div>
@@ -1111,48 +1396,70 @@ const softwareJsonLd = JSON.stringify({
 					<div class="schematic-box">
 						<svg
 							class="schematic-svg"
-							viewBox="0 0 1000 185"
+							viewBox="0 0 1000 192"
 							fill="none"
 							xmlns="http://www.w3.org/2000/svg"
 							role="img"
 							aria-label="Orthogonal architecture diagram: Laptop running Herdr and herdr-mobile-relay connects over Tailscale WireGuard and herdr-e2ee-v2 directly to Whistle on iPhone, with an optional stateless APNs relay."
 						>
-							<rect x="2" y="10" width="286" height="114" stroke="var(--rule-strong)" stroke-width="1.25" fill="var(--bg)" />
-							<text x="20" y="38" fill="var(--ink)" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700">LAPTOP (LOCAL)</text>
-							<text x="20" y="64" fill="var(--ink-2)" font-family="IBM Plex Sans, sans-serif" font-size="13">Herdr · Claude Code · Antigravity CLI</text>
-							<text x="20" y="84" fill="var(--ink-2)" font-family="IBM Plex Sans, sans-serif" font-size="13">herdr-mobile-relay (AGPL-3.0)</text>
-							<text x="20" y="108" fill="var(--signal)" font-family="IBM Plex Mono, monospace" font-size="11.5">SOURCE + TRANSCRIPTS STAY HERE</text>
+							<rect x="2" y="10" width="286" height="118" stroke="var(--rule-strong)" stroke-width="1.25" fill="var(--bg)" />
+							<g transform="translate(20, 24)" stroke="var(--signal)" stroke-width="1.5" fill="none">
+								<rect x="1" y="2" width="16" height="11" />
+								<line x1="0" y1="16" x2="18" y2="16" />
+							</g>
+							<text x="48" y="38" fill="var(--ink)" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700">LAPTOP (LOCAL)</text>
+							<text x="20" y="66" fill="var(--ink-2)" font-family="IBM Plex Sans, sans-serif" font-size="13">Herdr · Claude Code · Antigravity CLI</text>
+							<text x="20" y="86" fill="var(--ink-2)" font-family="IBM Plex Sans, sans-serif" font-size="13">herdr-mobile-relay (AGPL-3.0)</text>
+							<text x="20" y="111" fill="var(--signal)" font-family="IBM Plex Mono, monospace" font-size="11.5">SOURCE + TRANSCRIPTS STAY HERE</text>
 
-							<line x1="288" y1="67" x2="366" y2="67" stroke="var(--signal)" stroke-width="1.5" />
-							<polygon points="366,67 356,62 356,72" fill="var(--signal)" />
-							<polygon points="288,67 298,62 298,72" fill="var(--signal)" />
+							<line x1="288" y1="69" x2="366" y2="69" stroke="var(--signal)" stroke-width="1.5" />
+							<polygon points="366,69 356,64 356,74" fill="var(--signal)" />
+							<polygon points="288,69 298,64 298,74" fill="var(--signal)" />
 
-							<rect x="366" y="18" width="268" height="98" stroke="var(--signal)" stroke-width="1.5" fill="var(--signal-tint)" />
-							<text x="384" y="46" fill="var(--ink)" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">PRIVATE TAILNET</text>
-							<text x="384" y="72" fill="var(--signal)" font-family="IBM Plex Mono, monospace" font-size="12">TAILSCALE WIREGUARD + HTTPS</text>
-							<text x="384" y="94" fill="var(--ink-2)" font-family="IBM Plex Mono, monospace" font-size="12">+ HERDR-E2EE-V2 (P-256 AEAD)</text>
+							<rect x="366" y="18" width="268" height="102" stroke="var(--signal)" stroke-width="1.5" fill="var(--signal-tint)" />
+							<g transform="translate(384, 31)" stroke="var(--signal)" stroke-width="1.5" fill="none">
+								<rect x="2" y="8" width="12" height="9" />
+								<path d="M5 8V5a3 3 0 0 1 6 0v3" />
+							</g>
+							<text x="408" y="45" fill="var(--ink)" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">PRIVATE TAILNET</text>
+							<text x="384" y="73" fill="var(--signal)" font-family="IBM Plex Mono, monospace" font-size="12">TAILSCALE WIREGUARD + HTTPS</text>
+							<text x="384" y="95" fill="var(--ink-2)" font-family="IBM Plex Mono, monospace" font-size="12">+ HERDR-E2EE-V2 (P-256 AEAD)</text>
 
-							<line x1="634" y1="67" x2="712" y2="67" stroke="var(--signal)" stroke-width="1.5" />
-							<polygon points="712,67 702,62 702,72" fill="var(--signal)" />
-							<polygon points="634,67 644,62 644,72" fill="var(--signal)" />
+							<line x1="634" y1="69" x2="712" y2="69" stroke="var(--signal)" stroke-width="1.5" />
+							<polygon points="712,69 702,64 702,74" fill="var(--signal)" />
+							<polygon points="634,69 644,64 644,74" fill="var(--signal)" />
 
-							<rect x="712" y="10" width="286" height="114" stroke="var(--rule-strong)" stroke-width="1.25" fill="var(--bg)" />
-							<text x="730" y="38" fill="var(--ink)" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700">WHISTLE (IPHONE)</text>
-							<text x="730" y="64" fill="var(--ink-2)" font-family="IBM Plex Sans, sans-serif" font-size="13">Inbox · Approvals · Diffs · Files</text>
-							<text x="730" y="84" fill="var(--ink-2)" font-family="IBM Plex Sans, sans-serif" font-size="13">On-device Voice · Live Activities</text>
-							<text x="730" y="108" fill="var(--signal)" font-family="IBM Plex Mono, monospace" font-size="11.5">KEYCHAIN DEVICE CREDENTIAL</text>
+							<rect x="712" y="10" width="286" height="118" stroke="var(--rule-strong)" stroke-width="1.25" fill="var(--bg)" />
+							<g transform="translate(730, 23)" stroke="var(--signal)" stroke-width="1.5" fill="none">
+								<rect x="3" y="1" width="10" height="16" />
+								<line x1="6.5" y1="14" x2="9.5" y2="14" />
+							</g>
+							<text x="756" y="38" fill="var(--ink)" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700">WHISTLE (IPHONE)</text>
+							<text x="730" y="66" fill="var(--ink-2)" font-family="IBM Plex Sans, sans-serif" font-size="13">Inbox · Approvals · Diffs · Files</text>
+							<text x="730" y="86" fill="var(--ink-2)" font-family="IBM Plex Sans, sans-serif" font-size="13">On-device Voice · Live Activities</text>
+							<text x="730" y="111" fill="var(--signal)" font-family="IBM Plex Mono, monospace" font-size="11.5">KEYCHAIN DEVICE CREDENTIAL</text>
 
-							<path d="M145 124 V162 H366" stroke="var(--rule-strong)" stroke-width="1.25" stroke-dasharray="4 4" />
-							<rect x="366" y="144" width="268" height="36" stroke="var(--rule-strong)" stroke-width="1.25" fill="var(--bg)" />
-							<text x="384" y="166" fill="var(--ink-2)" font-family="IBM Plex Mono, monospace" font-size="11.5">OPTIONAL STATELESS APNS GATEWAY</text>
-							<path d="M634 162 H855 V124" stroke="var(--rule-strong)" stroke-width="1.25" stroke-dasharray="4 4" />
-							<polygon points="855,124 850,134 860,134" fill="var(--rule-strong)" />
+							<path d="M145 128 V168 H366" stroke="var(--rule-strong)" stroke-width="1.25" stroke-dasharray="4 4" />
+							<rect x="366" y="148" width="268" height="38" stroke="var(--rule-strong)" stroke-width="1.25" fill="var(--bg)" />
+							<g transform="translate(382, 159)" stroke="var(--ink-2)" stroke-width="1.4" fill="none">
+								<path d="M8 2a4 4 0 0 1 4 4v3.5l1.5 2H2.5L4 9.5V6a4 4 0 0 1 4-4Z" />
+								<path d="M6.5 13.5a1.5 1.5 0 0 0 3 0" />
+							</g>
+							<text x="406" y="171" fill="var(--ink-2)" font-family="IBM Plex Mono, monospace" font-size="11.5">OPTIONAL STATELESS APNS</text>
+							<path d="M634 168 H855 V128" stroke="var(--rule-strong)" stroke-width="1.25" stroke-dasharray="4 4" />
+							<polygon points="855,128 850,138 860,138" fill="var(--rule-strong)" />
 						</svg>
 					</div>
 
 					<div class="spec-grid">
 						<div class="spec-cell">
-							<h3>Approvals &amp; structured questions</h3>
+							<div class="spec-head">
+								<svg class="ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+									<path d="M12 3 4 6v6c0 5 3.4 8.4 8 9.5 4.6-1.1 8-4.5 8-9.5V6l-8-3Z" />
+									<path d="m9 12 2 2 4-4" />
+								</svg>
+								<h3>Approvals &amp; structured questions</h3>
+							</div>
 							<p>
 								Waiting sessions jump to the top of your inbox with scrollable commands, multi-choice
 								previews, and explicit Allow confirmation.
@@ -1160,7 +1467,13 @@ const softwareJsonLd = JSON.stringify({
 							<span class="spec-code">CONTROL PLANE · HERDR SOCKET</span>
 						</div>
 						<div class="spec-cell">
-							<h3>APNs alerts &amp; Live Activities</h3>
+							<div class="spec-head">
+								<svg class="ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+									<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9Z" />
+									<path d="M13.73 21a2 2 0 0 1-3.46 0" />
+								</svg>
+								<h3>APNs alerts &amp; Live Activities</h3>
+							</div>
 							<p>
 								Lock Screen and Dynamic Island cards track active runs; time-sensitive APNs alerts wake
 								you when Whistle is closed.
@@ -1168,7 +1481,13 @@ const softwareJsonLd = JSON.stringify({
 							<span class="spec-code"><a href={`${base}/guides/push-notifications/`}>PUSH DOCS →</a></span>
 						</div>
 						<div class="spec-cell">
-							<h3>Voice dictation, photos &amp; files</h3>
+							<div class="spec-head">
+								<svg class="ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+									<rect x="9" y="3" width="6" height="11" />
+									<path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
+								</svg>
+								<h3>Voice dictation, photos &amp; files</h3>
+							</div>
 							<p>
 								Apple on-device speech recognition (including Bluetooth headsets), camera photos, and
 								encrypted file uploads up to 20 MB.
@@ -1176,15 +1495,28 @@ const softwareJsonLd = JSON.stringify({
 							<span class="spec-code">ON-DEVICE SPEECH · ZERO AUDIO UPLOAD</span>
 						</div>
 						<div class="spec-cell">
-							<h3>Files, git diffs &amp; file:// links</h3>
+							<div class="spec-head">
+								<svg class="ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+									<path d="M14 3H5v18h14V8l-5-5Z" />
+									<path d="M14 3v5h5M9 13h6M12 10v6" />
+								</svg>
+								<h3>Files, git diffs &amp; file:// links</h3>
+							</div>
 							<p>
-								Browse project trees, inspect colorized diffs, and tap any path or file:// link in a
-								reply to jump straight to that line.
+								Browse project trees, inspect colorized diffs in Changes, and tap any path or file://
+								link in a reply to jump straight to that line.
 							</p>
 							<span class="spec-code">READ-ONLY · KEY PATHS BLOCKED</span>
 						</div>
 						<div class="spec-cell">
-							<h3>Launch sessions &amp; sibling shells</h3>
+							<div class="spec-head">
+								<svg class="ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+									<rect x="3" y="4" width="18" height="16" />
+									<line x1="12" y1="4" x2="12" y2="20" />
+									<path d="m6 10 2 2-2 2" />
+								</svg>
+								<h3>Launch sessions &amp; sibling shells</h3>
+							</div>
 							<p>
 								Start new Claude Code or Antigravity CLI sessions from your phone, view live terminals,
 								and split sibling shells beside an agent.
@@ -1192,7 +1524,13 @@ const softwareJsonLd = JSON.stringify({
 							<span class="spec-code">MULTI-LAPTOP · MULTI-ACCOUNT</span>
 						</div>
 						<div class="spec-cell">
-							<h3>Cross-machine agent mail</h3>
+							<div class="spec-head">
+								<svg class="ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+									<rect x="3" y="5" width="18" height="14" />
+									<path d="m3 6 9 7 9-7" />
+								</svg>
+								<h3>Cross-machine agent mail</h3>
+							</div>
 							<p>
 								Sessions message each other across your laptops over Tailscale port 8442, waking idle
 								target tabs automatically with no polling.
@@ -1238,7 +1576,7 @@ const softwareJsonLd = JSON.stringify({
 								</tr>
 								<tr>
 									<td class="mono"><a href={`${base}/reference/architecture/`}>/reference/architecture/</a></td>
-									<td>Two-plane control spec, herdr-e2ee-v2 crypto, WebSocket capabilities, APNs HTTP API</td>
+									<td>Two-plane control spec, herdr-e2ee-v2 crypto, exact wire RPCs, APNs HTTP API</td>
 									<td>Engineers &amp; contributors</td>
 								</tr>
 								<tr>
@@ -1272,33 +1610,33 @@ const softwareJsonLd = JSON.stringify({
 							<tbody>
 								<tr>
 									<td>Uses your real laptop repo, Docker, and local credentials</td>
-									<td class="yes">YES</td>
-									<td>No (remote sandbox)</td>
+									<td><span class="cell-mark yes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>YES</span></td>
+									<td><span class="cell-mark no"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /></svg>Remote sandbox</span></td>
 									<td>Yes</td>
 								</tr>
 								<tr>
 									<td>Code and conversation logs stay off third-party clouds</td>
-									<td class="yes">YES</td>
-									<td>No</td>
+									<td><span class="cell-mark yes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>YES</span></td>
+									<td><span class="cell-mark no"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /></svg>No</span></td>
 									<td>Yes</td>
 								</tr>
 								<tr>
 									<td>Native approval cards, diffs, file viewer, and voice dictation</td>
-									<td class="yes">YES</td>
+									<td><span class="cell-mark yes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>YES</span></td>
 									<td>Partial</td>
-									<td>No</td>
+									<td><span class="cell-mark no"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /></svg>No</span></td>
 								</tr>
 								<tr>
 									<td>Time-sensitive APNs push alerts &amp; Lock Screen Live Activities</td>
-									<td class="yes">YES</td>
+									<td><span class="cell-mark yes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>YES</span></td>
 									<td>Some</td>
-									<td>No</td>
+									<td><span class="cell-mark no"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /></svg>No</span></td>
 								</tr>
 								<tr>
 									<td>Offline interactive preview before pairing</td>
-									<td class="yes">YES (Try interactive demo)</td>
-									<td>Account required</td>
-									<td>No</td>
+									<td><span class="cell-mark yes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>YES (Demo Mode)</span></td>
+									<td><span class="cell-mark no"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /></svg>Account required</span></td>
+									<td><span class="cell-mark no"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /></svg>No</span></td>
 								</tr>
 							</tbody>
 						</table>
@@ -1323,10 +1661,15 @@ const softwareJsonLd = JSON.stringify({
 			(() => {
 				const root = document.documentElement;
 				const themeBtn = document.getElementById('theme-toggle');
+				const themeLabel = document.getElementById('theme-label');
+				const sunIc = document.getElementById('theme-icon-sun');
+				const moonIc = document.getElementById('theme-icon-moon');
 
 				function syncThemeLabel() {
 					const isLight = root.dataset.theme === 'light';
-					themeBtn.textContent = isLight ? 'DARK' : 'LIGHT';
+					themeLabel.textContent = isLight ? 'DARK' : 'LIGHT';
+					sunIc.hidden = isLight;
+					moonIc.hidden = !isLight;
 					themeBtn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
 				}
 				syncThemeLabel();
@@ -1341,42 +1684,62 @@ const softwareJsonLd = JSON.stringify({
 				});
 
 				const modes = {
-					human: {
+					macos: {
 						code: 'curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh',
-						note: 'One command installs everything automatically on macOS, Linux, or WSL2 — verified with SHA-256 checksums — and ends by showing your pairing QR code. Nothing to configure by hand.',
+						note: 'Run in Terminal or iTerm on macOS. Installs Herdr, the relay, Tailscale, hooks, and remote push notifications — verified against SHA-256 checksums — and prints your QR code.',
+						guide: '/whistle-docs/start/install/',
+						guideLabel: 'macOS setup guide',
+					},
+					linux: {
+						code: 'curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh',
+						note: 'Run in your Linux terminal (requires curl, git, jq, and systemd --user). Starts herdr.service and herdr-mobile-relay.service automatically and shows your pairing QR code.',
+						guide: '/whistle-docs/start/install/',
+						guideLabel: 'Linux setup guide',
+					},
+					windows: {
+						code: 'sudo apt-get update && sudo apt-get install -y curl git jq\ncurl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh',
+						note: 'Run inside Ubuntu on WSL2 (with systemd=true and Windows 11 mirrored networking). Automatically wires Windows Tailscale, systemd user services, and Go DNS.',
+						guide: '/whistle-docs/guides/windows/',
+						guideLabel: 'Windows WSL2 guide',
 					},
 					agent: {
 						code: 'Set up Whistle on this laptop so I can use my coding agents from my iPhone. Read https://nel349.github.io/whistle-docs/agent-guide.md and follow it step by step.',
-						note: 'Rather let your agent handle it? Paste this into Claude Code, Antigravity CLI, or Codex — it checks your laptop and walks you through the two-minute setup step by step.',
+						note: 'Rather let your agent guide you? Paste this into Claude Code, Antigravity CLI, or Codex — it inspects your laptop read-only and walks you through every step.',
+						guide: '/whistle-docs/guides/agent-setup/',
+						guideLabel: 'Agent setup guide',
 					},
 				};
 
-				let activeMode = 'human';
+				let activeMode = 'macos';
 				const codeEl = document.getElementById('dispatch-code');
 				const noteEl = document.getElementById('dispatch-note');
+				const guideEl = document.getElementById('dispatch-guide');
 				const copyBtn = document.getElementById('dispatch-copy');
+				const copyLabel = document.getElementById('copy-label');
 
 				document.querySelectorAll('[data-mode]').forEach((tab) => {
 					tab.addEventListener('click', () => {
-						activeMode = tab.getAttribute('data-mode') || 'human';
+						activeMode = tab.getAttribute('data-mode') || 'macos';
 						document.querySelectorAll('[data-mode]').forEach((t) => {
 							t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
 						});
 						codeEl.textContent = modes[activeMode].code;
 						noteEl.textContent = modes[activeMode].note;
-						copyBtn.textContent = 'Copy command';
+						guideEl.setAttribute('href', modes[activeMode].guide);
+						guideEl.textContent = modes[activeMode].guideLabel;
+						copyLabel.textContent = 'Copy command';
 					});
 				});
 
 				copyBtn?.addEventListener('click', async () => {
 					try {
 						await navigator.clipboard.writeText(modes[activeMode].code);
-						copyBtn.textContent = 'Copied';
+						copyLabel.textContent = 'Copied';
 						setTimeout(() => {
-							copyBtn.textContent = 'Copy command';
+							copyLabel.textContent = 'Copy command';
 						}, 1500);
 					} catch {
-						copyBtn.textContent = 'Select text';
+						copyLabel.textContent = 'Select text';
 					}
 				});
 
@@ -1400,14 +1763,14 @@ const softwareJsonLd = JSON.stringify({
 					document.getElementById('key-allow')?.addEventListener('click', () => {
 						statusEl.textContent = 'STATE: WORKING · 4S';
 						statusEl.classList.add('live');
-						cmdEl.textContent = '✓ Approved from iPhone · 393/393 tests passed · pushed main';
+						cmdEl.textContent = 'Approved from iPhone · 14/14 tests passed · pushed feat/rate-limiter';
 						keysEl.innerHTML = '<button type="button" class="key-btn" id="key-reset">Reset console</button>';
 						document.getElementById('key-reset')?.addEventListener('click', resetKeys);
 					});
 					document.getElementById('key-deny')?.addEventListener('click', () => {
 						statusEl.textContent = 'STATE: READY';
 						statusEl.classList.remove('live');
-						cmdEl.textContent = '× Command declined · agent paused at prompt';
+						cmdEl.textContent = 'Command declined · agent paused at prompt';
 						keysEl.innerHTML = '<button type="button" class="key-btn" id="key-reset">Reset console</button>';
 						document.getElementById('key-reset')?.addEventListener('click', resetKeys);
 					});
@@ -1415,7 +1778,7 @@ const softwareJsonLd = JSON.stringify({
 				function resetKeys() {
 					statusEl.textContent = 'STATE: WAITING';
 					statusEl.classList.remove('live');
-					cmdEl.textContent = '$ swift test && git push origin main';
+					cmdEl.textContent = '$ git push -u origin feat/rate-limiter';
 					keysEl.innerHTML =
 						'<button type="button" class="key-btn primary" id="key-allow">Allow</button><button type="button" class="key-btn danger" id="key-deny">Deny</button>';
 					bindKeys();
