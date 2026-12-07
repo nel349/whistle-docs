@@ -371,6 +371,65 @@ const softwareJsonLd = JSON.stringify({
 				color: var(--signal);
 			}
 
+			/* 3-step effortless install strip right below hero */
+			.steps-strip {
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				border-bottom: 1px solid var(--rule);
+				background: var(--bg-band);
+			}
+
+			@media (max-width: 780px) {
+				.steps-strip {
+					grid-template-columns: 1fr;
+				}
+			}
+
+			.step-cell {
+				padding: 1.15rem clamp(1.1rem, 2.5vw, 1.75rem);
+				border-right: 1px solid var(--rule);
+				display: flex;
+				flex-direction: column;
+				gap: 0.3rem;
+			}
+
+			.step-cell:last-child {
+				border-right: 0;
+			}
+
+			@media (max-width: 780px) {
+				.step-cell {
+					border-right: 0;
+					border-bottom: 1px solid var(--rule);
+				}
+				.step-cell:last-child {
+					border-bottom: 0;
+				}
+			}
+
+			.step-num {
+				font-family: var(--font-mono);
+				font-size: 0.74rem;
+				font-weight: 700;
+				letter-spacing: 0.06em;
+				text-transform: uppercase;
+				color: var(--signal);
+			}
+
+			.step-title {
+				font-family: var(--font-display);
+				font-size: 1.02rem;
+				font-weight: 700;
+				color: var(--ink);
+			}
+
+			.step-desc {
+				margin: 0;
+				font-size: 0.88rem;
+				color: var(--ink-2);
+				line-height: 1.5;
+			}
+
 			/* Primary working console: 1-line Dispatch + Live Interactive Wire */
 			.console-grid {
 				display: grid;
@@ -871,19 +930,19 @@ const softwareJsonLd = JSON.stringify({
 					<div class="hero-copy">
 						<h1>Your laptop's coding agents. On your phone.</h1>
 						<p>
-							Approve commands, answer multi-step questions, inspect git diffs, dictate prompts, and
-							get push notifications directly from Claude Code and Antigravity CLI running on your own
-							computer — encrypted end to end over Tailscale, with zero cloud accounts.
+							Set up in two minutes with one terminal line and one QR scan — no accounts, no API keys,
+							no cloud servers. Approve commands, answer questions, inspect diffs, and get push alerts
+							straight from Claude Code and Antigravity CLI on your own computer.
 						</p>
 					</div>
 					<div class="hero-meta-col" aria-label="System specification">
 						<div class="meta-cell">
-							<span class="meta-k">Transport</span>
-							<span class="meta-v signal">Tailscale + herdr-e2ee-v2</span>
+							<span class="meta-k">Setup Time</span>
+							<span class="meta-v signal">~2 min · 1 line + 1 QR scan</span>
 						</div>
 						<div class="meta-cell">
-							<span class="meta-k">Cloud Storage</span>
-							<span class="meta-v">0 bytes · Local laptop only</span>
+							<span class="meta-k">Cloud Account</span>
+							<span class="meta-v">None · 0 bytes stored in cloud</span>
 						</div>
 						<div class="meta-cell">
 							<span class="meta-k">Agents</span>
@@ -893,6 +952,30 @@ const softwareJsonLd = JSON.stringify({
 							<span class="meta-k">Platforms</span>
 							<span class="meta-v">iOS 17+ · macOS · Linux · WSL2</span>
 						</div>
+					</div>
+				</section>
+
+				<section class="steps-strip" aria-label="Three-step setup">
+					<div class="step-cell">
+						<span class="step-num">Step 01</span>
+						<span class="step-title">Paste one line (or ask your agent)</span>
+						<p class="step-desc">
+							One command installs and configures everything on macOS, Linux, or WSL2 automatically.
+						</p>
+					</div>
+					<div class="step-cell">
+						<span class="step-num">Step 02</span>
+						<span class="step-title">Scan one QR code</span>
+						<p class="step-desc">
+							Point Whistle at the code on your screen. Nothing to type, no port forwarding, no account.
+						</p>
+					</div>
+					<div class="step-cell">
+						<span class="step-num">Step 03</span>
+						<span class="step-title">Work from anywhere</span>
+						<p class="step-desc">
+							Your live sessions appear immediately — or tap Try interactive demo on iPhone before pairing.
+						</p>
 					</div>
 				</section>
 
@@ -1003,8 +1086,9 @@ const softwareJsonLd = JSON.stringify({
 								<a class="key-btn" href={`${base}/start/install/`}>Setup guide</a>
 							</div>
 							<p class="install-note" id="dispatch-note">
-								Downloads SHA-256 verified scripts, installs Herdr + herdr-mobile-relay + Tailscale +
-								agent hooks + remote push notifications, and draws your one-use QR pairing code.
+								One command installs everything automatically on macOS, Linux, or WSL2 — verified with
+								SHA-256 checksums — and ends by showing your pairing QR code. Nothing to configure by
+								hand.
 							</p>
 							<div class="install-links">
 								<a href={`${base}/guides/windows/`}>Windows WSL2</a>
@@ -1259,11 +1343,11 @@ const softwareJsonLd = JSON.stringify({
 				const modes = {
 					human: {
 						code: 'curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh',
-						note: 'Downloads SHA-256 verified scripts, installs Herdr + herdr-mobile-relay + Tailscale + agent hooks + remote push notifications, and draws your one-use QR pairing code.',
+						note: 'One command installs everything automatically on macOS, Linux, or WSL2 — verified with SHA-256 checksums — and ends by showing your pairing QR code. Nothing to configure by hand.',
 					},
 					agent: {
 						code: 'Set up Whistle on this laptop so I can use my coding agents from my iPhone. Read https://nel349.github.io/whistle-docs/agent-guide.md and follow it step by step.',
-						note: 'Paste into Claude Code, Antigravity CLI, or Codex. Your agent inspects your machine read-only, walks through Tailscale, and verifies everything with whistle check.',
+						note: 'Rather let your agent handle it? Paste this into Claude Code, Antigravity CLI, or Codex — it checks your laptop and walks you through the two-minute setup step by step.',
 					},
 				};
 
