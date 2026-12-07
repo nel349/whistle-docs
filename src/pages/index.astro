@@ -1,0 +1,1417 @@
+---
+const base = '/whistle-docs';
+const softwareJsonLd = JSON.stringify({
+	'@context': 'https://schema.org',
+	'@type': 'SoftwareApplication',
+	name: 'Whistle',
+	alternateName: 'Whistle: Agent Remote',
+	applicationCategory: 'DeveloperApplication',
+	operatingSystem: 'iOS 17+, macOS, Linux, Windows (WSL2)',
+	description:
+		'Native iPhone companion for reading, approving, and steering coding agents (Claude Code, Antigravity CLI, and other Herdr terminal agents) running on your own laptop over end-to-end encrypted Tailscale connections.',
+	url: 'https://nel349.github.io/whistle-docs/',
+	softwareHelp: 'https://nel349.github.io/whistle-docs/agent-guide.md',
+	offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+});
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Whistle — Steer your coding agents from your iPhone</title>
+		<meta
+			name="description"
+			content="Read live sessions, approve tool calls, answer questions, inspect diffs, dictate prompts, and get APNs push alerts straight from your own laptop — encrypted end to end over Tailscale."
+		/>
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Whistle" />
+		<meta property="og:title" content="Whistle — Steer your coding agents from your iPhone" />
+		<meta
+			property="og:description"
+			content="Native iPhone companion for Claude Code, Antigravity CLI, and Herdr agents on your own laptop. End-to-end encrypted over Tailscale, zero cloud accounts."
+		/>
+		<link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+		<link
+			rel="alternate"
+			type="text/markdown"
+			title="Setup guide and runbooks for coding agents"
+			href="https://nel349.github.io/whistle-docs/agent-guide.md"
+		/>
+		<link
+			rel="alternate"
+			type="text/plain"
+			title="LLMs documentation index"
+			href="https://nel349.github.io/whistle-docs/llms.txt"
+		/>
+		<link
+			rel="alternate"
+			type="text/plain"
+			title="Complete LLMs documentation corpus"
+			href="https://nel349.github.io/whistle-docs/llms-full.txt"
+		/>
+		<script type="application/ld+json" set:html={softwareJsonLd} />
+		<style is:global>
+			@font-face {
+				font-family: 'Space Grotesk';
+				font-style: normal;
+				font-weight: 400 700;
+				font-display: swap;
+				src: url('/whistle-docs/fonts/space-grotesk-latin.woff2') format('woff2');
+			}
+			@font-face {
+				font-family: 'IBM Plex Sans';
+				font-style: normal;
+				font-weight: 400 700;
+				font-display: swap;
+				src: url('/whistle-docs/fonts/ibm-plex-sans-latin.woff2') format('woff2');
+			}
+			@font-face {
+				font-family: 'IBM Plex Mono';
+				font-style: normal;
+				font-weight: 400;
+				font-display: swap;
+				src: url('/whistle-docs/fonts/ibm-plex-mono-400-latin.woff2') format('woff2');
+			}
+			@font-face {
+				font-family: 'IBM Plex Mono';
+				font-style: normal;
+				font-weight: 700;
+				font-display: swap;
+				src: url('/whistle-docs/fonts/ibm-plex-mono-700-latin.woff2') format('woff2');
+			}
+
+			:root {
+				--bg: #070b10;
+				--bg-raised: #0d131c;
+				--bg-inset: #090e15;
+				--bg-phone: #0b1017;
+				--ink: #edf2f7;
+				--ink-2: #a8b7c9;
+				--ink-3: #7d8fa4;
+				--line: rgba(168, 183, 201, 0.14);
+				--line-strong: rgba(168, 183, 201, 0.24);
+				--teal: #2dd4bf;
+				--teal-soft: rgba(45, 212, 191, 0.12);
+				--teal-border: rgba(45, 212, 191, 0.42);
+				--teal-ink: #041917;
+				--amber: #f5b942;
+				--coral: #f27474;
+				--font-display: 'Space Grotesk', -apple-system, sans-serif;
+				--font-body: 'IBM Plex Sans', -apple-system, sans-serif;
+				--font-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+			}
+
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+			}
+
+			html {
+				background: var(--bg);
+				color: var(--ink);
+				font-family: var(--font-body);
+				caret-color: var(--teal);
+				scrollbar-color: #394657 transparent;
+				scrollbar-width: thin;
+				scroll-behavior: smooth;
+			}
+
+			body {
+				margin: 0;
+				background: var(--bg);
+				color: var(--ink);
+				line-height: 1.62;
+				-webkit-font-smoothing: antialiased;
+			}
+
+			::selection {
+				background: rgba(45, 212, 191, 0.28);
+				color: var(--ink);
+			}
+
+			a {
+				color: var(--teal);
+				text-underline-offset: 0.22em;
+				text-decoration-thickness: 1px;
+			}
+
+			a:hover {
+				color: #79ece0;
+			}
+
+			:focus-visible {
+				outline: 2px solid var(--teal);
+				outline-offset: 2px;
+			}
+
+			h1,
+			h2,
+			h3 {
+				font-family: var(--font-display);
+				text-wrap: balance;
+				margin: 0;
+			}
+
+			p,
+			li {
+				text-wrap: pretty;
+			}
+
+			.shell {
+				max-width: 1160px;
+				margin: 0 auto;
+				padding: 0 clamp(1.1rem, 3.5vw, 2.25rem);
+			}
+
+			/* Top navigation bar */
+			.topbar {
+				position: sticky;
+				top: 0;
+				z-index: 20;
+				background: rgba(7, 11, 16, 0.9);
+				backdrop-filter: blur(12px);
+				-webkit-backdrop-filter: blur(12px);
+				border-bottom: 1px solid var(--line);
+			}
+
+			.topbar-inner {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 1rem;
+				min-height: 64px;
+			}
+
+			.brand {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.65rem;
+				text-decoration: none;
+				color: var(--ink);
+				font-family: var(--font-display);
+				font-weight: 700;
+				font-size: 1.08rem;
+				letter-spacing: -0.02em;
+			}
+
+			.brand img {
+				width: 28px;
+				height: 28px;
+				border-radius: 7px;
+				display: block;
+			}
+
+			.nav-links {
+				display: flex;
+				align-items: center;
+				gap: 1.4rem;
+				font-size: 0.92rem;
+			}
+
+			.nav-links a {
+				color: var(--ink-2);
+				text-decoration: none;
+			}
+
+			.nav-links a:hover {
+				color: var(--ink);
+			}
+
+			.nav-cta {
+				display: inline-flex;
+				align-items: center;
+				padding: 0.48rem 0.95rem;
+				border-radius: 8px;
+				background: var(--teal);
+				color: var(--teal-ink) !important;
+				font-weight: 600;
+				font-size: 0.88rem;
+				text-decoration: none;
+			}
+
+			.nav-cta:hover {
+				background: #5eead4;
+			}
+
+			@media (max-width: 760px) {
+				.nav-links a.hide-sm {
+					display: none;
+				}
+				.nav-links {
+					gap: 0.95rem;
+				}
+			}
+
+			/* Hero split: editorial copy + live interactive iPhone command deck */
+			.hero {
+				padding: clamp(2.8rem, 6vw, 5.2rem) 0 clamp(3rem, 6vw, 4.5rem);
+				border-bottom: 1px solid var(--line);
+			}
+
+			.hero-grid {
+				display: grid;
+				grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+				gap: clamp(2rem, 4.5vw, 4rem);
+				align-items: center;
+			}
+
+			@media (max-width: 920px) {
+				.hero-grid {
+					grid-template-columns: minmax(0, 1fr);
+				}
+			}
+
+			.hero h1 {
+				font-size: clamp(2.35rem, 4.8vw, 3.85rem);
+				line-height: 1.08;
+				letter-spacing: -0.032em;
+				color: var(--ink);
+				max-width: 14ch;
+			}
+
+			.hero-lead {
+				margin: 1.25rem 0 1.85rem;
+				font-size: clamp(1.02rem, 1.3vw, 1.16rem);
+				line-height: 1.62;
+				color: var(--ink-2);
+				max-width: 50ch;
+			}
+
+			/* Interactive install / agent switcher right inside the hero */
+			.cmd-deck {
+				border: 1px solid var(--line-strong);
+				border-radius: 12px;
+				background: var(--bg-raised);
+				overflow: hidden;
+				max-width: 560px;
+			}
+
+			.cmd-tabs {
+				display: flex;
+				border-bottom: 1px solid var(--line);
+				background: var(--bg-inset);
+			}
+
+			.cmd-tab {
+				flex: 1;
+				appearance: none;
+				border: 0;
+				background: transparent;
+				color: var(--ink-2);
+				font-family: var(--font-body);
+				font-size: 0.88rem;
+				font-weight: 600;
+				padding: 0.72rem 1rem;
+				cursor: pointer;
+				border-bottom: 2px solid transparent;
+				transition: color 140ms ease, border-color 140ms ease;
+			}
+
+			.cmd-tab[aria-selected='true'] {
+				color: var(--teal);
+				border-bottom-color: var(--teal);
+				background: var(--bg-raised);
+			}
+
+			.cmd-body {
+				padding: 1rem 1.1rem;
+				display: flex;
+				flex-direction: column;
+				gap: 0.75rem;
+			}
+
+			.cmd-code-row {
+				display: flex;
+				align-items: flex-start;
+				justify-content: space-between;
+				gap: 0.75rem;
+				padding: 0.25rem 0 0.75rem;
+				border-bottom: 1px solid var(--line);
+			}
+
+			.cmd-code {
+				font-family: var(--font-mono);
+				font-size: 0.84rem;
+				line-height: 1.55;
+				color: var(--ink);
+				margin: 0;
+				white-space: pre-wrap;
+				overflow-wrap: anywhere;
+			}
+
+			.copy-btn {
+				flex-shrink: 0;
+				appearance: none;
+				border: 1px solid var(--line-strong);
+				background: var(--bg-raised);
+				color: var(--ink);
+				font-family: var(--font-mono);
+				font-size: 0.76rem;
+				font-weight: 700;
+				padding: 0.4rem 0.68rem;
+				border-radius: 6px;
+				cursor: pointer;
+				transition: border-color 140ms ease, color 140ms ease;
+			}
+
+			.copy-btn:hover {
+				border-color: var(--teal);
+				color: var(--teal);
+			}
+
+			.cmd-note {
+				margin: 0;
+				font-size: 0.85rem;
+				color: var(--ink-3);
+				line-height: 1.5;
+			}
+
+			.hero-actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.85rem;
+				margin-top: 1.4rem;
+				align-items: center;
+			}
+
+			.btn-primary {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.45rem;
+				padding: 0.72rem 1.25rem;
+				border-radius: 9px;
+				background: var(--teal);
+				color: var(--teal-ink);
+				font-weight: 600;
+				font-size: 0.95rem;
+				text-decoration: none;
+			}
+
+			.btn-primary:hover {
+				background: #5eead4;
+				color: var(--teal-ink);
+			}
+
+			.btn-ghost {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.45rem;
+				padding: 0.7rem 1.15rem;
+				border-radius: 9px;
+				border: 1px solid var(--line-strong);
+				color: var(--ink);
+				font-weight: 500;
+				font-size: 0.95rem;
+				text-decoration: none;
+			}
+
+			.btn-ghost:hover {
+				border-color: var(--teal);
+				color: var(--teal);
+			}
+
+			/* Tactile interactive iPhone preview */
+			.device-stage {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 0.9rem;
+			}
+
+			.scene-switcher {
+				display: inline-flex;
+				border: 1px solid var(--line-strong);
+				border-radius: 9px;
+				padding: 3px;
+				background: var(--bg-raised);
+				gap: 2px;
+			}
+
+			.scene-btn {
+				appearance: none;
+				border: 0;
+				background: transparent;
+				color: var(--ink-2);
+				font-family: var(--font-body);
+				font-size: 0.82rem;
+				font-weight: 600;
+				padding: 0.4rem 0.8rem;
+				border-radius: 6px;
+				cursor: pointer;
+			}
+
+			.scene-btn[aria-pressed='true'] {
+				background: var(--teal);
+				color: var(--teal-ink);
+			}
+
+			.iphone {
+				width: 100%;
+				max-width: 344px;
+				border-radius: 38px;
+				background: var(--bg-phone);
+				border: 1px solid var(--line-strong);
+				box-shadow: 0 28px 60px -22px rgba(0, 0, 0, 0.75);
+				padding: 14px 16px 18px;
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+			}
+
+			.iphone-bar {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				font-family: var(--font-mono);
+				font-size: 0.72rem;
+				color: var(--ink-3);
+				padding: 0 6px;
+			}
+
+			.island {
+				width: 84px;
+				height: 22px;
+				border-radius: 999px;
+				background: #020406;
+				border: 1px solid rgba(255, 255, 255, 0.08);
+			}
+
+			.app-head {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding-bottom: 10px;
+				border-bottom: 1px solid var(--line);
+			}
+
+			.app-title {
+				font-family: var(--font-display);
+				font-weight: 700;
+				font-size: 0.96rem;
+				color: var(--ink);
+			}
+
+			.app-sub {
+				font-family: var(--font-mono);
+				font-size: 0.72rem;
+				color: var(--ink-3);
+			}
+
+			.status-pill {
+				font-family: var(--font-mono);
+				font-size: 0.72rem;
+				font-weight: 700;
+				padding: 0.22rem 0.52rem;
+				border-radius: 999px;
+				background: rgba(245, 185, 66, 0.14);
+				color: var(--amber);
+				border: 1px solid rgba(245, 185, 66, 0.32);
+			}
+
+			.status-pill.running {
+				background: var(--teal-soft);
+				color: var(--teal);
+				border-color: var(--teal-border);
+			}
+
+			.phone-scene {
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+				min-height: 318px;
+			}
+
+			.phone-scene[hidden] {
+				display: none;
+			}
+
+			.plan-bar {
+				padding: 7px 0;
+				border-bottom: 1px solid var(--line);
+				font-size: 0.78rem;
+				color: var(--ink-2);
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				gap: 8px;
+			}
+
+			.plan-bar strong {
+				color: var(--ink);
+				font-weight: 600;
+			}
+
+			.msg-agent {
+				padding: 4px 0;
+				font-size: 0.84rem;
+				line-height: 1.5;
+				color: var(--ink);
+			}
+
+			.msg-agent code {
+				font-family: var(--font-mono);
+				font-size: 0.78rem;
+				color: var(--teal);
+			}
+
+			.approval-card {
+				margin-top: auto;
+				padding: 12px 0 2px;
+				border-top: 1px solid var(--teal-border);
+				display: flex;
+				flex-direction: column;
+				gap: 9px;
+			}
+
+			.approval-label {
+				font-size: 0.8rem;
+				font-weight: 600;
+				color: var(--ink);
+			}
+
+			.approval-cmd {
+				font-family: var(--font-mono);
+				font-size: 0.76rem;
+				line-height: 1.45;
+				color: var(--teal);
+				background: #06090e;
+				border-radius: 6px;
+				padding: 8px 9px;
+			}
+
+			.approval-actions {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 8px;
+			}
+
+			.phone-btn {
+				appearance: none;
+				border-radius: 8px;
+				padding: 0.55rem 0.7rem;
+				font-family: var(--font-body);
+				font-size: 0.82rem;
+				font-weight: 600;
+				cursor: pointer;
+				border: 1px solid var(--line-strong);
+				background: var(--bg-raised);
+				color: var(--ink);
+			}
+
+			.phone-btn.allow {
+				background: var(--teal);
+				color: var(--teal-ink);
+				border-color: var(--teal);
+			}
+
+			.phone-btn.deny:hover {
+				border-color: var(--coral);
+				color: var(--coral);
+			}
+
+			/* Diff scene */
+			.diff-box {
+				font-family: var(--font-mono);
+				font-size: 0.73rem;
+				line-height: 1.55;
+				border-radius: 10px;
+				border: 1px solid var(--line);
+				background: var(--bg-inset);
+				overflow: hidden;
+			}
+
+			.diff-head {
+				padding: 7px 10px;
+				border-bottom: 1px solid var(--line);
+				color: var(--ink-2);
+				display: flex;
+				justify-content: space-between;
+			}
+
+			.diff-line {
+				padding: 2px 10px;
+				white-space: pre-wrap;
+			}
+
+			.diff-del {
+				background: rgba(242, 116, 116, 0.12);
+				color: #f8a3a3;
+			}
+
+			.diff-add {
+				background: rgba(45, 212, 191, 0.12);
+				color: #8bf2e4;
+			}
+
+			/* Lock screen scene */
+			.lock-clock {
+				text-align: center;
+				padding: 12px 0 8px;
+			}
+
+			.lock-date {
+				font-size: 0.8rem;
+				color: var(--ink-2);
+			}
+
+			.lock-time {
+				font-family: var(--font-display);
+				font-size: 2.7rem;
+				font-weight: 700;
+				line-height: 1.1;
+				letter-spacing: -0.03em;
+				font-variant-numeric: tabular-nums;
+			}
+
+			.notif-card {
+				padding: 11px 12px;
+				border-radius: 14px;
+				background: #131c27;
+				border: 1px solid var(--line-strong);
+				display: flex;
+				gap: 10px;
+				align-items: flex-start;
+			}
+
+			.notif-card img {
+				width: 32px;
+				height: 32px;
+				border-radius: 8px;
+				flex-shrink: 0;
+			}
+
+			.notif-title {
+				font-size: 0.84rem;
+				font-weight: 700;
+				color: var(--ink);
+			}
+
+			.notif-body {
+				font-size: 0.78rem;
+				color: var(--ink-2);
+				line-height: 1.45;
+				margin-top: 2px;
+			}
+
+			.notif-meta {
+				font-family: var(--font-mono);
+				font-size: 0.7rem;
+				color: var(--teal);
+				margin-top: 6px;
+			}
+
+			/* Main content bands */
+			.band {
+				padding: clamp(3rem, 6vw, 4.75rem) 0;
+				border-bottom: 1px solid var(--line);
+			}
+
+			.band-head {
+				display: flex;
+				flex-direction: column;
+				gap: 0.65rem;
+				margin-bottom: 2rem;
+			}
+
+			.band h2 {
+				font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+				line-height: 1.2;
+				letter-spacing: -0.025em;
+			}
+
+			.band-lead {
+				margin: 0;
+				color: var(--ink-2);
+				max-width: 58ch;
+				font-size: 1rem;
+			}
+
+			/* Architecture schematic + invariants */
+			.arch-frame {
+				border: 1px solid var(--line);
+				border-radius: 12px;
+				background: var(--bg-raised);
+				padding: clamp(1rem, 2.5vw, 1.75rem);
+			}
+
+			.arch-svg {
+				width: 100%;
+				height: auto;
+				display: block;
+			}
+
+			.invariants {
+				display: grid;
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				gap: 1px;
+				background: var(--line);
+				border: 1px solid var(--line);
+				border-radius: 12px;
+				overflow: hidden;
+				margin-top: 1.25rem;
+			}
+
+			@media (max-width: 820px) {
+				.invariants {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+			}
+
+			@media (max-width: 480px) {
+				.invariants {
+					grid-template-columns: 1fr;
+				}
+			}
+
+			.invariant {
+				background: var(--bg-inset);
+				padding: 1.15rem 1.2rem;
+			}
+
+			.invariant-val {
+				font-family: var(--font-mono);
+				font-size: 1.05rem;
+				font-weight: 700;
+				color: var(--teal);
+				font-variant-numeric: tabular-nums;
+			}
+
+			.invariant-desc {
+				margin: 0.35rem 0 0;
+				font-size: 0.86rem;
+				color: var(--ink-2);
+				line-height: 1.5;
+			}
+
+			/* Specification ledger (2-column hairline-ruled list) */
+			.ledger {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 0 3rem;
+			}
+
+			@media (max-width: 760px) {
+				.ledger {
+					grid-template-columns: 1fr;
+				}
+			}
+
+			.ledger-row {
+				padding: 1.25rem 0;
+				border-top: 1px solid var(--line);
+			}
+
+			.ledger-row h3 {
+				font-size: 1.08rem;
+				line-height: 1.35;
+				margin-bottom: 0.4rem;
+				color: var(--ink);
+			}
+
+			.ledger-row p {
+				margin: 0;
+				font-size: 0.94rem;
+				color: var(--ink-2);
+				line-height: 1.6;
+				max-width: 54ch;
+			}
+
+			/* AgentX runbook index table */
+			.agentx-grid {
+				display: grid;
+				grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+				gap: 2rem;
+				align-items: start;
+			}
+
+			@media (max-width: 860px) {
+				.agentx-grid {
+					grid-template-columns: 1fr;
+				}
+			}
+
+			.corpus-list {
+				list-style: none;
+				padding: 0;
+				margin: 0;
+				border-top: 1px solid var(--line);
+			}
+
+			.corpus-list li {
+				padding: 0.9rem 0;
+				border-bottom: 1px solid var(--line);
+				display: flex;
+				flex-direction: column;
+				gap: 0.2rem;
+			}
+
+			.corpus-list a {
+				font-family: var(--font-mono);
+				font-size: 0.9rem;
+				font-weight: 700;
+			}
+
+			.corpus-list span {
+				font-size: 0.88rem;
+				color: var(--ink-2);
+			}
+
+			/* Tables */
+			.table-wrap {
+				overflow-x: auto;
+				-webkit-overflow-scrolling: touch;
+				border: 1px solid var(--line);
+				border-radius: 12px;
+				background: var(--bg-raised);
+			}
+
+			table {
+				width: 100%;
+				border-collapse: collapse;
+				font-size: 0.92rem;
+				font-variant-numeric: tabular-nums;
+			}
+
+			th,
+			td {
+				text-align: left;
+				padding: 0.9rem 1.1rem;
+				border-bottom: 1px solid var(--line);
+				line-height: 1.5;
+			}
+
+			tr:last-child td {
+				border-bottom: 0;
+			}
+
+			th {
+				font-family: var(--font-display);
+				font-weight: 700;
+				color: var(--ink);
+				background: var(--bg-inset);
+			}
+
+			td {
+				color: var(--ink-2);
+			}
+
+			td.yes {
+				color: var(--teal);
+				font-weight: 600;
+			}
+
+			/* Footer */
+			.site-footer {
+				padding: 2.25rem 0 3rem;
+				font-size: 0.9rem;
+				color: var(--ink-3);
+			}
+
+			.footer-row {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: space-between;
+				gap: 1rem 2rem;
+				align-items: center;
+			}
+
+			.footer-links {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.75rem 1.4rem;
+			}
+
+			.footer-links a {
+				color: var(--ink-2);
+				text-decoration: none;
+			}
+
+			.footer-links a:hover {
+				color: var(--teal);
+			}
+		</style>
+	</head>
+	<body>
+		<header class="topbar">
+			<div class="shell topbar-inner">
+				<a class="brand" href={`${base}/`}>
+					<img src={`${base}/favicon.svg`} alt="Whistle" width="28" height="28" />
+					<span>Whistle</span>
+				</a>
+				<nav class="nav-links" aria-label="Primary">
+					<a href={`${base}/start/what-you-need/`}>Docs</a>
+					<a class="hide-sm" href={`${base}/reference/architecture/`}>Protocol</a>
+					<a class="hide-sm" href={`${base}/guides/agent-setup/`}>For Agents</a>
+					<a class="hide-sm" href={`${base}/llms-full.txt`}>llms-full.txt</a>
+					<a class="nav-cta" href={`${base}/start/install/`}>Install</a>
+				</nav>
+			</div>
+		</header>
+
+		<main>
+			<section class="hero">
+				<div class="shell hero-grid">
+					<div>
+						<h1>Steer your laptop's coding agents from your iPhone.</h1>
+						<p class="hero-lead">
+							Read live sessions, approve tool calls, answer multi-step questions, inspect git diffs,
+							dictate prompts, and get push alerts straight from your own computer — encrypted end to end
+							over Tailscale, with zero cloud accounts.
+						</p>
+
+						<div class="cmd-deck" aria-label="Quick start commands">
+							<div class="cmd-tabs" role="tablist">
+								<button
+									type="button"
+									class="cmd-tab"
+									role="tab"
+									aria-selected="true"
+									data-cmd-tab="human"
+								>
+									Run in your terminal
+								</button>
+								<button
+									type="button"
+									class="cmd-tab"
+									role="tab"
+									aria-selected="false"
+									data-cmd-tab="agent"
+								>
+									Hand to your coding agent
+								</button>
+							</div>
+							<div class="cmd-body">
+								<div class="cmd-code-row">
+									<pre class="cmd-code" id="cmd-output">curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh</pre>
+									<button type="button" class="copy-btn" id="copy-cmd">Copy</button>
+								</div>
+								<p class="cmd-note" id="cmd-caption">
+									macOS, Linux &amp; Windows (WSL2). Verifies every file against published SHA-256
+									checksums, installs Herdr + relay + Tailscale + push alerts, and prints your QR code.
+								</p>
+							</div>
+						</div>
+
+						<div class="hero-actions">
+							<a class="btn-primary" href={`${base}/start/install/`}>Read setup guide →</a>
+							<a class="btn-ghost" href={`${base}/agent-guide.md`}>Open agent-guide.md</a>
+						</div>
+					</div>
+
+					<div class="device-stage" aria-label="Interactive Whistle iPhone preview">
+						<div class="scene-switcher" role="group" aria-label="Preview screen">
+							<button type="button" class="scene-btn" aria-pressed="true" data-scene="approval">
+								Approval
+							</button>
+							<button type="button" class="scene-btn" aria-pressed="false" data-scene="diff">
+								Git Diff
+							</button>
+							<button type="button" class="scene-btn" aria-pressed="false" data-scene="push">
+								Push Alert
+							</button>
+						</div>
+
+						<div class="iphone">
+							<div class="iphone-bar">
+								<span>9:41</span>
+								<div class="island" aria-hidden="true"></div>
+								<span>5G · ts.net</span>
+							</div>
+
+							<div class="app-head">
+								<div>
+									<div class="app-title">whistle-api</div>
+									<div class="app-sub">Claude Code · mb-work</div>
+								</div>
+								<span class="status-pill" id="preview-status">Waiting</span>
+							</div>
+
+							<div class="phone-scene" data-scene-panel="approval">
+								<div class="plan-bar">
+									<span><strong>Plan</strong> · Run suite &amp; push release</span>
+									<span>3/4</span>
+								</div>
+								<div class="msg-agent">
+									Fixed the composer race in <code>ComposerState.swift</code> and added regression
+									coverage in <code>ComposerStateTests.swift</code>. Ready to run tests and push?
+								</div>
+								<div class="approval-card" id="approval-box">
+									<div class="approval-label">Approve shell command?</div>
+									<div class="approval-cmd">swift test &amp;&amp; git push origin main</div>
+									<div class="approval-actions">
+										<button type="button" class="phone-btn deny" id="btn-deny">Deny</button>
+										<button type="button" class="phone-btn allow" id="btn-allow">Allow</button>
+									</div>
+								</div>
+							</div>
+
+							<div class="phone-scene" data-scene-panel="diff" hidden>
+								<div class="diff-box">
+									<div class="diff-head">
+										<span>ComposerState.swift</span>
+										<span>+4 -1</span>
+									</div>
+									<div class="diff-line">  mutating func submit() {'{'}</div>
+									<div class="diff-line diff-del">-   draft = ""</div>
+									<div class="diff-line diff-add">+   pending = PendingSubmission(text: draft)</div>
+									<div class="diff-line diff-add">+   draft = ""</div>
+									<div class="diff-line diff-add">+   postSendGuard.arm()</div>
+									<div class="diff-line">  {'}'}</div>
+								</div>
+								<div class="msg-agent">
+									Tap any file path or <code>file://</code> link in a reply to jump straight to that
+									line on your laptop.
+								</div>
+							</div>
+
+							<div class="phone-scene" data-scene-panel="push" hidden>
+								<div class="lock-clock">
+									<div class="lock-date">Sunday, December 6</div>
+									<div class="lock-time">16:50</div>
+								</div>
+								<div class="notif-card">
+									<img src={`${base}/favicon.svg`} alt="" width="32" height="32" />
+									<div>
+										<div class="notif-title">whistle-api needs approval</div>
+										<div class="notif-body">
+											Tap to review command and reply straight from your Lock Screen.
+										</div>
+										<div class="notif-meta">Time-sensitive APNs · zero transcript data sent</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="band">
+				<div class="shell">
+					<div class="band-head">
+						<h2>Private by architecture, never a cloud IDE</h2>
+						<p class="band-lead">
+							Your repository, terminal panes, and conversation logs stay strictly on your laptop.
+							Whistle talks straight to your own local relay over your private Tailscale tailnet.
+						</p>
+					</div>
+
+					<div class="arch-frame">
+						<svg
+							class="arch-svg"
+							viewBox="0 0 920 205"
+							fill="none"
+							xmlns="http://www.w3.org/2000/svg"
+							role="img"
+							aria-label="Architecture diagram: Laptop running Herdr and herdr-mobile-relay connects over Tailscale WireGuard and herdr-e2ee-v2 directly to Whistle on iPhone, with an optional stateless APNs gateway."
+						>
+							<rect x="8" y="18" width="256" height="122" rx="10" stroke="rgba(168,183,201,0.3)" stroke-width="1.25" fill="#090e15" />
+							<text x="28" y="48" fill="#edf2f7" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700">Your Laptop</text>
+							<text x="28" y="74" fill="#a8b7c9" font-family="IBM Plex Sans, sans-serif" font-size="13">Herdr · Claude Code · Antigravity CLI</text>
+							<text x="28" y="96" fill="#a8b7c9" font-family="IBM Plex Sans, sans-serif" font-size="13">herdr-mobile-relay (local daemon)</text>
+							<text x="28" y="122" fill="#2dd4bf" font-family="IBM Plex Mono, monospace" font-size="11.5">code &amp; transcripts never leave</text>
+
+							<line x1="264" y1="79" x2="352" y2="79" stroke="#2dd4bf" stroke-width="1.5" />
+							<polygon points="352,79 343,74 343,84" fill="#2dd4bf" />
+							<polygon points="264,79 273,74 273,84" fill="#2dd4bf" />
+
+							<rect x="352" y="28" width="216" height="102" rx="10" stroke="rgba(45,212,191,0.55)" stroke-width="1.25" fill="rgba(45,212,191,0.06)" />
+							<text x="372" y="58" fill="#edf2f7" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">Private Tailnet</text>
+							<text x="372" y="83" fill="#2dd4bf" font-family="IBM Plex Mono, monospace" font-size="12">Tailscale WireGuard</text>
+							<text x="372" y="105" fill="#a8b7c9" font-family="IBM Plex Mono, monospace" font-size="12">+ herdr-e2ee-v2 (P-256)</text>
+
+							<line x1="568" y1="79" x2="656" y2="79" stroke="#2dd4bf" stroke-width="1.5" />
+							<polygon points="656,79 647,74 647,84" fill="#2dd4bf" />
+							<polygon points="568,79 577,74 577,84" fill="#2dd4bf" />
+
+							<rect x="656" y="18" width="256" height="122" rx="10" stroke="rgba(168,183,201,0.3)" stroke-width="1.25" fill="#090e15" />
+							<text x="676" y="48" fill="#edf2f7" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700">Whistle on iPhone</text>
+							<text x="676" y="74" fill="#a8b7c9" font-family="IBM Plex Sans, sans-serif" font-size="13">Inbox, approvals, files &amp; git diffs</text>
+							<text x="676" y="96" fill="#a8b7c9" font-family="IBM Plex Sans, sans-serif" font-size="13">Voice dictation &amp; Live Activities</text>
+							<text x="676" y="122" fill="#2dd4bf" font-family="IBM Plex Mono, monospace" font-size="11.5">Keychain credential only</text>
+
+							<path d="M136 140 V176 H352" stroke="rgba(168,183,201,0.35)" stroke-width="1.25" stroke-dasharray="4 4" />
+							<rect x="352" y="156" width="216" height="38" rx="8" stroke="rgba(168,183,201,0.28)" stroke-width="1.15" fill="#090e15" />
+							<text x="372" y="179" fill="#a8b7c9" font-family="IBM Plex Sans, sans-serif" font-size="12.5">Optional stateless APNs relay</text>
+							<path d="M568 176 H784 V140" stroke="rgba(168,183,201,0.35)" stroke-width="1.25" stroke-dasharray="4 4" />
+							<polygon points="784,140 779,149 789,149" fill="rgba(168,183,201,0.55)" />
+						</svg>
+					</div>
+
+					<div class="invariants">
+						<div class="invariant">
+							<div class="invariant-val">0 bytes</div>
+							<p class="invariant-desc">Code or transcripts stored on any cloud server.</p>
+						</div>
+						<div class="invariant">
+							<div class="invariant-val">herdr-e2ee-v2</div>
+							<p class="invariant-desc">P-256 ECDH + CryptoKit AEAD on top of Tailscale HTTPS.</p>
+						</div>
+						<div class="invariant">
+							<div class="invariant-val">20 MB</div>
+							<p class="invariant-desc">Direct encrypted photo, code, PDF, and file uploads to your laptop.</p>
+						</div>
+						<div class="invariant">
+							<div class="invariant-val">AGPL + Apache</div>
+							<p class="invariant-desc">Open-source relay &amp; Herdr with SHA-256 verified setup scripts.</p>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="band">
+				<div class="shell">
+					<div class="band-head">
+						<h2>Everything needed to work from your phone</h2>
+						<p class="band-lead">
+							Native iOS 17+ patterns designed for real engineering sessions — not squinting at a tiny
+							SSH terminal.
+						</p>
+					</div>
+
+					<div class="ledger">
+						<div class="ledger-row">
+							<h3>Approvals and structured questions</h3>
+							<p>
+								Waiting sessions rise to the top of your inbox. Inspect long commands in a scrollable
+								card, preview multi-choice options, confirm dangerous approvals, and reply in one tap.
+							</p>
+						</div>
+						<div class="ledger-row">
+							<h3>Remote APNs push alerts &amp; Live Activities</h3>
+							<p>
+								Track active runs on your Lock Screen and Dynamic Island, and receive time-sensitive
+								APNs push notifications even when Whistle is completely closed.{' '}
+								<a href={`${base}/guides/push-notifications/`}>Push setup</a>
+							</p>
+						</div>
+						<div class="ledger-row">
+							<h3>On-device voice dictation &amp; read-aloud</h3>
+							<p>
+								Speak prompts using Apple's on-device speech recognition (including Bluetooth headsets),
+								tap Send mid-dictation to stop and send every word, or listen to replies aloud.
+							</p>
+						</div>
+						<div class="ledger-row">
+							<h3>Files, colored git diffs &amp; clickable links</h3>
+							<p>
+								Browse project folders, read formatted Markdown and syntax-highlighted code, inspect git
+								diffs, and tap any file path or <code>file://</code> link in a reply to open that line.
+							</p>
+						</div>
+						<div class="ledger-row">
+							<h3>Start new sessions &amp; manage sibling terminals</h3>
+							<p>
+								Launch fresh Claude Code or Antigravity CLI tabs right from your iPhone, view live
+								terminal output with clickable wrapped URLs, and split new shells beside the agent.
+							</p>
+						</div>
+						<div class="ledger-row">
+							<h3>Cross-machine agent mail</h3>
+							<p>
+								Agents on one laptop can message sessions on your other laptops over your tailnet,
+								waking idle target panes automatically without background polling loops.{' '}
+								<a href={`${base}/guides/messages/`}>Agent mail</a>
+							</p>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="band">
+				<div class="shell agentx-grid">
+					<div>
+						<div class="band-head">
+							<h2>Built for AgentX from day one</h2>
+							<p class="band-lead">
+								Every page advertises machine-readable Markdown in <code>&lt;head&gt;</code>. Point
+								Claude Code, Antigravity CLI, Codex, or any coding agent at a single URL and it gets
+								verified read-only checks, task runbooks, and strict secret-handling rules.
+							</p>
+						</div>
+						<div class="hero-actions">
+							<a class="btn-primary" href={`${base}/guides/runbooks/`}>Browse all 7 runbooks →</a>
+							<a class="btn-ghost" href={`${base}/reference/architecture/`}>Protocol Reference</a>
+						</div>
+					</div>
+
+					<ul class="corpus-list">
+						<li>
+							<a href={`${base}/agent-guide.md`}>/agent-guide.md</a>
+							<span>Primary agent entry point: OS check, safety rules, and 7-runbook router.</span>
+						</li>
+						<li>
+							<a href={`${base}/llms-full.txt`}>/llms-full.txt</a>
+							<span>Auto-generated single-file Markdown corpus (all guides, protocol spec, and runbooks).</span>
+						</li>
+						<li>
+							<a href={`${base}/llms.txt`}>/llms.txt</a>
+							<span>Compact directory of every documentation page, runbook, and checksummed installer.</span>
+						</li>
+						<li>
+							<a href={`${base}/runbooks/setup-laptop.md`}>/runbooks/setup-laptop.md</a>
+							<span>macOS, Linux, and Windows (WSL2) check-and-guide procedure without leaking secrets.</span>
+						</li>
+						<li>
+							<a href={`${base}/runbooks/push-notifications.md`}>/runbooks/push-notifications.md</a>
+							<span>Diagnose relay rc.12, APNs gateway health, and iOS token registration read-only.</span>
+						</li>
+					</ul>
+				</div>
+			</section>
+
+			<section class="band">
+				<div class="shell">
+					<div class="band-head">
+						<h2>Why local-first instead of a cloud agent IDE</h2>
+					</div>
+					<div class="table-wrap">
+						<table>
+							<thead>
+								<tr>
+									<th>Capability</th>
+									<th>Whistle (local laptop + Tailscale)</th>
+									<th>Cloud agent dashboards</th>
+									<th>Raw SSH on a phone</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td>Uses your real laptop repo, Docker, and local credentials</td>
+									<td class="yes">Yes</td>
+									<td>No (remote sandbox)</td>
+									<td>Yes</td>
+								</tr>
+								<tr>
+									<td>Code &amp; conversation transcripts stay off third-party clouds</td>
+									<td class="yes">Yes</td>
+									<td>No</td>
+									<td>Yes</td>
+								</tr>
+								<tr>
+									<td>Native approval cards, diffs, file viewer, and voice dictation</td>
+									<td class="yes">Yes</td>
+									<td>Varies</td>
+									<td>No</td>
+								</tr>
+								<tr>
+									<td>Remote APNs push alerts &amp; Lock Screen Live Activities</td>
+									<td class="yes">Yes</td>
+									<td>Some</td>
+									<td>No</td>
+								</tr>
+								<tr>
+									<td>Interactive offline preview before pairing</td>
+									<td class="yes">Yes (Try interactive demo)</td>
+									<td>Account required</td>
+									<td>No</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="site-footer">
+			<div class="shell footer-row">
+				<span><strong>Whistle</strong> · macOS, Linux &amp; Windows (WSL2) · iOS 17+</span>
+				<div class="footer-links">
+					<a href={`${base}/start/what-you-need/`}>Start here</a>
+					<a href={`${base}/guides/using/`}>Using Whistle</a>
+					<a href={`${base}/reference/architecture/`}>Protocol Reference</a>
+					<a href={`${base}/help/troubleshooting/`}>Troubleshooting</a>
+					<a href={`${base}/help/privacy/`}>Privacy Policy</a>
+					<a href="https://github.com/nel349/whistle-docs">GitHub</a>
+				</div>
+			</div>
+		</footer>
+
+		<script is:inline>
+			(() => {
+				const commands = {
+					human: {
+						code: 'curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh',
+						caption:
+							'macOS, Linux & Windows (WSL2). Verifies every file against published SHA-256 checksums, installs Herdr + relay + Tailscale + push alerts, and prints your QR code.',
+					},
+					agent: {
+						code: 'Set up Whistle on this laptop so I can use my coding agents from my iPhone. Read https://nel349.github.io/whistle-docs/agent-guide.md and follow it step by step.',
+						caption:
+							'Paste into Claude Code, Antigravity CLI, or Codex. Your agent inspects your machine read-only, walks through Tailscale, and verifies everything with whistle check.',
+					},
+				};
+
+				const out = document.getElementById('cmd-output');
+				const cap = document.getElementById('cmd-caption');
+				const copyBtn = document.getElementById('copy-cmd');
+				let activeCmd = 'human';
+
+				document.querySelectorAll('[data-cmd-tab]').forEach((btn) => {
+					btn.addEventListener('click', () => {
+						activeCmd = btn.getAttribute('data-cmd-tab') || 'human';
+						document.querySelectorAll('[data-cmd-tab]').forEach((b) => {
+							b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+						});
+						out.textContent = commands[activeCmd].code;
+						cap.textContent = commands[activeCmd].caption;
+						copyBtn.textContent = 'Copy';
+					});
+				});
+
+				copyBtn?.addEventListener('click', async () => {
+					try {
+						await navigator.clipboard.writeText(commands[activeCmd].code);
+						copyBtn.textContent = 'Copied';
+						setTimeout(() => {
+							copyBtn.textContent = 'Copy';
+						}, 1600);
+					} catch {
+						copyBtn.textContent = 'Select';
+					}
+				});
+
+				document.querySelectorAll('[data-scene]').forEach((btn) => {
+					btn.addEventListener('click', () => {
+						const scene = btn.getAttribute('data-scene');
+						document.querySelectorAll('[data-scene]').forEach((b) => {
+							b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+						});
+						document.querySelectorAll('[data-scene-panel]').forEach((panel) => {
+							panel.hidden = panel.getAttribute('data-scene-panel') !== scene;
+						});
+					});
+				});
+
+				const statusPill = document.getElementById('preview-status');
+				const approvalBox = document.getElementById('approval-box');
+				function bindApproval() {
+					document.getElementById('btn-allow')?.addEventListener('click', () => {
+						statusPill.textContent = 'Working · 4s';
+						statusPill.classList.add('running');
+						approvalBox.innerHTML =
+							'<div class="approval-label">Approved from iPhone</div><div class="approval-cmd">393 tests passed · pushed main</div><button type="button" class="phone-btn" id="btn-reset">Reset demo</button>';
+						document.getElementById('btn-reset')?.addEventListener('click', resetApproval);
+					});
+					document.getElementById('btn-deny')?.addEventListener('click', () => {
+						statusPill.textContent = 'Ready';
+						statusPill.classList.remove('running');
+						approvalBox.innerHTML =
+							'<div class="approval-label">Command declined</div><div class="approval-cmd">Session paused at prompt — waiting for instructions.</div><button type="button" class="phone-btn" id="btn-reset">Reset demo</button>';
+						document.getElementById('btn-reset')?.addEventListener('click', resetApproval);
+					});
+				}
+				function resetApproval() {
+					statusPill.textContent = 'Waiting';
+					statusPill.classList.remove('running');
+					approvalBox.innerHTML =
+						'<div class="approval-label">Approve shell command?</div><div class="approval-cmd">swift test &amp;&amp; git push origin main</div><div class="approval-actions"><button type="button" class="phone-btn deny" id="btn-deny">Deny</button><button type="button" class="phone-btn allow" id="btn-allow">Allow</button></div>';
+					bindApproval();
+				}
+				bindApproval();
+			})();
+		</script>
+	</body>
+</html>

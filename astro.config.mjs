@@ -82,6 +82,11 @@ export default defineConfig({
 					attrs: { type: 'application/ld+json' },
 					content: softwareJsonLd,
 				},
+				{
+					tag: 'script',
+					content:
+						"try{if(!localStorage.getItem('starlight-theme')){localStorage.setItem('starlight-theme','dark');document.documentElement.dataset.theme='dark';}}catch(e){}",
+				},
 			],
 			sidebar: [
 				{
