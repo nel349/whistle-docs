@@ -12,11 +12,19 @@ SITE="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="${WHISTLE_REPO:-$SITE/../whistle}"
 REF="${WHISTLE_REF:-HEAD}"
 OUT="$SITE/public/setup"
-FILES=(whistle whistle-setup.sh add-herdr-session.sh statusline.sh agent-mail.sh agent-mail-send agent-mail-receive agent-mail-watch agent-mail-next agent-mail-whoami agent-mail-tailscale-cli agent-mail-SKILL.md)
 
 read_file() {
     if [ "$REF" = worktree ]; then cat "$REPO/setup/$1"; else git -C "$REPO" show "$REF:setup/$1"; fi
 }
+
+# The files are the ones install.sh downloads, read from it, so the two never differ: a list kept
+# here as well once left out agent-mail-whoami, and every laptop's update failed on it (5 Dec 2026).
+# VERSION is written here, not copied.
+FILES=()
+for file in $(read_file install.sh | sed -n 's/^FILES="\(.*\)"$/\1/p'); do
+    [ "$file" = VERSION ] || FILES+=("$file")
+done
+[ "${#FILES[@]}" -gt 0 ] || { echo "install.sh lists no FILES; nothing was published" >&2; exit 1; }
 
 rm -rf "$OUT.tmp" && mkdir -p "$OUT.tmp"
 for file in "${FILES[@]}"; do read_file "$file" > "$OUT.tmp/$file"; done

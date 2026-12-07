@@ -1,10 +1,30 @@
 #!/bin/sh
-# Usage: whoami
+# Usage: whoami [<tab name>]
 # Prints this session's agent-mail name: the name of its tab in Herdr, which the Whistle app
-# shows and which the relay looks for when mail arrives. A session that picked a name of its own
-# was never told about its mail (4 Dec 2026: "whistle", in the tab "whistle-app").
+# shows and which the relay looks for when mail arrives, with each run of spaces as one dash, so
+# the tab "mn cli" is mn-cli, as the relay reads it. A session that picked a name of its own was
+# never told about its mail (4 Dec 2026: "whistle", in the tab "whistle-app").
+# Given a tab name, prints the mail name of that tab instead: send and names write names this way.
 # Exit: 0 the name was printed, 1 there is none to print (the reason is said).
 set -u
+# The same rule as the relay's MailName: trim the spaces at both ends, then each run of spaces,
+# with any dashes beside it, becomes one dash.
+mail_name() { printf '%s' "$1" | sed -E 's/^ +//; s/ +$//; s/-*( +-*)+/-/g'; }
+refuse() {
+  printf 'agent-mail: "%s" cannot be a mail name (no /, \\, .., @, -- or line breaks, no . or - first, 64 characters at most). %s\n' "$1" "$2" >&2
+  exit 1
+}
+valid() {
+  case "$1" in ""|*/*|*\\*|*..*|*@*|*--*|-*|.*) return 1 ;; esac
+  [ "${#1}" -le 64 ] && [ "$(printf '%s' "$1" | wc -l | tr -d ' ')" = 0 ] && ! printf '%s' "$1" | grep -q '[[:cntrl:]]'
+}
+if [ $# -gt 0 ]; then
+  [ $# -eq 1 ] || { echo "usage: whoami [<tab name>]" >&2; exit 2; }
+  name=$(mail_name "$1")
+  valid "$name" || refuse "$1" "Check the name with: ~/.agent-mail/bin/names"
+  echo "$name"
+  exit 0
+fi
 tab="${HERDR_TAB_ID:-}"
 if [ -z "$tab" ]; then
   echo "agent-mail: this session is not in a Herdr tab, so it has no name the relay knows. Use the name the user gave this session; the relay cannot tell it about mail." >&2
@@ -16,9 +36,6 @@ if [ -z "$label" ]; then
   echo "agent-mail: Herdr did not say this tab's name. Ask the user what this session is called." >&2
   exit 1
 fi
-case "$label" in
-  */*|*..*|*@*|*--*|-*|.*|*" "*)
-    echo "agent-mail: this tab is called \"$label\", which cannot be a mail name (no spaces, /, .., @ or --, and no . or - first). Ask the user to rename the tab, then run this again." >&2
-    exit 1 ;;
-esac
-echo "$label"
+name=$(mail_name "$label")
+valid "$name" || refuse "$label" "Ask the user to rename this tab, then run this again."
+echo "$name"

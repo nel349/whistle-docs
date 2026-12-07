@@ -11,7 +11,11 @@ Sessions exchange short messages through `~/.agent-mail`, a hidden folder only t
 
 ## Your session name
 
-Run `~/.agent-mail/bin/whoami`: it prints your session name, the name of your tab in Herdr, which the Whistle app shows and which the relay looks for when mail arrives for you. Use exactly that name, to receive and as the sender. If it says it cannot (not in a Herdr tab, or a tab name that cannot be a mail name), do what it says. Never pick a name of your own: the relay would not find you, and your mail would sit unread.
+Run `~/.agent-mail/bin/whoami`: it prints your session name, the name of your tab in Herdr, which the Whistle app shows and which the relay looks for when mail arrives for you, with spaces as dashes (the tab "mn cli" is `mn-cli`). Use exactly that name, to receive and as the sender. If it says it cannot (not in a Herdr tab, or a tab name that cannot be a mail name), do what it says. Never pick a name of your own: the relay would not find you, and your mail would sit unread.
+
+## Find the name to send to
+
+Don't guess a name. Run `~/.agent-mail/bin/names` for the sessions on this computer, or `~/.agent-mail/bin/names <machine>` for another of the user's computers: it lists each session that is told about its mail, with its mail name, its agent and the folder it works in. Pick the name from that list; when the user names a session loosely ("the mn CLI session"), match it to a name there, and ask the user only if two could fit. A tab name with spaces may be written as it shows: `send` writes it with dashes.
 
 ## Send
 
@@ -21,7 +25,7 @@ Run `~/.agent-mail/bin/whoami`: it prints your session name, the name of your ta
    - **Decided:** anything the user already decided that the receiver must respect.
 2. Never put a secret in a message: no passwords, keys, tokens, pairing or setup links, or `.env` contents. Say where the secret is kept instead. `send` refuses a body that looks like one; do not work around it.
 3. Send it: `~/.agent-mail/bin/send <to> <from> "<subject>" <body-file>`, as a command on its own, never joined to another with `;`, `&&` or a variable, so the user can allow it once and it never asks again. For a session on another of the user's computers, address it `<to>@<machine>`, with the machine's Tailscale name. Only computers can receive mail; `send` refuses phones and tablets, and says what to do when the other computer cannot take mail yet.
-4. Tell the user, in one line, who you messaged and the subject. `send` also says whether the other session is told: "told", or "not told" when no session there has that name. On "not told", say so to the user, with the names they could mean if you know them; the message waits unread until a session of that name reads its mail. Sending is the user's decision: only send when they asked, or when a task they gave you says to.
+4. Tell the user, in one line, who you messaged and the subject. `send` also says whether the other session is told: "told", or "not told" when no session there has that name, followed by the close names there. On "not told", tell the user, with the close names `send` listed, and send again to the right one only if the user agrees; the first message waits unread until a session of that name reads its mail. Sending is the user's decision: only send when they asked, or when a task they gave you says to.
 
 ## Receive
 

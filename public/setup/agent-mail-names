@@ -1,0 +1,86 @@
+#!/bin/sh
+# Usage: names [<machine>] [--near <name>]
+# Lists the sessions that are told about their mail, on this computer or on another of your
+# computers (its Tailscale name): each one's mail name, its agent and the folder it works in. These
+# are the names to send to; a sender used to guess, and a guess nobody had sat unread (6 Dec 2026).
+# The Whistle relays keep the list: on this computer each one writes ~/.agent-mail/.sessions-*,
+# and on another computer its relay answers it over the tailnet, only to your own Tailscale
+# account, as it takes mail. A session in a Herdr session without a relay is told nothing, so it is
+# not listed.
+# --near <name> keeps the names close to <name> (one holds the other, or they share a word), or
+# all of them when none is: send prints these when no session has the name it was given.
+# Exit: 0 listed (even none), 1 the list could not be read (the reason is said), 2 usage.
+set -eu
+umask 077
+usage() { echo "usage: names [<machine>] [--near <name>]" >&2; exit 2; }
+machine=""; near=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --near) [ $# -ge 2 ] || usage; near=$2; shift 2 ;;
+    -*) usage ;;
+    *) [ -z "$machine" ] || usage; machine=$1; shift ;;
+  esac
+done
+case "$machine" in */*|*..*|*@*|*" "*) echo "a machine is its Tailscale name, such as mcbook-old" >&2; exit 2 ;; esac
+root="${AGENT_MAIL_HOME:-$HOME/.agent-mail}"
+bin=$(cd "$(dirname "$0")" && pwd)
+work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+# One line per session: name, agent, folder, and "shared" when two or more sessions have the name.
+list="$work/list"
+
+if [ -z "$machine" ]; then
+  where="this computer"
+  # Each relay renews its list every 20 seconds; one older than a minute is from a relay that stopped.
+  find "$root" -maxdepth 1 -type f -name '.sessions*' ! -name '*.tmp' -mmin -1 -exec cat {} + 2>/dev/null \
+    | awk -F '\t' 'NF == 3 { line[NR] = $0; key[NR] = tolower($1); seen[tolower($1)]++ }
+      END { for (i in line) print line[i] "\t" (seen[key[i]] > 1 ? "shared" : "") }' > "$list"
+else
+  where=$machine
+  ts_cli=$("$bin/tailscale-cli") || { echo "Tailscale is not installed here; it reaches your other computers" >&2; exit 1; }
+  status_json=$("$ts_cli" status --json 2>/dev/null | tr -d '\r')
+  command -v jq >/dev/null 2>&1 || { echo "jq is needed to read the list; install it (brew install jq, or apt-get install jq)" >&2; exit 1; }
+  os=$(printf '%s' "$status_json" | jq -r --arg m "$machine" '[.Self, (.Peer[]?)] | map(select(.DNSName != null and ((.DNSName | split(".")[0]) == ($m | ascii_downcase) or .HostName == $m))) | .[0].OS // empty')
+  suffix=$(printf '%s' "$status_json" | jq -r '.MagicDNSSuffix // empty')
+  case "$os" in
+    "") echo "$machine is not one of your computers on Tailscale (list them with: $ts_cli status)" >&2; exit 1 ;;
+    iOS|android|tvOS) echo "$machine is a phone or tablet ($os); only computers take mail" >&2; exit 1 ;;
+  esac
+  port="${AGENT_MAIL_PORT:-$(sed -n 's/^mail_port=//p' "$bin/send")}"
+  code=$(curl -sS --connect-timeout 10 --max-time 20 -o "$work/reply.json" -w '%{http_code}' \
+    "https://$machine.$suffix:$port/mail/names" 2>"$work/error") || code=000
+  said=$(jq -r '.message // empty' "$work/reply.json" 2>/dev/null) || said=""
+  if [ "$code" = 000 ]; then
+    echo "$machine did not answer ($(tr -d '\n' < "$work/error")). Is it on, awake and on Tailscale?" >&2; exit 1
+  elif [ "$code" = 200 ] && jq -e '.names | type == "array"' "$work/reply.json" >/dev/null 2>&1; then
+    jq -r '.names[] | [.name, .kind, .folder, (if .shared then "shared" else "" end)] | @tsv' "$work/reply.json" > "$list"
+  elif [ -n "$said" ] && { [ "$code" != 404 ] || [ "$said" != "${said#agent-mail is not set up}" ]; }; then
+    # Refused (agent-mail off there, another account) or not set up: the relay says why.
+    echo "$machine cannot list its sessions: $said" >&2; exit 1
+  else
+    echo "$machine cannot list its sessions: its relay is older than this list. Run whistle setup there to update it." >&2; exit 1
+  fi
+fi
+
+if [ ! -s "$list" ]; then
+  echo "No session on $where is told about mail: no Whistle relay there lists one. A session is told only in a Herdr session that has a relay (whistle setup pairs one)."
+  exit 0
+fi
+LC_ALL=C sort -f -o "$list" "$list"
+if [ -n "$near" ]; then
+  # Close: one name holds the other, with case, dashes, dots and spaces ignored ("mncli" and
+  # "mn-cli"), or they share a word of two letters or more.
+  awk -F '\t' -v want="$near" 'BEGIN { w = tolower(want); n = split(w, words, /[- _.]+/); gsub(/[- _.]/, "", w) }
+    { name = tolower($1); gsub(/[- _.]/, "", name); hit = index(name, w) || index(w, name)
+      name = tolower($1)
+      for (i = 1; i <= n && !hit; i++) if (length(words[i]) >= 2 && index(name, words[i])) hit = 1
+      if (hit) print }' "$list" > "$work/near"
+  if [ -s "$work/near" ]; then
+    echo "Close names on $where:"
+    list="$work/near"
+  else
+    echo "No name on $where is close to $near; these are all of them:"
+  fi
+else
+  echo "Sessions on $where that are told about mail (mail name, agent, folder):"
+fi
+awk -F '\t' '{ printf "  %-28s %-16s %s%s\n", $1, $2, $3, ($4 == "shared" ? "  (more than one session has this name: none is told)" : "") }' "$list"

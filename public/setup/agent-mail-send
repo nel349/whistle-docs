@@ -1,5 +1,7 @@
 #!/bin/sh
 # Usage: send <to-session>[@<machine>] <from-session> "<subject>" <body-file>
+# The names to send to are listed by: names [<machine>]. A tab's name with spaces may be given as
+# it shows ("mn cli"): it is written as its mail name, mn-cli.
 # Delivers one message to a session's inbox in ~/.agent-mail, a hidden folder only you can read.
 # On this machine it is written in place (temp file, then rename). To another of your computers
 # (its Tailscale name), it is posted to that computer's Whistle relay over the tailnet, which
@@ -13,9 +15,12 @@ mail_port=8442
 to=$1; from=$2; subject=$3; body=$4
 machine=""
 case "$to" in *@*) machine=${to#*@}; to=${to%%@*};; esac
-case "$to$from$machine" in */*|*..*|*@*) echo "session and machine names may not contain / .. or a second @" >&2; exit 2;; esac
-case "$to$from" in *--*) echo "session names may not contain --" >&2; exit 2;; esac
+case "$machine" in */*|*..*|*@*|*" "*) echo "a machine is its Tailscale name, such as mcbook-old" >&2; exit 2;; esac
 [ -n "$to" ] || { echo "no session name before @" >&2; exit 2; }
+bin=$(cd "$(dirname "$0")" && pwd)
+# Names as whoami writes them: a tab's words joined by dashes, so "mn cli" is mn-cli.
+to=$("$bin/whoami" "$to") || exit 2
+from=$("$bin/whoami" "$from") || exit 2
 [ -f "$body" ] || { echo "no body file: $body" >&2; exit 2; }
 # Mail carries summaries and file paths, never secrets: refuse a body that looks like one.
 secret='-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20}|sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{32,}|xox[abposr]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.|[#&?]setup=[0-9a-f]{16,}|tskey-[A-Za-z0-9-]{10,}|npm_[A-Za-z0-9]{36}'
@@ -26,7 +31,6 @@ if [ "$found" -ne 1 ]; then
   exit 3
 fi
 root="${AGENT_MAIL_HOME:-$HOME/.agent-mail}"
-bin=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$root" && chmod 700 "$root"
 ts=$(date -u +%Y-%m-%dT%H%M%SZ)
 here=""
@@ -75,6 +79,7 @@ if [ -z "$machine" ]; then
   while [ -z "$(find "$root/$to" -maxdepth 1 -name '.relay-wakes*' -mmin -1 2>/dev/null | head -1)" ]; do
     if [ "$waited" -ge 12 ]; then
       echo "not told: no single session on this computer has the name $to (none has it, or more than one does; it is the name a tab shows in Herdr and the Whistle app), or no Whistle relay runs here, so none is told. It is read only if a session called $to checks its mail."
+      "$bin/names" --near "$to" || true
       exit 0
     fi
     sleep 0.25
@@ -98,7 +103,8 @@ case "$code" in
     # A relay from 0.25.8-rc.10 says whether a session there is told.
     case "$(jq -r 'if has("told") then (.told|tostring) else "" end' "$work/reply.json" 2>/dev/null)" in
       true) echo "told: $to on $machine hears of it as soon as it waits at an empty prompt." ;;
-      false) echo "not told: no single session on $machine has the name $to (none has it, or more than one does; it is the name a tab shows in Herdr and the Whistle app), so none is told. It is read only if a session called $to checks its mail." ;;
+      false) echo "not told: no single session on $machine has the name $to (none has it, or more than one does; it is the name a tab shows in Herdr and the Whistle app), so none is told. It is read only if a session called $to checks its mail."
+             "$bin/names" "$machine" --near "$to" || true ;;
     esac ;;
   000) echo "not sent: $machine did not answer ($(tr -d '\n' < "$work/error")). Is it on, awake and on Tailscale? If so, run the Whistle install line there once: it sets up the relay that receives mail." >&2; exit 1 ;;
   404) echo "not sent: ${said:-$machine does not accept mail yet}. On $machine, run the Whistle install line once: it sets up agent-mail and a relay that receives it." >&2; exit 1 ;;
