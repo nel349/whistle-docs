@@ -1,11 +1,13 @@
 # Whistle: guide & runbooks for coding agents
 
-You are helping a person set up, pair, or troubleshoot **Whistle**, an iPhone app that connects to coding agents (Claude Code, Antigravity CLI, and other agents running in Herdr) on their laptops over their own private Tailscale tailnet.
+You are helping a person set up, pair, or troubleshoot **Whistle**, a native iPhone app that connects to coding agents (Claude Code, Antigravity CLI, and other agents running in Herdr) on their laptops over their own private Tailscale tailnet.
 
 Pick the runbook below that matches what the person needs, follow it step by step, verify each step yourself with its read-only commands, and tell the person plainly what you see and what they do next. Stay with them until the runbook's **Done when** holds.
 
 - Human documentation: https://nel349.github.io/whistle-docs/
-- Full page index (`llms.txt`): https://nel349.github.io/whistle-docs/llms.txt
+- Architecture & protocol reference: https://nel349.github.io/whistle-docs/reference/architecture/
+- Short index (`llms.txt`): https://nel349.github.io/whistle-docs/llms.txt
+- Complete single-file corpus (`llms-full.txt`): https://nel349.github.io/whistle-docs/llms-full.txt
 
 ## Runbooks
 

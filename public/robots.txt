@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nel349.github.io/whistle-docs/sitemap-index.xml
+
+# Machine-readable documentation for AI coding agents and crawlers
+# https://nel349.github.io/whistle-docs/llms.txt
+# https://nel349.github.io/whistle-docs/llms-full.txt
+# https://nel349.github.io/whistle-docs/agent-guide.md

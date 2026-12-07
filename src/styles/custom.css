@@ -1,164 +1,412 @@
-/* Whistle brand theme: deep slate ink (#0b0f14) + luminous Cipher W teal (#2dd4bf). */
+/* Whistle Technical Field Manual theme — Space Grotesk + IBM Plex Sans + IBM Plex Mono */
+
+@font-face {
+	font-family: 'Space Grotesk';
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url('/whistle-docs/fonts/space-grotesk-latin-ext.woff2') format('woff2');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'Space Grotesk';
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url('/whistle-docs/fonts/space-grotesk-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'IBM Plex Sans';
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url('/whistle-docs/fonts/ibm-plex-sans-latin-ext.woff2') format('woff2');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'IBM Plex Sans';
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url('/whistle-docs/fonts/ibm-plex-sans-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'IBM Plex Mono';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/whistle-docs/fonts/ibm-plex-mono-400-latin-ext.woff2') format('woff2');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'IBM Plex Mono';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/whistle-docs/fonts/ibm-plex-mono-400-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'IBM Plex Mono';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('/whistle-docs/fonts/ibm-plex-mono-700-latin-ext.woff2') format('woff2');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'IBM Plex Mono';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('/whistle-docs/fonts/ibm-plex-mono-700-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 :root {
+	--sl-font: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+	--sl-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+	--whistle-display: 'Space Grotesk', 'IBM Plex Sans', sans-serif;
+	--sl-line-height-headings: 1.32;
+
 	--sl-color-accent-low: #0a2926;
 	--sl-color-accent: #2dd4bf;
 	--sl-color-accent-high: #99f6e4;
 
-	--sl-color-white: #f0f6fc;
-	--sl-color-gray-1: #dce4ee;
-	--sl-color-gray-2: #b4c0cf;
-	--sl-color-gray-3: #7d8b9e;
-	--sl-color-gray-4: #475365;
-	--sl-color-gray-5: #1f2937;
+	--sl-color-white: #edf2f7;
+	--sl-color-gray-1: #d9e2ec;
+	--sl-color-gray-2: #a8b7c9;
+	--sl-color-gray-3: #7f91a6;
+	--sl-color-gray-4: #485668;
+	--sl-color-gray-5: #1c2531;
 	--sl-color-gray-6: #111822;
 	--sl-color-black: #0b0f14;
 
 	--sl-color-bg: #0b0f14;
-	--sl-color-bg-nav: rgba(11, 15, 20, 0.86);
-	--sl-color-bg-sidebar: #0d131b;
-	--sl-color-bg-inline-code: #141d29;
-	--sl-color-hairline-light: rgba(148, 163, 184, 0.14);
-	--sl-color-hairline-shade: rgba(148, 163, 184, 0.12);
+	--sl-color-bg-nav: #0d131a;
+	--sl-color-bg-sidebar: #0d131a;
+	--sl-color-bg-inline-code: #141d28;
+	--sl-color-hairline-light: rgba(159, 176, 195, 0.16);
+	--sl-color-hairline-shade: rgba(159, 176, 195, 0.14);
+
+	--whistle-surface: #101720;
+	--whistle-surface-alt: #0e141c;
+	--whistle-accent-text: #061715;
 }
 
 :root[data-theme='light'] {
-	--sl-color-accent-low: #ccfbf1;
+	--sl-color-accent-low: #d4f5ef;
 	--sl-color-accent: #0f766e;
 	--sl-color-accent-high: #115e59;
 
-	--sl-color-white: #0f172a;
+	--sl-color-white: #0c141d;
 	--sl-color-gray-1: #1e293b;
 	--sl-color-gray-2: #334155;
-	--sl-color-gray-3: #475569;
+	--sl-color-gray-3: #4b5c70;
 	--sl-color-gray-4: #94a3b8;
-	--sl-color-gray-5: #e2e8f0;
+	--sl-color-gray-5: #dbe3ec;
 	--sl-color-gray-6: #f1f5f9;
 	--sl-color-black: #ffffff;
 
-	--sl-color-bg: #fbfdff;
-	--sl-color-bg-nav: rgba(251, 253, 255, 0.88);
-	--sl-color-bg-sidebar: #f4f8fb;
-	--sl-color-bg-inline-code: #edf3f8;
-	--sl-color-hairline-light: rgba(15, 23, 42, 0.08);
-	--sl-color-hairline-shade: rgba(15, 23, 42, 0.08);
+	--sl-color-bg: #f9fbfc;
+	--sl-color-bg-nav: #f4f8fa;
+	--sl-color-bg-sidebar: #f4f8fa;
+	--sl-color-bg-inline-code: #eaf0f5;
+	--sl-color-hairline-light: rgba(15, 23, 42, 0.10);
+	--sl-color-hairline-shade: rgba(15, 23, 42, 0.10);
+
+	--whistle-surface: #ffffff;
+	--whistle-surface-alt: #f3f7fa;
+	--whistle-accent-text: #ffffff;
 }
 
-/* Navbar logo: crisp rounded iOS-icon silhouette */
+/* Browser surfaces: selection, caret, focus rings, scrollbars, underline rhythm */
+::selection {
+	background: color-mix(in srgb, var(--sl-color-accent) 28%, transparent);
+	color: var(--sl-color-white);
+}
+
+html {
+	caret-color: var(--sl-color-accent);
+	scrollbar-color: var(--sl-color-gray-4) transparent;
+	scrollbar-width: thin;
+}
+
+a {
+	text-underline-offset: 0.2em;
+	text-decoration-thickness: 1px;
+}
+
+:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}
+
+/* Display & reading typography */
+h1,
+h2,
+h3,
+h4,
+.site-title {
+	font-family: var(--whistle-display);
+	text-wrap: balance;
+}
+
+h1 {
+	letter-spacing: -0.03em;
+	line-height: 1.32;
+}
+
+h2,
+h3,
+h4 {
+	letter-spacing: -0.02em;
+	line-height: 1.38;
+}
+
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+.sl-markdown-content h4,
+.sl-markdown-content p,
+.sl-markdown-content li {
+	line-height: 1.62;
+}
+
+.sl-markdown-content h1 {
+	line-height: 1.32;
+}
+
+.sl-markdown-content h2,
+.sl-markdown-content h3 {
+	line-height: 1.38;
+}
+
+.sl-markdown-content code,
+.sl-markdown-content pre {
+	line-height: 1.5;
+}
+
+p,
+li {
+	text-wrap: pretty;
+	line-height: 1.62;
+}
+
+/* Calm reading measure (<75 rendered chars in IBM Plex Sans) */
+:not([data-has-hero]) .sl-markdown-content p,
+:not([data-has-hero]) .sl-markdown-content li {
+	max-width: 58ch;
+}
+
+.sl-markdown-content td,
+.sl-markdown-content th {
+	line-height: 1.5;
+}
+
+starlight-toc a,
+nav.sidebar a {
+	line-height: 1.42;
+}
+
+table {
+	font-variant-numeric: tabular-nums;
+}
+
+.w-table-wrap {
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+/* Navbar logo */
 .site-title img {
-	border-radius: 7px;
-	box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.25);
+	border-radius: 6px;
 }
 
-header.header {
-	backdrop-filter: blur(12px);
-	-webkit-backdrop-filter: blur(12px);
-}
-
-/* Splash hero polish */
-[data-has-hero] .page {
-	background:
-		radial-gradient(60rem 36rem at 76% 8%, rgba(45, 212, 191, 0.11), transparent 62%),
-		radial-gradient(42rem 28rem at 16% 18%, rgba(20, 184, 166, 0.07), transparent 60%),
-		var(--sl-color-bg);
-}
-
-:root[data-theme='light'] [data-has-hero] .page {
-	background:
-		radial-gradient(60rem 36rem at 76% 8%, rgba(15, 118, 110, 0.09), transparent 62%),
-		radial-gradient(42rem 28rem at 16% 18%, rgba(45, 212, 191, 0.08), transparent 60%),
-		var(--sl-color-bg);
+/* Splash hero: neutral elevation, zero colored halo */
+.hero {
+	padding-block: clamp(2.25rem, 5vw, 4rem);
+	gap: clamp(1.75rem, 4vw, 3.25rem);
 }
 
 .hero img {
-	border-radius: 26%;
-	box-shadow:
-		0 24px 64px -16px rgba(0, 0, 0, 0.55),
-		0 0 0 1px rgba(45, 212, 191, 0.26),
-		0 0 56px -14px rgba(45, 212, 191, 0.35);
-	max-width: 240px;
-}
-
-.hero h1 {
-	letter-spacing: -0.03em;
+	border-radius: 24%;
+	max-width: 216px;
+	box-shadow: 0 22px 44px -18px rgba(0, 0, 0, 0.45);
 }
 
 .hero .tagline {
-	font-size: clamp(1.05rem, 1.4vw, 1.25rem);
-	line-height: 1.55;
+	font-size: clamp(1.04rem, 1.35vw, 1.2rem);
+	line-height: 1.6;
 	color: var(--sl-color-gray-2);
+	max-width: 50ch;
 }
 
-/* Primary button contrast in dark mode */
 :root:not([data-theme='light']) .sl-link-button.primary {
-	color: #061412;
+	color: var(--whistle-accent-text);
 	font-weight: 600;
-	box-shadow: 0 8px 28px -8px rgba(45, 212, 191, 0.55);
 }
 
-/* Card surfaces */
-.card {
-	border-radius: 14px;
+/* Landing page sections: hairline-ruled technical manual aesthetic */
+.w-section {
+	margin-top: 3.5rem;
+	padding-top: 2rem;
+	border-top: 1px solid var(--sl-color-hairline-light);
+}
+
+.w-section:first-of-type {
+	margin-top: 1.5rem;
+}
+
+.w-section > h2 {
+	margin-top: 0;
+	margin-bottom: 0.55rem;
+	font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+}
+
+.w-lead {
+	margin-top: 0;
+	margin-bottom: 1.5rem;
+	color: var(--sl-color-gray-2);
+	max-width: 56ch;
+}
+
+/* Dual-track launch deck: Human Terminal vs Coding Agent */
+.w-launch-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+@media (max-width: 56rem) {
+	.w-launch-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.w-panel {
+	min-width: 0;
+	max-width: 100%;
+	padding: 1.35rem 1.4rem;
+	border-radius: 12px;
 	border: 1px solid var(--sl-color-hairline-light);
-	background: color-mix(in srgb, var(--sl-color-gray-6) 76%, transparent);
-	transition: border-color 180ms ease, transform 180ms ease;
+	background: var(--whistle-surface);
+	display: flex;
+	flex-direction: column;
+	gap: 0.7rem;
 }
 
-.card:hover {
-	border-color: color-mix(in srgb, var(--sl-color-accent) 45%, var(--sl-color-hairline-light));
-	transform: translateY(-2px);
+.w-panel h3 {
+	margin: 0;
+	font-size: 1.08rem;
 }
 
-.card .icon {
-	border-radius: 8px;
-	border-color: color-mix(in srgb, var(--sl-color-accent) 35%, transparent);
-	background-color: color-mix(in srgb, var(--sl-color-accent) 12%, transparent);
-	color: var(--sl-color-accent);
-}
-
-/* Callout band for the one-line install / agent prompt on landing page */
-.whistle-band {
-	margin: 2rem 0 2.5rem;
-	padding: 1.4rem 1.5rem;
-	border-radius: 16px;
-	border: 1px solid color-mix(in srgb, var(--sl-color-accent) 28%, var(--sl-color-hairline-light));
-	background: linear-gradient(
-		135deg,
-		color-mix(in srgb, var(--sl-color-accent) 7%, var(--sl-color-gray-6)),
-		var(--sl-color-gray-6)
-	);
-}
-
-.whistle-band h3 {
-	margin-top: 0;
-	margin-bottom: 0.45rem;
-	font-size: 1.05rem;
-}
-
-.whistle-band p {
-	margin-top: 0;
-	margin-bottom: 0.9rem;
+.w-panel p {
+	margin: 0;
+	font-size: 0.94rem;
 	color: var(--sl-color-gray-2);
 }
 
-.whistle-meta {
-	margin-top: 2.5rem;
-	padding-top: 1.25rem;
-	border-top: 1px solid var(--sl-color-hairline-light);
-	font-size: 0.92rem;
+.w-panel .expressive-code {
+	margin-top: 0.25rem;
+	max-width: 100%;
+	min-width: 0;
+}
+
+.w-panel .expressive-code pre,
+.w-panel .expressive-code code {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+
+.w-panel-foot {
+	margin-top: auto;
+	padding-top: 0.45rem;
+	font-size: 0.88rem;
 	color: var(--sl-color-gray-3);
+}
+
+/* Signal architecture schematic (authored geometric vector frame) */
+.w-diagram-wrap {
+	margin: 1.5rem 0 0;
+	padding: clamp(0.9rem, 2.5vw, 1.5rem);
+	border-radius: 12px;
+	border: 1px solid var(--sl-color-hairline-light);
+	background: var(--whistle-surface-alt);
+	overflow-x: auto;
+}
+
+.w-diagram {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.w-diagram text {
+	font-family: var(--sl-font);
+}
+
+.w-diagram .w-mono {
+	font-family: var(--sl-font-mono);
+}
+
+/* Specification ledger: two-column hairline-ruled list (no generic icon-tile cards) */
+.w-ledger {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 2.5rem;
+	margin-top: 1rem;
+}
+
+@media (max-width: 48rem) {
+	.w-ledger {
+		grid-template-columns: 1fr;
+	}
+}
+
+.w-ledger-item {
+	padding: 1.15rem 0;
+	border-bottom: 1px solid var(--sl-color-hairline-light);
+}
+
+.w-ledger-item h3 {
+	margin: 0 0 0.35rem;
+	font-size: 1.02rem;
+	color: var(--sl-color-white);
+}
+
+.w-ledger-item p {
+	margin: 0;
+	font-size: 0.94rem;
+	line-height: 1.58;
+	color: var(--sl-color-gray-2);
+}
+
+/* Footer strip on landing page */
+.w-colophon {
+	margin-top: 3rem;
+	padding: 1.25rem 0 0.5rem;
+	border-top: 1px solid var(--sl-color-hairline-light);
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.65rem 1.4rem;
+	gap: 0.65rem 1.5rem;
+	font-size: 0.9rem;
+	color: var(--sl-color-gray-3);
 	align-items: center;
 }
 
-/* Cleaner tables and code blocks */
-.sl-markdown-content table {
-	border-radius: 10px;
-	overflow: hidden;
+.w-colophon a {
+	color: var(--sl-color-gray-1);
+}
+
+.w-colophon a:hover {
+	color: var(--sl-color-accent);
 }
 
 .expressive-code .frame {
-	border-radius: 12px;
+	border-radius: 10px;
 }

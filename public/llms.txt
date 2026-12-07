@@ -1,9 +1,10 @@
 # Whistle Documentation
 
-> Whistle is a native iPhone app for reading and answering coding agents (Claude Code, Antigravity CLI, and other Herdr sessions) running on your own macOS, Linux, or Windows (WSL2) computers over an end-to-end encrypted Tailscale connection.
+> Whistle is a native iPhone app for reading, approving, and steering coding agents (Claude Code, Antigravity CLI, and other Herdr sessions) running on your own macOS, Linux, or Windows (WSL2) computer over an end-to-end encrypted Tailscale connection — with zero cloud accounts, on-device voice dictation, file/diff inspection, Live Activities, and optional stateless APNs push notifications.
 
-## For Coding Agents (Start Here)
-- [Agent Guide & Runbook Index](https://nel349.github.io/whistle-docs/agent-guide.md): Primary instructions, rules, and runbook directory for AI coding agents helping a user set up or troubleshoot Whistle.
+## For Coding Agents & LLMs (Start Here)
+- [Complete Documentation Corpus (llms-full.txt)](https://nel349.github.io/whistle-docs/llms-full.txt): Single-file authoritative Markdown corpus combining all guides, protocol reference, CLI docs, and all 7 agent runbooks.
+- [Agent Guide & Runbook Index](https://nel349.github.io/whistle-docs/agent-guide.md): Primary instructions, safety rules, and task router for AI coding agents helping a user set up or troubleshoot Whistle.
 - [Runbook: Set up a laptop](https://nel349.github.io/whistle-docs/runbooks/setup-laptop.md)
 - [Runbook: Get Tailscale working](https://nel349.github.io/whistle-docs/runbooks/tailscale.md)
 - [Runbook: Pair a phone](https://nel349.github.io/whistle-docs/runbooks/pair-phone.md)
@@ -12,7 +13,7 @@
 - [Runbook: Messages between computers (agent-mail)](https://nel349.github.io/whistle-docs/runbooks/messages-between-computers.md)
 - [Runbook: Phone cannot reach laptop](https://nel349.github.io/whistle-docs/runbooks/phone-cannot-reach-laptop.md)
 
-## Human Documentation
+## Human Documentation & Reference
 - [Home](https://nel349.github.io/whistle-docs/)
 - [What you need](https://nel349.github.io/whistle-docs/start/what-you-need/)
 - [Install on the laptop](https://nel349.github.io/whistle-docs/start/install/)
@@ -25,9 +26,10 @@
 - [Runbooks for agents](https://nel349.github.io/whistle-docs/guides/runbooks/)
 - [Messages between your computers](https://nel349.github.io/whistle-docs/guides/messages/)
 - [Windows (WSL2)](https://nel349.github.io/whistle-docs/guides/windows/)
-- [Troubleshooting](https://nel349.github.io/whistle-docs/help/troubleshooting/)
-- [How it works](https://nel349.github.io/whistle-docs/help/how-it-works/)
+- [Architecture & Protocol Reference](https://nel349.github.io/whistle-docs/reference/architecture/)
 - [The whistle command](https://nel349.github.io/whistle-docs/help/command/)
+- [How it works](https://nel349.github.io/whistle-docs/help/how-it-works/)
+- [Troubleshooting](https://nel349.github.io/whistle-docs/help/troubleshooting/)
 - [Privacy Policy](https://nel349.github.io/whistle-docs/help/privacy/)
 
 ## One-line Laptop Installer

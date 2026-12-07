@@ -2,13 +2,31 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
+const softwareJsonLd = JSON.stringify({
+	'@context': 'https://schema.org',
+	'@type': 'SoftwareApplication',
+	name: 'Whistle',
+	alternateName: 'Whistle: Agent Remote',
+	applicationCategory: 'DeveloperApplication',
+	operatingSystem: 'iOS 17+, macOS, Linux, Windows (WSL2)',
+	description:
+		'Native iPhone companion for reading, approving, and steering coding agents (Claude Code, Antigravity CLI, and other Herdr terminal agents) running on your own laptop over end-to-end encrypted Tailscale connections.',
+	url: 'https://nel349.github.io/whistle-docs/',
+	softwareHelp: 'https://nel349.github.io/whistle-docs/agent-guide.md',
+	offers: {
+		'@type': 'Offer',
+		price: '0',
+		priceCurrency: 'USD',
+	},
+});
+
 export default defineConfig({
 	site: 'https://nel349.github.io',
 	base: '/whistle-docs',
 	integrations: [
 		starlight({
 			title: 'Whistle',
-			description: 'Read and answer the coding agents running on your laptop, from your iPhone.',
+			description: 'Read, approve, and steer the coding agents running on your laptop from your iPhone — end-to-end encrypted over Tailscale.',
 			favicon: '/favicon.svg',
 			logo: {
 				src: './src/assets/whistle-icon.svg',
@@ -17,7 +35,6 @@ export default defineConfig({
 			customCss: ['./src/styles/custom.css'],
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/nel349/whistle-docs' }],
 			editLink: { baseUrl: 'https://github.com/nel349/whistle-docs/edit/main/' },
-			// Agents reading any page discover both the agent runbook guide and llms.txt from <head>.
 			head: [
 				{
 					tag: 'link',
@@ -36,6 +53,34 @@ export default defineConfig({
 						title: 'LLMs documentation index',
 						href: 'https://nel349.github.io/whistle-docs/llms.txt',
 					},
+				},
+				{
+					tag: 'link',
+					attrs: {
+						rel: 'alternate',
+						type: 'text/plain',
+						title: 'Complete LLMs documentation corpus',
+						href: 'https://nel349.github.io/whistle-docs/llms-full.txt',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
+						property: 'og:type',
+						content: 'website',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
+						property: 'og:site_name',
+						content: 'Whistle Documentation',
+					},
+				},
+				{
+					tag: 'script',
+					attrs: { type: 'application/ld+json' },
+					content: softwareJsonLd,
 				},
 			],
 			sidebar: [
@@ -61,11 +106,12 @@ export default defineConfig({
 					],
 				},
 				{
-					label: 'Help',
+					label: 'Reference & Help',
 					items: [
-						{ label: 'Troubleshooting', slug: 'help/troubleshooting' },
-						{ label: 'How it works', slug: 'help/how-it-works' },
+						{ label: 'Architecture & Protocol', slug: 'reference/architecture' },
 						{ label: 'The whistle command', slug: 'help/command' },
+						{ label: 'How it works', slug: 'help/how-it-works' },
+						{ label: 'Troubleshooting', slug: 'help/troubleshooting' },
 						{ label: 'Privacy Policy', slug: 'help/privacy' },
 					],
 				},
