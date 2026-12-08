@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+# Usage: pick <list> [<address to start on>] [<question>] [<why>] [@<machine>]
+# Lets a person pick a session in the terminal: the sessions of <list> (as names --tsv prints
+# them), under their workspace, with the arrow keys; typing filters them, Enter picks, Esc
+# cancels. Prints the address picked. send runs it when the address it was given fits no session
+# and a person runs it in a terminal; an agent gets the list instead, and asks the user with its
+# own question menu (7 Dec 2026). A session whose address another session has too is shown but
+# cannot be picked: mail to it would reach neither. With no key pressed for AGENT_MAIL_PICK_WAIT
+# seconds (120), it gives up: nobody is there, or an agent ran it on a terminal.
+# Exit: 0 picked, 1 cancelled or nothing to pick, 2 usage or no terminal, 3 nobody pressed a key.
+set -u
+list=${1:-}
+start=${2:-}
+title=${3:-Pick a session}
+why=${4:-}
+at=${5:-}
+[ -n "$list" ] && [ -r "$list" ] || { echo "usage: pick <list> [<address to start on>] [<question>] [<why>] [@<machine>]" >&2; exit 2; }
+exec 3<>/dev/tty 2>/dev/null || { echo "pick: no terminal to pick in" >&2; exit 2; }
+
+sep=$'\037'
+addr=() ws=() kind=() folder=() clash=()
+# A unit separator in place of each tab: a tab is white space to read, and empty fields would run
+# together.
+while IFS="$sep" read -r a w _ k f c; do
+    [ -n "$a" ] || continue
+    addr+=("$a"); ws+=("$w"); kind+=("$k"); folder+=("$f"); clash+=("$c")
+done < <(tr '\t' "$sep" < "$list")
+[ ${#addr[@]} -gt 0 ] || { echo "pick: no session to pick" >&2; exit 1; }
+
+bold=$'\e[1m' dim=$'\e[2m' reverse=$'\e[7m' plain=$'\e[0m'
+restore() { printf '\e[?25h\e[?1049l' >&3; }
+trap 'restore; exit 1' INT TERM HUP
+printf '\e[?1049h\e[?25l' >&3
+
+filter=""
+cursor=-1
+# The entries the filter keeps, and those of them that can be picked.
+shown=() choosable=()
+refilter() {
+    shown=() choosable=()
+    local i hay want
+    want=$(printf '%s' "$filter" | tr '[:upper:]' '[:lower:]')
+    for i in "${!addr[@]}"; do
+        hay=$(printf '%s %s %s' "${addr[$i]}" "${kind[$i]}" "${folder[$i]}" | tr '[:upper:]' '[:lower:]')
+        case "$hay" in *"$want"*) ;; *) continue ;; esac
+        shown+=("$i")
+        [ "${clash[$i]}" = clash ] || choosable+=("$i")
+    done
+}
+position_of() { # <entry> -> its place in choosable, or nothing
+    local p
+    for p in "${!choosable[@]}"; do [ "${choosable[$p]}" = "$1" ] && { echo "$p"; return; }; done
+}
+
+refilter
+for i in "${!addr[@]}"; do
+    if [ "$(printf '%s' "${addr[$i]}" | tr '[:upper:]' '[:lower:]')" = "$(printf '%s' "$start" | tr '[:upper:]' '[:lower:]')" ]; then
+        cursor=$(position_of "$i"); break
+    fi
+done
+[ -n "$cursor" ] && [ "$cursor" != -1 ] || cursor=0
+
+draw() {
+    local rows cols size lines=() here=0 i entry last="" label note top count
+    size=$(stty size <&3 2>/dev/null) || size="24 80"
+    rows=${size% *}; cols=${size#* }
+    for i in "${!shown[@]}"; do
+        entry=${shown[$i]}
+        if [ "$i" = 0 ] || [ "${ws[$entry]}" != "$last" ]; then
+            label=${ws[$entry]:-no workspace}
+            lines+=("  ${bold}${label}${plain}")
+            last=${ws[$entry]}
+        fi
+        note=""
+        [ "${clash[$entry]}" = clash ] && note="  two sessions have this address: rename one tab"
+        local name=${addr[$entry]##*/}
+        if [ ${#choosable[@]} -gt 0 ] && [ "$entry" = "${choosable[$cursor]}" ]; then
+            here=${#lines[@]}
+            lines+=("$(printf '  %s❯ %-30s %-10s %s%s' "$reverse" "$name" "${kind[$entry]}" "${folder[$entry]}" "$plain")")
+        elif [ -n "$note" ]; then
+            lines+=("$(printf '  %s  %-30s %-10s %s%s%s' "$dim" "$name" "${kind[$entry]}" "${folder[$entry]}" "$note" "$plain")")
+        else
+            lines+=("$(printf '    %-30s %-10s %s' "$name" "${kind[$entry]}" "${folder[$entry]}")")
+        fi
+    done
+    count=$((rows - 9)); [ "$count" -ge 3 ] || count=3
+    top=0
+    [ "$here" -ge "$count" ] && top=$((here - count + 1))
+    printf '\e[H\e[2J' >&3
+    printf '%s%s%s\n' "$bold" "$title" "$plain" >&3
+    [ -z "$why" ] || printf '%s%s%s\n' "$dim" "${why:0:$cols}" "$plain" >&3
+    printf '%sType to filter · ↑ ↓ to move · Enter to send · Esc to cancel%s\n\n' "$dim" "$plain" >&3
+    printf 'Filter: %s\n\n' "$filter" >&3
+    if [ ${#shown[@]} -eq 0 ]; then
+        printf '  %sNo session matches "%s".%s\n' "$dim" "$filter" "$plain" >&3
+        return
+    fi
+    printf '%s    %-30s %-10s %s%s\n' "$dim" "session" "agent" "folder" "$plain" >&3
+    for ((i = top; i < ${#lines[@]} && i < top + count; i++)); do
+        printf '%s\n' "${lines[$i]:0:$((cols + 20))}" >&3
+    done
+    [ $((top + count)) -lt ${#lines[@]} ] && printf '  %s… %d more%s\n' "$dim" $((${#lines[@]} - top - count)) "$plain" >&3
+    if [ ${#choosable[@]} -gt 0 ]; then
+        printf '\nSends to %s%s%s%s\n' "$bold" "${addr[${choosable[$cursor]}]}" "$at" "$plain" >&3
+    fi
+    return 0
+}
+
+wait_seconds=${AGENT_MAIL_PICK_WAIT:-120}
+case "$wait_seconds" in ''|*[!0-9]*|0) wait_seconds=120 ;; esac
+while :; do
+    draw
+    key=""
+    if ! IFS= read -rsn1 -t "$wait_seconds" key <&3; then
+        restore
+        # A key read before the time is up returns 0, even an empty one (Enter).
+        exit 3
+    fi
+    case "$key" in
+        $'\e')
+            rest=""
+            IFS= read -rsn2 -t 1 rest <&3 || true
+            case "$rest" in
+                '[A'|'OA') [ "$cursor" -gt 0 ] && cursor=$((cursor - 1)) ;;
+                '[B'|'OB') [ "$cursor" -lt $((${#choosable[@]} - 1)) ] && cursor=$((cursor + 1)) ;;
+                '') restore; exit 1 ;;
+            esac ;;
+        $'\x10') [ "$cursor" -gt 0 ] && cursor=$((cursor - 1)) ;;
+        $'\x0e') [ "$cursor" -lt $((${#choosable[@]} - 1)) ] && cursor=$((cursor + 1)) ;;
+        $'\x03'|$'\x04') restore; exit 1 ;;
+        ''|$'\n'|$'\r')
+            if [ ${#choosable[@]} -gt 0 ]; then
+                restore
+                printf '%s\n' "${addr[${choosable[$cursor]}]}"
+                exit 0
+            fi ;;
+        $'\x7f'|$'\b')
+            filter=${filter%?}; refilter; cursor=0 ;;
+        *)
+            case "$key" in [[:print:]]) filter="$filter$key"; refilter; cursor=0 ;; esac ;;
+    esac
+done

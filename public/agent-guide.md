@@ -39,5 +39,5 @@ command -v whistle && whistle check || echo "whistle not installed"
 2. **Never sign in to Tailscale for the person**, and never ask for, type, or handle a password.
 3. **Never print, copy, paste, log, or read back a pairing link or relay token.** The QR code on the laptop's screen is the only place it belongs.
 4. **Never stop or restart a running Herdr server** (`herdr` daemon): every active agent session inside it would stop.
-5. **Do not start a background `agent-mail` watcher when the Whistle relay is running.** The relay wakes sessions automatically when mail arrives; run `~/.agent-mail/bin/whoami` to check your session name and `~/.agent-mail/bin/next --now <session>` when told mail arrived.
+5. **Do not start a background `agent-mail` watcher when the Whistle relay is running.** The relay wakes sessions automatically when mail arrives; run `~/.agent-mail/bin/whoami` to check your address (`<workspace>/<name>`) and `~/.agent-mail/bin/next --now <address>` when told mail arrived.
 6. **Do not invent commands or flags.** If something on the machine does not match a runbook, say so plainly and point the person to https://nel349.github.io/whistle-docs/help/troubleshooting/

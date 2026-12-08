@@ -1,7 +1,13 @@
 #!/bin/sh
-# Usage: send <to-session>[@<machine>] <from-session> "<subject>" <body-file>
-# The names to send to are listed by: names [<machine>]. A tab's name with spaces may be given as
-# it shows ("mn cli"): it is written as its mail name, mn-cli.
+# Usage: send <to>[@<machine>] <from> "<subject>" <body-file>
+# <to> is a session's address, <workspace>/<name>, as names [<machine>] lists it (the workspace is
+# the Herdr session it runs in), or its name alone while only one session has it; @<machine> sends
+# to another of your computers (its Tailscale name). <from> is your own address, as whoami prints
+# it. A tab's name with spaces may be given as it shows ("mn cli"): it is written as mn-cli.
+# The address is checked against the sessions the relays list before anything is sent. When it
+# fits none, or more than one, nothing is sent: a person at a terminal picks the session from the
+# list (pick); an agent gets the closest addresses and exit 4, and asks the user which one with its
+# own question menu (7 Dec 2026). With no relay to list the sessions, it is sent as it is given.
 # Delivers one message to a session's inbox in ~/.agent-mail, a hidden folder only you can read.
 # On this machine it is written in place (temp file, then rename). To another of your computers
 # (its Tailscale name), it is posted to that computer's Whistle relay over the tailnet, which
@@ -11,14 +17,14 @@ set -eu
 umask 077
 # The tailnet port where each computer's relay takes mail, and only mail (whistle setup publishes it).
 mail_port=8442
-[ $# -eq 4 ] || { echo "usage: send <to>[@<machine>] <from> <subject> <body-file>" >&2; exit 2; }
+[ $# -eq 4 ] || { echo "usage: send <to>[@<machine>] <from> <subject> <body-file> (an address is <workspace>/<name>)" >&2; exit 2; }
 to=$1; from=$2; subject=$3; body=$4
 machine=""
 case "$to" in *@*) machine=${to#*@}; to=${to%%@*};; esac
 case "$machine" in */*|*..*|*@*|*" "*) echo "a machine is its Tailscale name, such as mcbook-old" >&2; exit 2;; esac
-[ -n "$to" ] || { echo "no session name before @" >&2; exit 2; }
+[ -n "$to" ] || { echo "no session before @" >&2; exit 2; }
 bin=$(cd "$(dirname "$0")" && pwd)
-# Names as whoami writes them: a tab's words joined by dashes, so "mn cli" is mn-cli.
+# Addresses as whoami writes them: a tab's words joined by dashes, so "mn cli" is mn-cli.
 to=$("$bin/whoami" "$to") || exit 2
 from=$("$bin/whoami" "$from") || exit 2
 [ -f "$body" ] || { echo "no body file: $body" >&2; exit 2; }
@@ -33,6 +39,7 @@ fi
 root="${AGENT_MAIL_HOME:-$HOME/.agent-mail}"
 mkdir -p "$root" && chmod 700 "$root"
 ts=$(date -u +%Y-%m-%dT%H%M%SZ)
+work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 here=""
 if [ -n "$machine" ]; then
   ts_cli=$("$bin/tailscale-cli") || { echo "Tailscale is not installed here; it carries mail between machines" >&2; exit 1; }
@@ -48,38 +55,94 @@ if [ -n "$machine" ]; then
     iOS|android|tvOS) echo "not sent: $machine is a phone or tablet ($os); agent-mail goes only to your computers" >&2; exit 1 ;;
   esac
 fi
+
+# The sessions the relays list there, as names --tsv prints them: address, workspace, name, agent,
+# folder, clash. None when no relay lists any, or another computer's relay cannot be asked (then
+# posting it says why, or its relay is older than the list).
+directory="$work/directory"
+"$bin/names" ${machine:+"$machine"} --tsv > "$directory" 2>/dev/null || : > "$directory"
+where="this computer"; at=""
+[ -z "$machine" ] || { where=$machine; at="@$machine"; }
+if [ -s "$directory" ]; then
+  # The one session the address fits: the same name, in the workspace given, or anywhere when the
+  # address is a name alone. A session listed with no workspace (its relay is older) fits any.
+  fit=$(awk -F '\t' -v want="$to" 'BEGIN { w = tolower(want); ws = ""; name = w
+      if (index(w, "/")) { ws = substr(w, 1, index(w, "/") - 1); name = substr(w, index(w, "/") + 1) } }
+    tolower($3) == name && (ws == "" || $2 == "" || tolower($2) == ws) { hits++; address = $1; clash = $6 }
+    END { if (hits == 1 && clash == "") print "one\t" address; else if (hits > 0) print "many"; else print "none" }' "$directory")
+  case "$fit" in
+    one*) to=${fit#one	} ;;
+    *)
+      if [ "$fit" = many ]; then why="more than one session on $where fits $to$at"; else why="no session on $where has the address $to$at"; fi
+      "$bin/names" ${machine:+"$machine"} --near "$to" --tsv > "$work/near" 2>/dev/null || cp "$directory" "$work/near"
+      [ -s "$work/near" ] || cp "$directory" "$work/near"
+      # A person at a terminal picks from every session, starting on the closest. An agent gets
+      # the list: its commands read no terminal, or carry AI_AGENT (Claude Code and Antigravity CLI
+      # set it), and a picker nobody answers gives up after a while (pick exits 3).
+      picked=""; code=3
+      if [ -t 0 ] && [ -z "${AI_AGENT:-}" ] && [ -z "${CLAUDECODE:-}" ] && [ -z "${AGENT_MAIL_NO_PICK:-}" ]; then
+        best=$(awk -F '\t' '$6 != "clash" { print $1; exit }' "$work/near")
+        code=0
+        picked=$("$bin/pick" "$directory" "$best" "Send to which session?" "Not sent yet: $why." "$at") || code=$?
+      fi
+      if [ "$code" = 0 ] && [ -n "$picked" ]; then
+        to=$picked
+      elif [ "$code" = 1 ]; then
+        echo "not sent: no session picked." >&2
+        exit 4
+      else
+        {
+          echo "not sent: $why. Send again to one of these addresses; an agent asks the user which one, with its question menu, and does not guess:"
+          awk -F '\t' -v at="$at" '{ printf "  %-40s %-12s %s%s\n", $1 at, $4, $5, ($6 == "clash" ? "  (more than one session has this address: none can be sent to until one tab is renamed)" : "") }' "$work/near"
+        } >&2
+        exit 4
+      fi ;;
+  esac
+fi
+# A relay from before addresses (it lists no workspaces) takes a sender's name alone.
+from_sent=$from
+if [ -n "$machine" ] && ! awk -F '\t' '$2 != "" { found = 1 } END { exit !found }' "$directory"; then
+  from_sent=${from#*/}
+fi
+# An address's mail waits in <workspace>--<name>; a name's in <name>. A file name holds no "/".
+folder=$(printf '%s' "$to" | sed 's|/|--|')
+from_file=$(printf '%s' "$from" | sed 's|/|--|')
+
 write_message() {
   echo "---"
-  if [ -n "$machine" ]; then echo "from: $from@$here"; echo "to: $to@$machine"; else echo "from: $from"; echo "to: $to"; fi
+  if [ -n "$machine" ]; then echo "from: $from_sent@$here"; echo "to: $to@$machine"; else echo "from: $from"; echo "to: $to"; fi
   echo "subject: $subject"
   echo "sent: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  if [ -n "$machine" ]; then echo "reply-to: $from@$here"; else echo "reply-to: $from"; fi
+  if [ -n "$machine" ]; then echo "reply-to: $from_sent@$here"; else echo "reply-to: $from"; fi
   echo "---"
   echo
   cat "$body"
 }
 if [ -z "$machine" ]; then
-  mkdir -p "$root/$to/inbox"
+  mkdir -p "$root/$folder/inbox"
   # Six random hex digits after the time, as the relay names mail from other computers, so two
   # messages sent in the same second never take the same name and one never replaces the other.
   while :; do
-    name="$ts-$(od -An -N3 -tx1 /dev/urandom | tr -d ' \n')-from-$from.md"
-    [ -e "$root/$to/inbox/$name" ] || break
+    name="$ts-$(od -An -N3 -tx1 /dev/urandom | tr -d ' \n')-from-$from_file.md"
+    [ -e "$root/$folder/inbox/$name" ] || break
   done
-  tmp="$root/$to/.tmp-$name"
+  tmp="$root/$folder/.tmp-$name"
   write_message > "$tmp"
   # -n never replaces a message already there.
-  mv -n "$tmp" "$root/$to/inbox/$name"
+  mv -n "$tmp" "$root/$folder/inbox/$name"
   [ -e "$tmp" ] && { rm -f "$tmp"; echo "not sent: a message of the same name arrived at the same moment; send it again" >&2; exit 1; }
-  echo "$root/$to/inbox/$name"
+  echo "$root/$folder/inbox/$name"
   # Whether a session here is told: the Whistle relay marks the mail folder of each session it can
   # wake, within two seconds of a folder being new. Said either way, so mail no session will hear
   # of is never left unsaid.
   waited=0
-  while [ -z "$(find "$root/$to" -maxdepth 1 -name '.relay-wakes*' -mmin -1 2>/dev/null | head -1)" ]; do
+  while [ -z "$(find "$root/$folder" -maxdepth 1 -name '.relay-wakes*' -mmin -1 2>/dev/null | head -1)" ]; do
     if [ "$waited" -ge 12 ]; then
-      echo "not told: no single session on this computer has the name $to (none has it, or more than one does; it is the name a tab shows in Herdr and the Whistle app), or no Whistle relay runs here, so none is told. It is read only if a session called $to checks its mail."
-      "$bin/names" --near "$to" || true
+      if [ -s "$directory" ]; then
+        echo "not told yet: $to is listed, but the relay did not mark it within 3 seconds (the session may have just closed). It is read when $to next reads its mail."
+      else
+        echo "not told: no Whistle relay here lists the sessions, so none is told. It is read only if the session $to checks its mail."
+      fi
       exit 0
     fi
     sleep 0.25
@@ -91,8 +154,7 @@ fi
 # Posted to the other computer's relay, which checks with Tailscale that it comes from your own
 # account.
 port="${AGENT_MAIL_PORT:-$mail_port}"
-work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
-jq -n --arg to "$to" --arg from "$from@$here" --arg subject "$subject" --rawfile body "$body" \
+jq -n --arg to "$to" --arg from "$from_sent@$here" --arg subject "$subject" --rawfile body "$body" \
   '{to: $to, from: $from, subject: $subject, body: $body}' > "$work/message.json"
 code=$(curl -sS --connect-timeout 10 --max-time 30 -o "$work/reply.json" -w '%{http_code}' -H 'Content-Type: application/json' \
   --data-binary @"$work/message.json" "https://$machine.$suffix:$port/mail" 2>"$work/error") || code=000
@@ -103,7 +165,7 @@ case "$code" in
     # A relay from 0.25.8-rc.10 says whether a session there is told.
     case "$(jq -r 'if has("told") then (.told|tostring) else "" end' "$work/reply.json" 2>/dev/null)" in
       true) echo "told: $to on $machine hears of it as soon as it waits at an empty prompt." ;;
-      false) echo "not told: no single session on $machine has the name $to (none has it, or more than one does; it is the name a tab shows in Herdr and the Whistle app), so none is told. It is read only if a session called $to checks its mail."
+      false) echo "not told: no single session on $machine has the address $to, so none is told. It is read only if the session $to checks its mail."
              "$bin/names" "$machine" --near "$to" || true ;;
     esac ;;
   000) echo "not sent: $machine did not answer ($(tr -d '\n' < "$work/error")). Is it on, awake and on Tailscale? If so, run the Whistle install line there once: it sets up the relay that receives mail." >&2; exit 1 ;;

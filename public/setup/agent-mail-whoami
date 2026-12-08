@@ -1,11 +1,13 @@
 #!/bin/sh
-# Usage: whoami [<tab name>]
-# Prints this session's agent-mail name: the name of its tab in Herdr, which the Whistle app
-# shows and which the relay looks for when mail arrives, with each run of spaces as one dash, so
-# the tab "mn cli" is mn-cli, as the relay reads it. A session that picked a name of its own was
-# never told about its mail (4 Dec 2026: "whistle", in the tab "whistle-app").
-# Given a tab name, prints the mail name of that tab instead: send and names write names this way.
-# Exit: 0 the name was printed, 1 there is none to print (the reason is said).
+# Usage: whoami [<address>]
+# Prints this session's agent-mail address, <workspace>/<name>: the workspace is the Herdr session
+# it runs in (default, midnightDev), and the name is its tab's in Herdr, which the Whistle app
+# shows, with each run of spaces as one dash, so the tab "mn cli" is mn-cli, as the relay reads it.
+# Two sessions of one name in two workspaces each have an address of their own (7 Dec 2026). When
+# Herdr does not say its session, it prints the name alone. A session that picked a name of its
+# own was never told about its mail (4 Dec 2026: "whistle", in the tab "whistle-app").
+# Given an address or a tab name, prints it as mail writes it instead: send and names use this.
+# Exit: 0 printed, 1 there is none to print (the reason is said).
 set -u
 # The same rule as the relay's MailName: trim the spaces at both ends, then each run of spaces,
 # with any dashes beside it, becomes one dash.
@@ -19,10 +21,18 @@ valid() {
   [ "${#1}" -le 64 ] && [ "$(printf '%s' "$1" | wc -l | tr -d ' ')" = 0 ] && ! printf '%s' "$1" | grep -q '[[:cntrl:]]'
 }
 if [ $# -gt 0 ]; then
-  [ $# -eq 1 ] || { echo "usage: whoami [<tab name>]" >&2; exit 2; }
-  name=$(mail_name "$1")
-  valid "$name" || refuse "$1" "Check the name with: ~/.agent-mail/bin/names"
-  echo "$name"
+  [ $# -eq 1 ] || { echo "usage: whoami [<address>]" >&2; exit 2; }
+  case "$1" in
+    */*)
+      workspace=$(mail_name "${1%%/*}"); name=$(mail_name "${1#*/}")
+      valid "$workspace" || refuse "$1" "An address is <workspace>/<name>. Check it with: ~/.agent-mail/bin/names"
+      valid "$name" || refuse "$1" "An address is <workspace>/<name>. Check it with: ~/.agent-mail/bin/names"
+      echo "$workspace/$name" ;;
+    *)
+      name=$(mail_name "$1")
+      valid "$name" || refuse "$1" "Check the name with: ~/.agent-mail/bin/names"
+      echo "$name" ;;
+  esac
   exit 0
 fi
 tab="${HERDR_TAB_ID:-}"
@@ -38,4 +48,18 @@ if [ -z "$label" ]; then
 fi
 name=$(mail_name "$label")
 valid "$name" || refuse "$label" "Ask the user to rename this tab, then run this again."
-echo "$name"
+# The workspace: the name of the Herdr session whose socket this tab runs under, as the relay reads
+# it from the same list. Each session is one {...} of flat fields.
+workspace=""
+socket="${HERDR_SOCKET_PATH:-}"
+if [ -n "$socket" ]; then
+  herdr_session=$("$herdr_bin" session list --json 2>/dev/null | tr '{' '\n' | while IFS= read -r line; do
+    path=$(printf '%s' "$line" | sed -n 's/.*"socket_path"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
+    [ -n "$path" ] && [ "$path" = "$socket" ] || continue
+    printf '%s' "$line" | sed -n 's/.*"name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p'
+    break
+  done)
+  workspace=$(mail_name "$herdr_session")
+  valid "$workspace" || workspace=""
+fi
+if [ -n "$workspace" ]; then echo "$workspace/$name"; else echo "$name"; fi

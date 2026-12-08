@@ -1,22 +1,28 @@
 #!/bin/sh
-# Usage: names [<machine>] [--near <name>]
+# Usage: names [<machine>] [--near <address>] [--tsv]
 # Lists the sessions that are told about their mail, on this computer or on another of your
-# computers (its Tailscale name): each one's mail name, its agent and the folder it works in. These
-# are the names to send to; a sender used to guess, and a guess nobody had sat unread (6 Dec 2026).
+# computers (its Tailscale name): each one's address, <workspace>/<name>, its agent and the folder
+# it works in. The workspace is the Herdr session it runs in (default, midnightDev). These are the
+# addresses to send to; a sender used to guess, and a guess nobody had sat unread (6 Dec 2026).
 # The Whistle relays keep the list: on this computer each one writes ~/.agent-mail/.sessions-*,
-# and on another computer its relay answers it over the tailnet, only to your own Tailscale
-# account, as it takes mail. A relay from 0.25.8-rc.14 also tells, and lists, the sessions of the
-# computer's Herdr sessions that have no relay of their own.
-# --near <name> keeps the names close to <name> (one holds the other, or they share a word), or
-# all of them when none is: send prints these when no session has the name it was given.
+# its sessions under a line "# workspace <workspace>", and on another computer its relay answers it
+# over the tailnet, only to your own Tailscale account, as it takes mail. A relay from 0.25.8-rc.14
+# also tells, and lists, the sessions of the computer's Herdr sessions that have no relay of their
+# own; one from before 0.25.8-rc.15 lists no workspaces, so its sessions have their names alone.
+# --near <address> keeps the sessions close to it, closest first (its name, then a name holding it
+# or sharing a word with it, each first in its workspace), or all of them when none is: send prints
+# these when no session has the address it was given.
+# --tsv prints one line per session for send and pick, fields by tabs: address, workspace, name,
+# agent, folder, and "clash" when another session has the same address.
 # Exit: 0 listed (even none), 1 the list could not be read (the reason is said), 2 usage.
 set -eu
 umask 077
-usage() { echo "usage: names [<machine>] [--near <name>]" >&2; exit 2; }
-machine=""; near=""
+usage() { echo "usage: names [<machine>] [--near <address>] [--tsv]" >&2; exit 2; }
+machine=""; near=""; tsv=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --near) [ $# -ge 2 ] || usage; near=$2; shift 2 ;;
+    --tsv) tsv=1; shift ;;
     -*) usage ;;
     *) [ -z "$machine" ] || usage; machine=$1; shift ;;
   esac
@@ -25,15 +31,18 @@ case "$machine" in */*|*..*|*@*|*" "*) echo "a machine is its Tailscale name, su
 root="${AGENT_MAIL_HOME:-$HOME/.agent-mail}"
 bin=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
-# One line per session: name, agent, folder, and "shared" when two or more sessions have the name.
-list="$work/list"
+# One line per session: workspace (or none), name, agent, folder.
+raw="$work/raw"
+: > "$raw"
 
 if [ -z "$machine" ]; then
   where="this computer"
   # Each relay renews its list every 20 seconds; one older than a minute is from a relay that stopped.
-  find "$root" -maxdepth 1 -type f -name '.sessions*' ! -name '*.tmp' -mmin -1 -exec cat {} + 2>/dev/null \
-    | awk -F '\t' 'NF == 3 { line[NR] = $0; key[NR] = tolower($1); seen[tolower($1)]++ }
-      END { for (i in line) print line[i] "\t" (seen[key[i]] > 1 ? "shared" : "") }' > "$list"
+  find "$root" -maxdepth 1 -type f -name '.sessions*' ! -name '*.tmp' -mmin -1 2>/dev/null | while IFS= read -r file; do
+    awk -F '\t' 'FNR == 1 { ws = "" }
+      /^# workspace / { ws = substr($0, 13); next }
+      NF == 3 && $1 != "" { print ws "\t" $1 "\t" $2 "\t" $3 }' "$file"
+  done > "$raw"
 else
   where=$machine
   ts_cli=$("$bin/tailscale-cli") || { echo "Tailscale is not installed here; it reaches your other computers" >&2; exit 1; }
@@ -52,7 +61,7 @@ else
   if [ "$code" = 000 ]; then
     echo "$machine did not answer ($(tr -d '\n' < "$work/error")). Is it on, awake and on Tailscale?" >&2; exit 1
   elif [ "$code" = 200 ] && jq -e '.names | type == "array"' "$work/reply.json" >/dev/null 2>&1; then
-    jq -r '.names[] | [.name, .kind, .folder, (if .shared then "shared" else "" end)] | @tsv' "$work/reply.json" > "$list"
+    jq -r '.names[] | [(.workspace // ""), .name, .kind, .folder] | @tsv' "$work/reply.json" > "$raw"
   elif [ -n "$said" ] && { [ "$code" != 404 ] || [ "$said" != "${said#agent-mail is not set up}" ]; }; then
     # Refused (agent-mail off there, another account) or not set up: the relay says why.
     echo "$machine cannot list its sessions: $said" >&2; exit 1
@@ -61,26 +70,45 @@ else
   fi
 fi
 
+# address, workspace, name, agent, folder, clash; sorted by workspace, then name.
+list="$work/list"
+awk -F '\t' 'BEGIN { OFS = "\t" }
+  { n++; ws[n] = $1; name[n] = $2; kind[n] = $3; folder[n] = $4
+    address[n] = ($1 == "" ? $2 : $1 "/" $2); seen[tolower(address[n])]++ }
+  END { for (i = 1; i <= n; i++) print address[i], ws[i], name[i], kind[i], folder[i], (seen[tolower(address[i])] > 1 ? "clash" : "") }' "$raw" \
+  | LC_ALL=C sort -t "$(printf '\t')" -f -k2,2 -k3,3 > "$list"
+
+if [ -n "$near" ]; then
+  # Closest first: the same name (case, dashes, dots and spaces ignored), then a name that holds the
+  # one asked for or is held by it, then one sharing a word of two letters or more; within each,
+  # the sessions of the workspace asked for first.
+  awk -F '\t' -v want="$near" 'BEGIN { OFS = "\t"
+      wws = ""; w = tolower(want)
+      if (index(w, "/")) { wws = substr(w, 1, index(w, "/") - 1); w = substr(w, index(w, "/") + 1) }
+      n = split(w, words, /[- _.]+/); flat = w; gsub(/[- _.]/, "", flat) }
+    { name = tolower($3); squeezed = name; gsub(/[- _.]/, "", squeezed); score = 0
+      if (squeezed == flat) score = 6
+      else if (flat != "" && (index(squeezed, flat) || index(flat, squeezed))) score = 4
+      else for (i = 1; i <= n; i++) if (length(words[i]) >= 2 && index(name, words[i])) { score = 2; break }
+      if (wws != "" && tolower($2) == wws) score += (score > 0 ? 1 : 0.5)
+      if (score > 0) print score, NR, $0 }' "$list" | sort -t "$(printf '\t')" -k1,1nr -k2,2n | cut -f3- > "$work/near"
+  if [ -s "$work/near" ]; then
+    heading="Close sessions on $where:"
+    list="$work/near"
+  else
+    heading="No session on $where is close to $near; these are all of them:"
+  fi
+else
+  heading="Sessions on $where that are told about mail. Send to the address (workspace/name):"
+fi
+
+if [ -n "$tsv" ]; then
+  cat "$list"
+  exit 0
+fi
 if [ ! -s "$list" ]; then
   echo "No session on $where is told about mail: no Whistle relay there lists one. A Whistle relay tells the sessions of every Herdr session on its computer; whistle setup installs it."
   exit 0
 fi
-LC_ALL=C sort -f -o "$list" "$list"
-if [ -n "$near" ]; then
-  # Close: one name holds the other, with case, dashes, dots and spaces ignored ("mncli" and
-  # "mn-cli"), or they share a word of two letters or more.
-  awk -F '\t' -v want="$near" 'BEGIN { w = tolower(want); n = split(w, words, /[- _.]+/); gsub(/[- _.]/, "", w) }
-    { name = tolower($1); gsub(/[- _.]/, "", name); hit = index(name, w) || index(w, name)
-      name = tolower($1)
-      for (i = 1; i <= n && !hit; i++) if (length(words[i]) >= 2 && index(name, words[i])) hit = 1
-      if (hit) print }' "$list" > "$work/near"
-  if [ -s "$work/near" ]; then
-    echo "Close names on $where:"
-    list="$work/near"
-  else
-    echo "No name on $where is close to $near; these are all of them:"
-  fi
-else
-  echo "Sessions on $where that are told about mail (mail name, agent, folder):"
-fi
-awk -F '\t' '{ printf "  %-28s %-16s %s%s\n", $1, $2, $3, ($4 == "shared" ? "  (more than one session has this name: none is told)" : "") }' "$list"
+echo "$heading"
+awk -F '\t' '{ printf "  %-36s %-16s %s%s\n", $1, $4, $5, ($6 == "clash" ? "  (more than one session has this address: none is told; rename one tab)" : "") }' "$list"

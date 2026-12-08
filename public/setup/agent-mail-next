@@ -1,6 +1,11 @@
 #!/bin/sh
-# Usage: next [--now | --wait <seconds>] <session>
-# Prints every message waiting in ~/.agent-mail/<session>/inbox/, oldest first, and deletes them,
+# Usage: next [--now | --wait <seconds>] <address>
+# The address is the session's own, as whoami prints it: <workspace>/<name>, or a name alone.
+# Prints every message waiting for it, oldest first, and deletes them: the address's inbox,
+# ~/.agent-mail/<workspace>--<name>/inbox/, and the inbox of its name alone, ~/.agent-mail/<name>/,
+# while the relay finds this session by that name (it keeps that folder's marker fresh then), since
+# mail sent to the name alone is this session's too (and with no relay, all mail is sent to names
+# alone). So it reads them all,
 # in one command, so an agent reads mail with one command line that never changes and can be
 # allowed once, with no separate delete. Without an option it waits until a message comes (for
 # an agent woken when a background command ends, such as Antigravity CLI), so that agent only
@@ -23,57 +28,77 @@ case "${1:-}" in
         wait=$2; shift 2 ;;
 esac
 session="${1:-}"
+usage() { echo "usage: next [--now | --wait <seconds>] <address>" >&2; exit 2; }
+part() { case "$1" in ''|*/*|*..*|*@*|*--*|-*|.*) usage ;; esac; }
 case "$session" in
-    ''|*/*|*..*|*@*|*--*|-*) echo "usage: next [--now | --wait <seconds>] <session>" >&2; exit 2 ;;
+    */*) workspace=${session%%/*}; name=${session#*/}; part "$workspace"; part "$name"; folder="$workspace--$name" ;;
+    *) workspace=""; name=$session; part "$name"; folder=$name ;;
 esac
 root="${AGENT_MAIL_HOME:-$HOME/.agent-mail}"
 bin=$(cd "$(dirname "$0")" && pwd)
-inbox="$root/$session/inbox"
-mkdir -p "$inbox" && chmod 700 "$root"
-
-# A message is taken by renaming it to .taken-<pid>-<name>: a rename is atomic, so when two
-# readers race only one gets it. One left by a reader that died before deleting it goes back.
-for f in "$inbox"/.taken-*; do
-    [ -e "$f" ] || continue
-    rest=${f##*/.taken-}
-    pid=${rest%%-*}
-    kill -0 "$pid" 2>/dev/null || mv -f "$f" "$inbox/${rest#*-}" 2>/dev/null
-done
+mkdir -p "$root/$folder/inbox" && chmod 700 "$root"
 
 # Fresh means renewed within the last minute: the relay renews it every 20 seconds.
 # Each relay keeps a marker of its own (.relay-wakes, or .relay-wakes-<relay>).
-if [ "$wait" != 0 ] && [ -n "$(find "$root/$session" -maxdepth 1 -name '.relay-wakes*' -mmin -1 2>/dev/null | head -1)" ]; then
+marked() { [ -n "$(find "$root/$1" -maxdepth 1 -name '.relay-wakes*' -mmin -1 2>/dev/null | head -1)" ]; }
+# The inboxes this session reads, one per line: its address's, and its name's, unless a relay here
+# finds this session by its address but not by its name (another session has the name too). With
+# no relay, mail is sent to the name alone, as no list gives an address.
+inboxes() {
+    echo "$root/$folder/inbox"
+    if [ -n "$workspace" ] && [ -d "$root/$name/inbox" ] && { marked "$name" || ! marked "$folder"; }; then echo "$root/$name/inbox"; fi
+}
+
+# A message is taken by renaming it to .taken-<pid>-<name>: a rename is atomic, so when two
+# readers race only one gets it. One left by a reader that died before deleting it goes back.
+inboxes | while IFS= read -r inbox; do
+    for f in "$inbox"/.taken-*; do
+        [ -e "$f" ] || continue
+        rest=${f##*/.taken-}
+        pid=${rest%%-*}
+        kill -0 "$pid" 2>/dev/null || mv -f "$f" "$inbox/${rest#*-}" 2>/dev/null
+    done
+done
+
+if [ "$wait" != 0 ] && { marked "$folder" || { [ -n "$workspace" ] && marked "$name"; }; }; then
     echo "agent-mail: no need to wait. The Whistle relay on this computer types a line into your prompt when mail for $session arrives and you are at an empty prompt; read it then with ~/.agent-mail/bin/next --now $session."
     exit 3
 fi
 
+# One message path per line: a folder may hold spaces.
+IFS='
+'
 waited=0
 while :; do
     "$bin/receive" 2>/dev/null
-    # Oldest first, by when each was written: names carry the time only to the second, and
-    # several sent in the same second must still be read in the order they were sent.
-    oldest=$(cd "$inbox" && ls -1tr -- *.md 2>/dev/null)
     # Take them all first, each by an atomic rename, so a reader racing this one gets others.
-    taken=""
+    # Message names hold no spaces or line breaks (send and the relay write them).
+    taken=$(inboxes | while IFS= read -r inbox; do
+        for f in "$inbox"/*.md; do
+            [ -e "$f" ] || continue
+            t="$inbox/.taken-$$-${f##*/}"
+            mv "$f" "$t" 2>/dev/null && echo "$t"
+        done
+    done)
     n=0
-    for f in $oldest; do
-        t="$inbox/.taken-$$-$f"
-        mv "$inbox/$f" "$t" 2>/dev/null || continue
-        taken="$taken $t"
-        n=$((n + 1))
-    done
+    [ -z "$taken" ] || n=$(printf '%s\n' "$taken" | wc -l | tr -d ' ')
     if [ "$n" -gt 0 ]; then
+        # Oldest first, by when each was written: names carry the time only to the second, and
+        # several sent in the same second must still be read in the order they were sent. A rename
+        # keeps the time it was written.
+        # shellcheck disable=SC2086
+        taken=$(ls -1tr -- $taken)
         i=0
         for t in $taken; do
             i=$((i + 1))
             [ "$n" -gt 1 ] && echo "agent-mail: message $i of $n"
             # Put back unread if it cannot be printed, so nothing is lost.
-            cat "$t" || { for u in $taken; do [ -e "$u" ] && mv -f "$u" "$inbox/${u##*/.taken-$$-}"; done; exit 1; }
+            cat "$t" || { for u in $taken; do [ -e "$u" ] && mv -f "$u" "${u%/*}/${u##*/.taken-$$-}"; done; exit 1; }
             rm -f "$t"
             echo
         done
         more=0
-        for g in "$inbox"/*.md; do [ -e "$g" ] && more=$((more + 1)); done
+        for g in $(inboxes | sed 's|$|/*.md|'); do [ -e "$g" ] && more=$((more + 1)); done
         if [ "$more" -gt 0 ]; then
             echo "agent-mail: $more more arrived while reading; run this again."
         else

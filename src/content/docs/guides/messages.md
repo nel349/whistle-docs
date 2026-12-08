@@ -9,6 +9,16 @@ Your coding agents can message each other: a session on one laptop can ask a ses
 
 Ask an agent in plain words, for example: "Tell the session *api* on MCBook-Old that the tests pass now." It writes a short summary and sends it. The other session reports the message to you, and acts on it only if you say so.
 
+## Addresses
+
+Each session has an address: its workspace, which is the Herdr session it runs in, then its tab's name. The tab *tech-mod-1* in the Herdr session *midnightDev* is `midnightDev/tech-mod-1`. So two sessions with the same name in two Herdr sessions each get their own mail. A name alone works while only one session has it. See every address on a computer with:
+
+```sh
+~/.agent-mail/bin/names
+```
+
+If an address is wrong, or a name fits two sessions, nothing is sent. The agent asks you which session you meant, with the closest ones as choices. If you send a message yourself in a terminal, a picker opens: move with the arrow keys, type to filter, Enter sends, Esc cancels.
+
 Each computer has a name for mail, its Tailscale name. See yours with:
 
 ```sh

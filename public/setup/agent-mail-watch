@@ -1,29 +1,39 @@
 #!/bin/sh
-# Usage: watch [--once] <session>
-# Prints "NEW <path>" once for each message in ~/.agent-mail/<session>/inbox/, including ones already
-# waiting, and deletes expired messages (receive) as it goes; the message is then read with next.
+# Usage: watch [--once] <address>
+# Prints "NEW <path>" once for each message for the address (the inboxes next reads), including
+# ones already waiting, and deletes expired messages (receive) as it goes; the message is then
+# read with next.
 # With --once it stops after the first message it prints (older agents; next waits by itself).
 # Exit 3: no need to watch, the relay wakes this session (below).
 set -u
 umask 077
 once=no
 [ "${1:-}" = "--once" ] && { once=yes; shift; }
-[ -n "${1:-}" ] || { echo "usage: watch [--once] <session>" >&2; exit 2; }
+[ -n "${1:-}" ] || { echo "usage: watch [--once] <address>" >&2; exit 2; }
 root="${AGENT_MAIL_HOME:-$HOME/.agent-mail}"
 bin=$(cd "$(dirname "$0")" && pwd)
-inbox="$root/$1/inbox"
-mkdir -p "$inbox" && chmod 700 "$root"
+# An address, <workspace>/<name>, waits in <workspace>--<name>; mail to the name alone, as a sender
+# with no relay list writes it, in <name> (see next).
+case "$1" in
+  */*/*) echo "usage: watch [--once] <address>" >&2; exit 2 ;;
+  */*) folder="${1%%/*}--${1#*/}"; name=${1#*/} ;;
+  *) folder=$1; name="" ;;
+esac
+case "$folder/$name" in *..*|*@*|.*|-*) echo "usage: watch [--once] <address>" >&2; exit 2 ;; esac
+mkdir -p "$root/$folder/inbox" && chmod 700 "$root"
 # Where the Whistle relay wakes this session (it keeps a fresh .relay-wakes marker in its mail
 # folder), there is nothing to watch for: the relay types a line into the prompt when mail
 # arrives, and a watch of its own would only tell the session twice. Exit 3, as next does.
-if [ -n "$(find "$root/$1" -maxdepth 1 -name '.relay-wakes*' -mmin -1 2>/dev/null | head -1)" ]; then
-  echo "agent-mail: no need to watch. The Whistle relay on this computer types a line into your prompt when mail for $1 arrives and you are at an empty prompt; read it then with ~/.agent-mail/bin/next --now $1."
-  exit 3
-fi
+for marked in "$folder" ${name:+"$name"}; do
+  if [ -n "$(find "$root/$marked" -maxdepth 1 -name '.relay-wakes*' -mmin -1 2>/dev/null | head -1)" ]; then
+    echo "agent-mail: no need to watch. The Whistle relay on this computer types a line into your prompt when mail for $1 arrives and you are at an empty prompt; read it then with ~/.agent-mail/bin/next --now $1."
+    exit 3
+  fi
+done
 seen=""
 while true; do
   "$bin/receive" 2>/dev/null
-  for f in "$inbox"/*.md; do
+  for f in "$root/$folder/inbox"/*.md ${name:+"$root/$name/inbox"/*.md}; do
     [ -e "$f" ] || continue
     case " $seen " in *" $f "*) continue;; esac
     seen="$seen $f"
