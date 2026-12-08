@@ -16,7 +16,7 @@ umask 022
 BASE_URL="${WHISTLE_BASE_URL:-https://nel349.github.io/whistle-docs/setup}"
 HOME_DIR="${WHISTLE_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/whistle}"
 BIN_DIR="${WHISTLE_BIN_DIR:-$HOME/.local/bin}"
-FILES="whistle whistle-setup.sh add-herdr-session.sh statusline.sh agent-mail.sh agent-mail-send agent-mail-receive agent-mail-watch agent-mail-next agent-mail-whoami agent-mail-names agent-mail-pick agent-mail-tailscale-cli agent-mail-SKILL.md VERSION"
+FILES="whistle whistle-setup.sh add-herdr-session.sh statusline.sh herdr-rule-claude.toml herdr-rule-agy.toml agent-mail.sh agent-mail-send agent-mail-receive agent-mail-watch agent-mail-next agent-mail-whoami agent-mail-names agent-mail-pick agent-mail-tailscale-cli agent-mail-SKILL.md VERSION"
 
 say() { printf '%s\n' "$*"; }
 fail() { printf 'whistle install: %s\n' "$*" >&2; exit 1; }

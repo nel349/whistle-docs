@@ -933,6 +933,45 @@ if [ -x "$HERE/agent-mail.sh" ]; then
     fi
 fi
 
+# 4e. Herdr's question rules for Claude Code and Antigravity, widened where Herdr's own miss a
+# question, so the phone hears of it (W81, W104). A rule file setup did not write is left alone;
+# one it wrote is moved aside once Herdr ships a newer rule than the one it widens.
+if command -v herdr >/dev/null 2>&1; then
+    rules_dir="${XDG_CONFIG_HOME:-$HOME/.config}/herdr/agent-detection"
+    manifests="$(herdr server agent-manifests 2>/dev/null || true)"
+    for rule_agent in claude agy; do
+        shipped="$HERE/herdr-rule-$rule_agent.toml"
+        installed="$rules_dir/$rule_agent.toml"
+        [ -f "$shipped" ] || { todo "The Herdr rule for $rule_agent is missing from $HERE; run whistle update"; continue; }
+        base="$(sed -n 's/^# whistle-base: //p' "$shipped")"
+        remote="$(printf '%s\n' "$manifests" | sed -n "s/^[! ] *$rule_agent .* remote \([0-9.]*\) .*/\1/p" | head -1)"
+        newer=no
+        if [ -n "$remote" ] && [ "$remote" != "$base" ] && [ "$(printf '%s\n%s\n' "$base" "$remote" | sort -V | tail -1)" = "$remote" ]; then
+            newer=yes
+        fi
+        if [ -f "$installed" ] && ! grep -q '^# whistle-base: ' "$installed"; then
+            ok "Herdr's $rule_agent rule is your own ($installed); setup leaves it"
+        elif [ "$newer" = yes ]; then
+            if [ ! -f "$installed" ]; then
+                ok "Herdr's own $rule_agent rule ($remote) is newer than Whistle's; Herdr's is used"
+            elif [ "$CHECK_ONLY" = yes ]; then
+                todo "Herdr ships a newer $rule_agent rule ($remote); setup would move Whistle's aside"
+            else
+                mv -f "$installed" "$installed.whistle-retired"
+                did "Herdr ships a newer $rule_agent rule ($remote); Whistle's is moved aside to $installed.whistle-retired"
+            fi
+        elif [ -f "$installed" ] && cmp -s "$shipped" "$installed"; then
+            ok "Herdr's $rule_agent rule from Whistle is current"
+        elif [ "$CHECK_ONLY" = yes ]; then
+            todo "Herdr's $rule_agent rule from Whistle is not installed; setup would install it, so the phone hears every question"
+        else
+            mkdir -p "$rules_dir"
+            cp "$shipped" "$installed.tmp" && mv -f "$installed.tmp" "$installed"
+            did "Herdr's $rule_agent rule from Whistle installed, so the phone hears every question"
+        fi
+    done
+fi
+
 # 5. Each Herdr session: its detection rules current, and a relay of its own.
 if command -v herdr >/dev/null 2>&1; then
     while read -r name status _; do
