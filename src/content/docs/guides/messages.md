@@ -17,9 +17,15 @@ Each session has an address: its workspace, which is the Herdr session it runs i
 ~/.agent-mail/bin/names
 ```
 
-If an address is wrong, or a name fits two sessions, the message waits for you instead of going astray. Your phone shows it under **Messages to send**, with a notification: tap it and pick the session it goes to. The sessions are listed by workspace, each with its agent and folder, and you can search them. The one closest to the address the agent gave is marked **Closest**. Tap a session to send it there, or **Don't send** to drop it. If nobody picks within 30 minutes, it is not sent. Either way the agent gets a short mail saying where its message went, so it uses the right address next time and never asks you itself.
+If an address is wrong, or a name fits two sessions, the message waits for you instead of going astray. It shows in the conversation of the session that sent it, as **Who gets this message?**, with the address it tried and a notification. The sessions that fit are offered first, up to three, one tap each; **Another session…** or **All sessions…** opens every session, listed by workspace with its agent and folder, and searchable. Tap a session to send it there, or **Don't send** to drop it. When several messages wait, they come one at a time. If nobody picks within 30 minutes, it is not sent. Either way the agent gets a short mail saying where its message went, so it uses the right address next time and never asks you itself. A message from a session that isn't in your list waits on the home screen instead.
+
+When you name a session loosely ("tell the Android session…"), the agent doesn't guess: it sends with its best guess first and lets you pick, the same way. It sends straight away only when you gave the exact address or the session's exact name.
 
 If you send a message yourself in a terminal, a picker opens there instead: move with the arrow keys, type to filter, Enter sends, Esc cancels.
+
+## Sending a message on from your phone
+
+Long-press any message in a conversation and choose **Send to another session**. Pick the session, then one tap says what to do with it: **Just so you know**, **Review it**, or **Act on it**, with a note if you want one. Nothing to type. It arrives from `whistle/phone`, and a reply goes to the session that said it, not to you.
 
 Each computer has a name for mail, its Tailscale name. See yours with:
 

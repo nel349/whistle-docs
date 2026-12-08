@@ -1,5 +1,5 @@
 #!/bin/sh
-# Usage: send <to>[@<machine>] <from> "<subject>" <body-file>
+# Usage: send [--ask] <to>[@<machine>] <from> "<subject>" <body-file>
 # <to> is a session's address, <workspace>/<name>, as names [<machine>] lists it (the workspace is
 # the Herdr session it runs in), or its name alone while only one session has it; @<machine> sends
 # to another of your computers (its Tailscale name). <from> is your own address, as whoami prints
@@ -10,6 +10,9 @@
 # the message where they pick, and mails the agent what became of it; with no relay taking picks,
 # the agent gets the closest addresses and exit 4, and asks the user. With no relay to list the
 # sessions, it is sent as it is given.
+# --ask: <to> is only a guess. Nothing is sent to it: the user picks the session as above, the
+# guess offered first, even when it fits one session. Use it whenever the person did not give the
+# exact address or the exact session name.
 # Delivers one message to a session's inbox in ~/.agent-mail, a hidden folder only you can read.
 # On this machine it is written in place (temp file, then rename). To another of your computers
 # (its Tailscale name), it is posted to that computer's Whistle relay over the tailnet, which
@@ -19,7 +22,9 @@ set -eu
 umask 077
 # The tailnet port where each computer's relay takes mail, and only mail (whistle setup publishes it).
 mail_port=8442
-[ $# -eq 4 ] || { echo "usage: send <to>[@<machine>] <from> <subject> <body-file> (an address is <workspace>/<name>)" >&2; exit 2; }
+ask=""
+[ "${1:-}" = --ask ] && { ask=yes; shift; }
+[ $# -eq 4 ] || { echo "usage: send [--ask] <to>[@<machine>] <from> <subject> <body-file> (an address is <workspace>/<name>)" >&2; exit 2; }
 to=$1; from=$2; subject=$3; body=$4
 machine=""
 case "$to" in *@*) machine=${to#*@}; to=${to%%@*};; esac
@@ -70,6 +75,11 @@ from_sent=$from
 if [ -n "$machine" ] && ! awk -F '\t' '$2 != "" { found = 1 } END { exit !found }' "$directory"; then
   from_sent=${from#*/}
 fi
+# Asked, it never goes to the guess on its own: with no list to pick from, nothing is sent.
+if [ -n "$ask" ] && [ ! -s "$directory" ]; then
+  echo "not sent: you asked the user to pick, but no Whistle relay on $where lists the sessions. Ask the user for the address, with your question menu." >&2
+  exit 4
+fi
 if [ -s "$directory" ]; then
   # The one session the address fits: the same name, in the workspace given, or anywhere when the
   # address is a name alone. A session listed with no workspace (its relay is older) fits any.
@@ -77,12 +87,16 @@ if [ -s "$directory" ]; then
       if (index(w, "/")) { ws = substr(w, 1, index(w, "/") - 1); name = substr(w, index(w, "/") + 1) } }
     tolower($3) == name && (ws == "" || $2 == "" || tolower($2) == ws) { hits++; address = $1; clash = $6 }
     END { if (hits == 1 && clash == "") print "one\t" address; else if (hits > 0) print "many"; else print "none" }' "$directory")
-  case "$fit" in
-    one*) to=${fit#one	} ;;
+  case "$fit" in one*) to=${fit#one	} ;; esac
+  case "$ask$fit" in
+    one*) ;;
     *)
-      if [ "$fit" = many ]; then why="more than one session on $where fits $to$at"; else why="no session on $where has the address $to$at"; fi
+      if [ -n "$ask" ]; then why="${from#*/} asks you to pick who gets it; its guess is $to$at"
+      elif [ "$fit" = many ]; then why="more than one session on $where fits $to$at"; else why="no session on $where has the address $to$at"; fi
       "$bin/names" ${machine:+"$machine"} --near "$to" --tsv > "$work/near" 2>/dev/null || cp "$directory" "$work/near"
       [ -s "$work/near" ] || cp "$directory" "$work/near"
+      # Asked, with a guess that fits: the guess comes first.
+      case "$ask$fit" in yesone*) { awk -F '\t' -v a="$to" '$1 == a' "$directory"; awk -F '\t' -v a="$to" '$1 != a' "$work/near"; } > "$work/near.first" && mv "$work/near.first" "$work/near" ;; esac
       # A person at a terminal picks from every session, starting on the closest. An agent gets
       # the list: its commands read no terminal, or carry AI_AGENT (Claude Code and Antigravity CLI
       # set it), and a picker nobody answers gives up after a while (pick exits 3).
@@ -115,6 +129,7 @@ if [ -s "$directory" ]; then
           echo "machine: $machine"
           echo "url: $url"
           echo "best: $best"
+          [ -z "$ask" ] || echo "ask: yes"
         } > "$request/request"
         cp "$directory" "$request/candidates"
         cp "$body" "$request/body"

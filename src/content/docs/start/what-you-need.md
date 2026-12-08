@@ -11,7 +11,7 @@ Whistle is a native iPhone app that talks to a lightweight background relay on y
 - **[Herdr](https://herdr.dev) 0.7.5 or newer**, the terminal multiplexer your agents run in. Whistle discovers and controls sessions inside Herdr.
 - **A coding agent in Herdr:** **Claude Code** or **Antigravity CLI** (`agy`). Multiple Claude accounts (`CLAUDE_CONFIG_DIR`) are supported automatically.
 - **[Tailscale](https://tailscale.com)**, signed in, with MagicDNS and HTTPS Certificates turned on in the Tailscale admin console.
-- **The relay** (`herdr-mobile-relay` `0.25.8-rc.16` or newer), installed as a Herdr plugin. [Install on the laptop](/whistle-docs/start/install/) sets all of this up in one line.
+- **The relay** (`herdr-mobile-relay` `0.25.8-rc.20` or newer), installed as a Herdr plugin. [Install on the laptop](/whistle-docs/start/install/) sets all of this up in one line.
 
 ## On the iPhone
 
