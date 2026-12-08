@@ -80,7 +80,8 @@ awk -F '\t' 'BEGIN { OFS = "\t" }
 
 if [ -n "$near" ]; then
   # Closest first: the same name (case, dashes, dots and spaces ignored), then a name that holds the
-  # one asked for or is held by it, then one sharing a word of two letters or more; within each,
+  # one asked for or is held by it (of two letters or more, so a tab named 4 is not close to every
+  # address with a 4 in it), then one sharing a word of two letters or more; within each,
   # the sessions of the workspace asked for first.
   awk -F '\t' -v want="$near" 'BEGIN { OFS = "\t"
       wws = ""; w = tolower(want)
@@ -88,7 +89,7 @@ if [ -n "$near" ]; then
       n = split(w, words, /[- _.]+/); flat = w; gsub(/[- _.]/, "", flat) }
     { name = tolower($3); squeezed = name; gsub(/[- _.]/, "", squeezed); score = 0
       if (squeezed == flat) score = 6
-      else if (flat != "" && (index(squeezed, flat) || index(flat, squeezed))) score = 4
+      else if ((length(flat) >= 2 && index(squeezed, flat)) || (length(squeezed) >= 2 && index(flat, squeezed))) score = 4
       else for (i = 1; i <= n; i++) if (length(words[i]) >= 2 && index(name, words[i])) { score = 2; break }
       if (wws != "" && tolower($2) == wws) score += (score > 0 ? 1 : 0.5)
       if (score > 0) print score, NR, $0 }' "$list" | sort -t "$(printf '\t')" -k1,1nr -k2,2n | cut -f3- > "$work/near"

@@ -17,7 +17,9 @@ Each session has an address: its workspace, which is the Herdr session it runs i
 ~/.agent-mail/bin/names
 ```
 
-If an address is wrong, or a name fits two sessions, nothing is sent. The agent asks you which session you meant, with the closest ones as choices. If you send a message yourself in a terminal, a picker opens: move with the arrow keys, type to filter, Enter sends, Esc cancels.
+If an address is wrong, or a name fits two sessions, the message waits for you instead of going astray. Your phone shows it under **Messages to send**, with a notification: tap it and pick the session it goes to. The sessions are listed by workspace, each with its agent and folder, and you can search them. The one closest to the address the agent gave is marked **Closest**. Tap a session to send it there, or **Don't send** to drop it. If nobody picks within 30 minutes, it is not sent. Either way the agent gets a short mail saying where its message went, so it uses the right address next time and never asks you itself.
+
+If you send a message yourself in a terminal, a picker opens there instead: move with the arrow keys, type to filter, Enter sends, Esc cancels.
 
 Each computer has a name for mail, its Tailscale name. See yours with:
 

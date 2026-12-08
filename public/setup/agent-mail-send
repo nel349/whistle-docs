@@ -5,9 +5,11 @@
 # to another of your computers (its Tailscale name). <from> is your own address, as whoami prints
 # it. A tab's name with spaces may be given as it shows ("mn cli"): it is written as mn-cli.
 # The address is checked against the sessions the relays list before anything is sent. When it
-# fits none, or more than one, nothing is sent: a person at a terminal picks the session from the
-# list (pick); an agent gets the closest addresses and exit 4, and asks the user which one with its
-# own question menu (7 Dec 2026). With no relay to list the sessions, it is sent as it is given.
+# fits none, or more than one, it is not sent as given: a person at a terminal picks the session
+# from the list (pick). For an agent, the Whistle relay shows the choice on the user's phone, sends
+# the message where they pick, and mails the agent what became of it; with no relay taking picks,
+# the agent gets the closest addresses and exit 4, and asks the user. With no relay to list the
+# sessions, it is sent as it is given.
 # Delivers one message to a session's inbox in ~/.agent-mail, a hidden folder only you can read.
 # On this machine it is written in place (temp file, then rename). To another of your computers
 # (its Tailscale name), it is posted to that computer's Whistle relay over the tailnet, which
@@ -63,6 +65,11 @@ directory="$work/directory"
 "$bin/names" ${machine:+"$machine"} --tsv > "$directory" 2>/dev/null || : > "$directory"
 where="this computer"; at=""
 [ -z "$machine" ] || { where=$machine; at="@$machine"; }
+# A relay from before addresses (it lists no workspaces) takes a sender's name alone.
+from_sent=$from
+if [ -n "$machine" ] && ! awk -F '\t' '$2 != "" { found = 1 } END { exit !found }' "$directory"; then
+  from_sent=${from#*/}
+fi
 if [ -s "$directory" ]; then
   # The one session the address fits: the same name, in the workspace given, or anywhere when the
   # address is a name alone. A session listed with no workspace (its relay is older) fits any.
@@ -90,6 +97,30 @@ if [ -s "$directory" ]; then
       elif [ "$code" = 1 ]; then
         echo "not sent: no session picked." >&2
         exit 4
+      elif [ "$code" = 3 ] && [ -z "${AGENT_MAIL_NO_PICK:-}" ] && [ -n "$(find "$root/.picks" -maxdepth 1 -name '.ready*' -mmin -1 2>/dev/null | head -1)" ]; then
+        # A relay here takes picks (it renews its marker): it shows the choice on the user's phone.
+        id="$(date -u +%Y%m%dT%H%M%SZ)-$(od -An -N3 -tx1 /dev/urandom | tr -d ' \n')"
+        request="$root/.picks/.tmp-$id"
+        mkdir -p "$request"
+        # The closest session, only when one is close: with none, names lists them all.
+        best=""
+        cmp -s "$work/near" "$directory" || best=$(awk -F '\t' '$6 != "clash" { print $1; exit }' "$work/near")
+        url=""""; [ -z "$machine" ] || url="https://$machine.$suffix:${AGENT_MAIL_PORT:-$mail_port}/mail"
+        sent_as=$from; [ -z "$machine" ] || sent_as="$from_sent@$here"
+        {
+          echo "from: $sent_as"
+          echo "tried: $to$at"
+          echo "why: $why"
+          echo "subject: $(printf '%s' "$subject" | tr '\n\r' '  ')"
+          echo "machine: $machine"
+          echo "url: $url"
+          echo "best: $best"
+        } > "$request/request"
+        cp "$directory" "$request/candidates"
+        cp "$body" "$request/body"
+        mv "$request" "$root/.picks/$id"
+        echo "not sent yet: $why. The user picks the session on their phone, in Whistle, and it is sent there. You get a mail saying where it went, or that it was not sent. Do not send it again; go on with your work."
+        exit 0
       else
         {
           echo "not sent: $why. Send again to one of these addresses; an agent asks the user which one, with its question menu, and does not guess:"
@@ -98,11 +129,6 @@ if [ -s "$directory" ]; then
         exit 4
       fi ;;
   esac
-fi
-# A relay from before addresses (it lists no workspaces) takes a sender's name alone.
-from_sent=$from
-if [ -n "$machine" ] && ! awk -F '\t' '$2 != "" { found = 1 } END { exit !found }' "$directory"; then
-  from_sent=${from#*/}
 fi
 # An address's mail waits in <workspace>--<name>; a name's in <name>. A file name holds no "/".
 folder=$(printf '%s' "$to" | sed 's|/|--|')

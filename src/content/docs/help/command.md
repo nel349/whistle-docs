@@ -5,7 +5,7 @@ description: Every subcommand, environment option, and file location.
 
 | Command | What it does |
 |---|---|
-| `whistle setup` | First updates the `whistle` scripts themselves, as `whistle update` does (if the download fails, it says why and uses the installed copy). Then installs or updates Herdr, `herdr-mobile-relay` (`0.25.8-rc.15`+), Tailscale, agent hooks/status lines, remote push gateway, and `agent-mail`, and starts the relay on Tailscale. Safe to re-run anytime. |
+| `whistle setup` | First updates the `whistle` scripts themselves, as `whistle update` does (if the download fails, it says why and uses the installed copy). Then installs or updates Herdr, `herdr-mobile-relay` (`0.25.8-rc.16`+), Tailscale, agent hooks/status lines, remote push gateway, and `agent-mail`, and starts the relay on Tailscale. Safe to re-run anytime. |
 | `whistle setup --pair` | Runs `whistle setup`, then draws a fresh one-use QR pairing code for your main Herdr session. The one-line installer runs this. |
 | `whistle check` | Read-only check: reports every component with `✓` or `✗` without changing anything. |
 | `whistle pair [session]` | Gives a named Herdr session its own relay and shows its pairing QR code. Run inside that session's pane or pass the session name. |
