@@ -8,9 +8,9 @@ const softwareJsonLd = JSON.stringify({
 	name: 'Whistle',
 	alternateName: 'Whistle: Agent Remote',
 	applicationCategory: 'DeveloperApplication',
-	operatingSystem: 'iOS 17+, macOS, Linux, Windows (WSL2)',
+	operatingSystem: 'iOS 17+, Android 10+, macOS, Linux, Windows (WSL2)',
 	description:
-		'Native iPhone companion for reading, approving, and steering coding agents (Claude Code, Antigravity CLI, and other Herdr terminal agents) running on your own laptop over end-to-end encrypted Tailscale connections.',
+		'Native iOS and Android companion for reading, approving, and steering coding agents (Claude Code, Antigravity CLI, Codex, Gemini, and Grok) running on your own laptop over end-to-end encrypted Tailscale connections.',
 	url: 'https://nel349.github.io/whistle-docs/',
 	softwareHelp: 'https://nel349.github.io/whistle-docs/agent-guide.md',
 	offers: {
@@ -26,16 +26,24 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'Whistle',
-			description: 'Read, approve, and steer the coding agents running on your laptop from your iPhone — end-to-end encrypted over Tailscale.',
+			description: 'Read, approve, and steer the coding agents running on your laptop from iOS and Android — end-to-end encrypted over Tailscale.',
 			favicon: '/favicon.svg',
 			logo: {
-				src: './src/assets/whistle-icon.svg',
+				light: './src/assets/whistle-mark-black.svg',
+				dark: './src/assets/whistle-mark-white.svg',
 				alt: 'Whistle',
 			},
 			customCss: ['./src/styles/custom.css'],
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/nel349/whistle-docs' }],
 			editLink: { baseUrl: 'https://github.com/nel349/whistle-docs/edit/main/' },
 			head: [
+				{
+					tag: 'link',
+					attrs: {
+						rel: 'apple-touch-icon',
+						href: '/whistle-docs/apple-touch-icon.png',
+					},
+				},
 				{
 					tag: 'link',
 					attrs: {

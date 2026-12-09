@@ -1,4 +1,4 @@
-/* Whistle Sharp Architectural Field Manual — 0px radius, Jet Obsidian Dark + Drafting Vellum Light */
+/* Whistle Brand Docs — Whistle Aqua Dual-Gradient + Concentric Contours + Monochrome Mesh Lattice */
 
 @font-face {
 	font-family: 'Space Grotesk';
@@ -68,57 +68,60 @@
 :root {
 	--sl-font: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 	--sl-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-	--whistle-display: 'Space Grotesk', 'IBM Plex Sans', sans-serif;
-	--sl-line-height-headings: 1.32;
+	--whistle-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+	--sl-line-height-headings: 1.28;
 
-	--sl-color-accent-low: #082924;
-	--sl-color-accent: #19e5c6;
-	--sl-color-accent-high: #9ef7e9;
+	/* Whistle Aqua Dark (DESIGN.md canonical tokens) */
+	--sl-color-accent-low: #0B2626;
+	--sl-color-accent: #3DD6C1;
+	--sl-color-accent-high: #9EF7EB;
+	--whistle-g1-start: #3DD6C1;
+	--whistle-g1-end: #00C4E8;
+	--whistle-g2-start: #FF9429;
+	--whistle-g2-end: #FFD057;
 
-	--sl-color-white: #f1f5f9;
-	--sl-color-gray-1: #d9e2ec;
-	--sl-color-gray-2: #a5b4c6;
-	--sl-color-gray-3: #7c8da1;
-	--sl-color-gray-4: #3a4c5e;
-	--sl-color-gray-5: #212c38;
-	--sl-color-gray-6: #0c1118;
-	--sl-color-black: #050709;
+	--sl-color-white: #F2F7F8;
+	--sl-color-gray-1: #D9E5E8;
+	--sl-color-gray-2: #9EB1BD;
+	--sl-color-gray-3: #768A98;
+	--sl-color-gray-4: #31404E;
+	--sl-color-gray-5: #1A242E;
+	--sl-color-gray-6: #0D131B;
+	--sl-color-black: #070A0E;
 
-	--sl-color-bg: #050709;
-	--sl-color-bg-nav: #050709;
-	--sl-color-bg-sidebar: #090d12;
-	--sl-color-bg-inline-code: #0f1620;
-	--sl-color-hairline-light: #212c38;
-	--sl-color-hairline-shade: #212c38;
+	--sl-color-bg: #070A0E;
+	--sl-color-bg-nav: rgba(7, 10, 14, 0.84);
+	--sl-color-bg-sidebar: #0A0F15;
+	--sl-color-bg-inline-code: #121B24;
+	--sl-color-hairline-light: rgba(255, 255, 255, 0.09);
+	--sl-color-hairline-shade: rgba(255, 255, 255, 0.09);
 }
 
 :root[data-theme='light'] {
-	--sl-color-accent-low: #d6ede8;
-	--sl-color-accent: #0a6e63;
-	--sl-color-accent-high: #074f47;
+	/* Whistle Aqua Light (DESIGN.md canonical tokens) */
+	--sl-color-accent-low: #D8F0EC;
+	--sl-color-accent: #0E8F80;
+	--sl-color-accent-high: #085A51;
+	--whistle-g1-start: #0E8F80;
+	--whistle-g1-end: #0092B8;
+	--whistle-g2-start: #E07414;
+	--whistle-g2-end: #F2A824;
 
-	--sl-color-white: #11151a;
-	--sl-color-gray-1: #1f2730;
-	--sl-color-gray-2: #353f4b;
-	--sl-color-gray-3: #566371;
-	--sl-color-gray-4: #8e97a1;
-	--sl-color-gray-5: #c6beb0;
-	--sl-color-gray-6: #ebe5d8;
-	--sl-color-black: #f3efe6;
+	--sl-color-white: #0B1216;
+	--sl-color-gray-1: #1B272E;
+	--sl-color-gray-2: #3A4B56;
+	--sl-color-gray-3: #5C6E7B;
+	--sl-color-gray-4: #8E9FA9;
+	--sl-color-gray-5: #C9D8D9;
+	--sl-color-gray-6: #E7F0F0;
+	--sl-color-black: #F1F6F6;
 
-	--sl-color-bg: #f3efe6;
-	--sl-color-bg-nav: #f3efe6;
-	--sl-color-bg-sidebar: #ebe5d8;
-	--sl-color-bg-inline-code: #e4ddd0;
-	--sl-color-hairline-light: #c6beb0;
-	--sl-color-hairline-shade: #c6beb0;
-}
-
-/* Strictly rectilinear 0px geometry across Starlight docs to match the landing page */
-*,
-*::before,
-*::after {
-	border-radius: 0 !important;
+	--sl-color-bg: #F1F6F6;
+	--sl-color-bg-nav: rgba(241, 246, 246, 0.86);
+	--sl-color-bg-sidebar: #E8F0F0;
+	--sl-color-bg-inline-code: #E2ECEC;
+	--sl-color-hairline-light: rgba(11, 18, 22, 0.10);
+	--sl-color-hairline-shade: rgba(11, 18, 22, 0.10);
 }
 
 ::selection {
@@ -130,6 +133,11 @@ html {
 	caret-color: var(--sl-color-accent);
 	scrollbar-color: var(--sl-color-gray-4) transparent;
 	scrollbar-width: thin;
+}
+
+header.header {
+	backdrop-filter: blur(18px) saturate(150%);
+	-webkit-backdrop-filter: blur(18px) saturate(150%);
 }
 
 a {
@@ -152,43 +160,63 @@ h4,
 }
 
 .site-title {
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
-	font-size: 1.05rem;
+	color: var(--sl-color-white);
+	font-weight: 700;
+	letter-spacing: -0.025em;
+	font-size: 1.08rem;
+	gap: 0.55rem;
+}
+
+.site-title img {
+	width: 24px;
+	height: 24px;
 }
 
 h1 {
-	letter-spacing: -0.03em;
-	line-height: 1.32;
+	letter-spacing: -0.032em;
+	line-height: 1.24;
 }
 
 h2,
 h3,
 h4 {
-	letter-spacing: -0.02em;
-	line-height: 1.38;
+	letter-spacing: -0.022em;
+	line-height: 1.32;
 }
 
 .sl-markdown-content p,
 .sl-markdown-content li {
 	text-wrap: pretty;
-	line-height: 1.62;
-	max-width: 58ch;
+	line-height: 1.65;
+	max-width: 66ch;
 }
 
-.sl-markdown-content code,
 .sl-markdown-content pre {
-	line-height: 1.5;
+	border-radius: 14px;
+	border: 1px solid var(--sl-color-hairline-light);
+}
+
+.sl-markdown-content code:not(pre code) {
+	border-radius: 6px;
+	padding: 0.14em 0.42em;
+}
+
+.sl-markdown-content .starlight-aside {
+	border-radius: 16px;
+}
+
+nav.sidebar a {
+	border-radius: 10px;
+	line-height: 1.42;
+}
+
+starlight-toc a {
+	line-height: 1.42;
 }
 
 .sl-markdown-content td,
 .sl-markdown-content th {
 	line-height: 1.5;
-}
-
-starlight-toc a,
-nav.sidebar a {
-	line-height: 1.42;
 }
 
 table {

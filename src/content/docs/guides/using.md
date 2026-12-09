@@ -1,52 +1,59 @@
 ---
 title: Using Whistle
-description: Your inbox, live chats, approvals, voice dictation, files, diffs, push alerts, and starting new sessions from your iPhone.
+description: The living Tailscale agent mesh, Decision Stack with Slide-to-Approve, live chats, voice dictation, files, diffs, notifications, and 15 palettes on iOS and Android.
 ---
 
-## Your agents, as an inbox
+## Your agents, as a living Tailscale mesh
 
-Sessions are ordered so what needs your attention always rises to the top: **Waiting on you** first, then **Working**, then **Ready**, and recently **Ended** sessions below. A waiting session previews what it is asking right in the list.
+Home opens directly onto your fleet over a frameless **Whistle × Tailscale Agent Mesh** that mirrors every active session around your computer's hub:
 
-Tap the title at the top of the inbox to switch between paired laptops and named Herdr sessions, or tap **`+`** to **start a brand-new session** right from your phone — pick a folder (or create one), name the tab, pick the agent (Claude Code or Antigravity CLI), and send your first prompt.
+- **Inspect any agent in place:** press and glide ("finger hover") or hover with a pointer over the mesh to snap magnetically to nearby agents and inspect their name, CLI glyph, and live state (`calling`, `active`, or `quiet`).
+- **Tap to focus or open:** tap a calling agent to bring its approval card to the front of the Decision Stack, tap a working or quiet agent to jump straight into chat, or tap open mesh space to send a ping ripple across your tailnet.
+- **Original CLI glyphs:** every session carries Whistle's crisp monochrome glyph for **Claude Code**, **Antigravity**, **Codex**, **Gemini**, or **Grok**.
+- **Switch machines or start fresh:** tap the Tailscale machine pill above the mesh to switch paired laptops, or tap **`+`** to launch a brand-new session right from your phone.
 
-## A session, as a chat
+## Decision Stack & Slide-to-Approve
 
-- **Clean conversation feed:** your messages and the agent's Markdown replies (including headings, lists, tables, quotes, and syntax-highlighted code blocks), with tool steps neatly folded into expandable rows and user interrupts shown as quiet dividers.
-- **Pinned plan:** when a session has an open task list, its current step stays pinned at the top and automatically hides once all tasks finish.
-- **Live working pill:** shows the exact step in progress, elapsed time, token/context usage, running background tasks, and a **Stop** button while working.
-- **Terminal view:** tap the terminal icon to view the live terminal screen — plus any sibling shell panes in the same Herdr tab — with clickable wrapped URLs and a `+` button to open a new shell beside the agent.
+When one or more agents wait for permission or ask a structured question, they stack right beneath the mesh so you can inspect commands and act without leaving Home:
 
-## Approving commands & answering questions
+- **One-handed Slide-to-Approve:** drag the fluid droplet across the track (78% haptic detent) to approve commands without accidental pocket taps; automatically falls back to direct tap when Reduce Motion or VoiceOver/TalkBack is enabled.
+- **Ignore noisy or test agents:** swipe, tap the overflow action, or long-press any agent to tuck it into the collapsible **Ignored** section at the bottom of Home (hiding it from the mesh, Calling stack, Working capsules, Cross-Chat Triage, and ongoing status notifications) and restore it anytime.
 
-When an agent asks permission to run a command or presents a structured question (including multi-step runs and option previews), Whistle replaces the composer with a focused answer card:
+## A session, as a calm chat
 
-- Long commands scroll cleanly inside the card so the choices stay in view.
-- Dangerous approvals ask for a quick confirm before sending **Allow**.
-- Freeform answers fold the card above the keyboard so you can see what you're typing.
+- **Clean conversation feed:** borderless editorial replies with Markdown headings, lists, tables, quotes, and syntax-highlighted code blocks, plus collapsible vertical dot-track tool steps.
+- **Cross-Chat Triage:** if *another* agent blocks while you are reading a conversation, a compact floating banner appears right above the composer so you can approve, open, or snooze it without losing your place.
+- **Pinned plan:** when a session has an open task list, its current step stays pinned at the top and hides automatically once every task finishes.
+- **Live working pill:** shows the active step, elapsed duration, token/context usage, running background tasks, and a **Stop** button.
+- **Terminal view:** tap the terminal icon to view the live terminal screen — plus sibling shell panes in the same Herdr tab — with clickable wrapped URLs and a `+` button to open a new shell beside the agent.
 
 ## Voice, photos, and file attachments
 
-- **Voice dictation & read-aloud:** tap the microphone to dictate using Apple's on-device speech recognition (works with Bluetooth headphones too), and tap **Send** while speaking to stop and send every word. Tap any reply's menu to hear it read aloud.
-- **Photos & camera:** attach library photos, paste copied images, or snap a photo with the camera — Whistle uploads them directly to your own laptop relay.
-- **Files:** attach code, text, Markdown, JSON, CSV, PDF, or office documents up to 20 MB from the iOS Files picker.
-- **Offline resilience:** messages sent while your laptop briefly disconnects wait in the outbox and deliver once reconnected without ever typing twice.
+- **Voice dictation & read-aloud:** tap the voice droplet to dictate with on-device speech recognition (works with Bluetooth headsets too), and tap **Send** while speaking to stop and send every word. Open any reply's menu to hear it read aloud.
+- **Photos & camera:** attach library photos, paste copied images, or snap a photo with the camera — Whistle uploads them directly to your laptop relay.
+- **Files:** attach code, text, Markdown, JSON, CSV, PDF, or office documents up to 20 MB.
+- **Offline resilience:** messages sent while your laptop briefly disconnects wait in the outbox and deliver automatically on reconnect.
 
 ## Files, diffs, and clickable links
 
-Open the conversation's **`…`** menu to access **Files**, **Changes**, **Background Tasks**, **Usage**, **Find**, and **Settings**:
+Open the conversation's **`…`** menu for **Files**, **Changes**, **Background Tasks**, **Usage**, **Find**, and **Settings**:
 
-- **Files browser:** browse the session's folder, read Markdown as formatted documents, inspect code with line numbers, and view images or videos.
+- **Files browser:** browse the session's folder, read formatted Markdown, inspect code with line numbers, and preview images or videos.
 - **Git changes:** review every modified file with colorized diffs.
-- **Clickable file links:** every file path or `file://` link mentioned in an agent's reply opens directly to the referenced line on your laptop (read-only, with sensitive key directories blocked).
+- **Clickable file links:** every file path or `file://` link mentioned in a reply opens directly to that line on your laptop (read-only, with sensitive key paths blocked).
 
-## Push notifications & Lock Screen Live Activities
+## Notifications & Live Activities
 
-- **Live Activities:** active and waiting sessions appear on your Lock Screen and Dynamic Island; tapping a card jumps straight into that conversation.
-- **Remote push alerts:** get notified when a session needs approval, asks a question, or finishes — even when Whistle is closed. See [Push notifications](/whistle-docs/guides/push-notifications/).
+- **Master Notifications toggle:** pause all remote (APNs/FCM) and local alerts in one tap under **Settings → Notifications** — ideal while running tests — without losing your saved per-event preferences.
+- **Granular alerts & privacy:** choose alerts for **Needs approval or question** and **Session finished**, hide session names on the Lock Screen, send a test alert, or clear delivered notifications.
+- **Live Activities (iOS) & Ongoing Status (Android):** track active and waiting runs directly on the Lock Screen and Dynamic Island. See [Push notifications](/whistle-docs/guides/push-notifications/).
 
-## Settings, themes & demo mode
+## Settings, 15 dual-gradient palettes & demo mode
 
-Open **Settings** from the inbox or any conversation's **`…`** menu to choose a color palette (**Whistle**, **Claude**, **Grok**, **Gemini**, or **Codex**, light or dark), toggle the pinned plan, inspect open-source licences, share a scrubbed diagnostic log, or launch **Try interactive demo**.
+Open **Settings** from Home or any conversation to switch between Light, Dark, or System mode and choose from **15 strict 2-gradient palettes**:
+
+- **10 Signature & Cypherpunk palettes:** **Whistle Aqua** (default), **Aqua Pulse**, **Sovereign Zero**, **Midnight Silk**, **Blood Moon**, **Zero-Knowledge**, **Cyber Orchid**, **Noir Violet**, **Obsidian Plasma**, and **Tokyo Ghost**.
+- **5 Agent Ecosystem palettes:** **Claude**, **Antigravity**, **Grok**, **Gemini**, and **Codex** (plus automatic ecosystem matching).
 
 ## Several Claude accounts
 
