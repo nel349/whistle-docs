@@ -1,6 +1,6 @@
 # Whistle — Complete Documentation & Agent Runbook Corpus
 
-> Whistle is a native iPhone app for reading, approving, and steering coding agents (Claude Code, Antigravity CLI, and other Herdr terminal agents) running on your own macOS, Linux, or Windows (WSL2) computer over an end-to-end encrypted Tailscale connection — with zero cloud accounts, zero cloud transcript servers, on-device voice dictation, file/diff inspection, Live Activities, and optional stateless APNs push notifications.
+> Whistle is a native iOS and Android app for reading, approving, and steering coding agents (Claude Code, Antigravity CLI, Codex, Gemini CLI, and Grok running in Herdr) on your own macOS, Linux, or Windows (WSL2) computer over an end-to-end encrypted Tailscale connection — with zero cloud accounts, zero cloud transcript servers, a living Tailscale mesh, Slide-to-Approve Decision Stack, inline @CLI sub-sessions, mid-flight Send Now, pinned last-10 edited-files Diff | File viewer, on-device voice dictation, Lock Screen Live Activities & Android ongoing live status, and optional stateless APNs/FCM push notifications.
 
 - Website: https://nel349.github.io/whistle-docs/
 - Agent entry point: https://nel349.github.io/whistle-docs/agent-guide.md
@@ -16,7 +16,7 @@ Source: https://nel349.github.io/whistle-docs/agent-guide.md
 
 # Whistle: guide & runbooks for coding agents
 
-You are helping a person set up, pair, or troubleshoot **Whistle**, a native iPhone app that connects to coding agents (Claude Code, Antigravity CLI, and other agents running in Herdr) on their laptops over their own private Tailscale tailnet.
+You are helping a person set up, pair, or troubleshoot **Whistle**, a native **iOS and Android** app that connects to coding agents (**Claude Code**, **Antigravity CLI**, **Codex**, **Gemini CLI**, and **Grok** running in Herdr) on their laptops over their own private Tailscale tailnet.
 
 Pick the runbook below that matches what the person needs, follow it step by step, verify each step yourself with its read-only commands, and tell the person plainly what you see and what they do next. Stay with them until the runbook's **Done when** holds.
 
@@ -31,7 +31,7 @@ Pick the runbook below that matches what the person needs, follow it step by ste
 |---|---|
 | To set up this laptop (macOS, Linux, or Windows WSL2) for Whistle | https://nel349.github.io/whistle-docs/runbooks/setup-laptop.md |
 | Tailscale not working, or new to Tailscale | https://nel349.github.io/whistle-docs/runbooks/tailscale.md |
-| To pair their iPhone, or a pairing code expired | https://nel349.github.io/whistle-docs/runbooks/pair-phone.md |
+| To pair their phone (iOS or Android), or a pairing code expired | https://nel349.github.io/whistle-docs/runbooks/pair-phone.md |
 | A named Herdr session (`herdr --session <name>`) on the phone too | https://nel349.github.io/whistle-docs/runbooks/another-session.md |
 | Push notifications not arriving when Whistle is closed | https://nel349.github.io/whistle-docs/runbooks/push-notifications.md |
 | Agents messaging each other across computers (`agent-mail`), or turning that on/off | https://nel349.github.io/whistle-docs/runbooks/messages-between-computers.md |
@@ -62,23 +62,24 @@ command -v whistle && whistle check || echo "whistle not installed"
 
 ## What you need
 Source: https://nel349.github.io/whistle-docs/start/what-you-need/
-Summary: The pieces Whistle uses, on the laptop and on the phone.
+Summary: The pieces Whistle uses, on the laptop and on iOS or Android.
 
-Whistle is a native iPhone app that talks to a lightweight background relay on your laptop (`herdr-mobile-relay`). The two meet over your own private Tailscale tailnet, and everything between them is encrypted end to end.
+Whistle is a native **iOS (Liquid Glass)** and **Android (Material 3 Expressive)** app that talks to a lightweight background relay on your laptop (`herdr-mobile-relay`). The two meet over your own private Tailscale tailnet, and everything between them is encrypted end to end.
 
 ## On the laptop
 
 - **macOS, Linux, or Windows 10/11 with WSL2.** On Windows, everything runs inside Ubuntu on WSL2: see [Windows (WSL2)](/whistle-docs/guides/windows/).
 - **[Herdr](https://herdr.dev) 0.7.5 or newer**, the terminal multiplexer your agents run in. Whistle discovers and controls sessions inside Herdr.
-- **A coding agent in Herdr:** **Claude Code** or **Antigravity CLI** (`agy`). Multiple Claude accounts (`CLAUDE_CONFIG_DIR`) are supported automatically.
+- **A coding agent in Herdr:** **Claude Code**, **Antigravity CLI** (`agy`), **Codex**, **Gemini CLI**, or **Grok**. Multiple Claude accounts (`CLAUDE_CONFIG_DIR`) are supported automatically.
 - **[Tailscale](https://tailscale.com)**, signed in, with MagicDNS and HTTPS Certificates turned on in the Tailscale admin console.
 - **The relay** (`herdr-mobile-relay` `0.25.8-rc.20` or newer), installed as a Herdr plugin. [Install on the laptop](/whistle-docs/start/install/) sets all of this up in one line.
 
-## On the iPhone
+## On your phone or tablet
 
-- **iOS 17 or newer.**
+- **iPhone / iPad:** **iOS 17 or newer** (with Liquid Glass on iOS 26+ and iPad split view).
+- **Android:** **Android 9 (API 28) or newer**, with adaptive single-pane and foldable/tablet dual-pane layouts.
 - **Tailscale**, signed in to the same Tailscale account as your laptop.
-- **The Whistle app** (available via TestFlight developer beta). Want to preview Whistle before setting up your laptop? Tap **Try interactive demo** on first launch (or anytime under **Settings → Setup & Help**).
+- **The Whistle app.** Want to preview Whistle before setting up your laptop? Tap **Try interactive demo** on first launch (or anytime under **Settings → Setup & Help**).
 
 ## What it costs
 
@@ -100,7 +101,7 @@ On Windows, open Ubuntu on WSL2 first and run the line inside it. [Windows (WSL2
 
 Tailscale is the private network between your phone and your laptop. The line below installs it if it is missing; the two account steps are yours:
 
-- **Sign in** when it asks: in the Tailscale app on macOS, or at the link it prints on Linux. Sign in on your iPhone too, with the same account.
+- **Sign in** when it asks: in the Tailscale app on macOS, or at the link it prints on Linux. Sign in on your phone (iPhone or Android) too, with the same account.
 - In the [Tailscale admin console](https://login.tailscale.com/admin/dns), turn on **MagicDNS** and **HTTPS Certificates**, once.
 
 New to Tailscale? [Set up Tailscale](/whistle-docs/guides/tailscale/) walks through it.
@@ -118,10 +119,10 @@ It verifies every downloaded file against published SHA-256 checksums, then:
 3. installs or updates `herdr-mobile-relay` (`0.25.8-rc.20` or newer) as a Herdr plugin;
 4. installs Tailscale if missing and waits while you sign in;
 5. starts the relay in the background on Tailscale so it survives restarts (asks you to confirm once);
-6. configures Claude Code and Antigravity CLI hooks and status lines so the phone shows context usage and stays attached to live transcripts;
+6. configures Claude Code, Antigravity CLI, and Codex hooks/rules and status lines so your phone shows context usage and stays attached to live transcripts;
 7. enables remote push notifications via the stateless APNs gateway (opt out with `WHISTLE_APNS_GATEWAY=off`);
 8. enables `agent-mail` between your computers (turn off anytime with `whistle mail off`);
-9. displays a one-use QR pairing code for your iPhone.
+9. displays a one-use QR pairing code for your phone (iOS or Android).
 
 If anything is left for you to do, setup prints one clear line per item. Fix it, then run the same command again — everything already configured is left untouched.
 
@@ -137,9 +138,9 @@ Next: [Pair your phone](/whistle-docs/start/pair/).
 
 ## Set up Tailscale
 Source: https://nel349.github.io/whistle-docs/guides/tailscale/
-Summary: Your first time with Tailscale, step by step, on the laptop and on the iPhone.
+Summary: Your first time with Tailscale, step by step, on your laptop and on iOS or Android.
 
-Tailscale makes a private network, called a tailnet, between your own devices. Whistle uses it so your iPhone can reach your laptop from anywhere, without opening anything to the internet. You set it up once.
+Tailscale makes a private network, called a tailnet, between your own devices. Whistle uses it so your phone (iPhone or Android) can reach your laptop from anywhere, without opening anything to the internet. You set it up once.
 
 The [install line](/whistle-docs/start/install/) does the laptop part for you and waits while you do the steps below. If your coding agent is helping, it checks each step with you until everything works.
 
@@ -160,13 +161,13 @@ Open the [DNS page of the Tailscale admin console](https://login.tailscale.com/a
 
 This gives the laptop a private address ending in `.ts.net` with a real certificate, so the phone's connection is encrypted and trusted. You do it once for your tailnet, not once per laptop.
 
-## 3. Sign in on the iPhone
+## 3. Sign in on your phone
 
-Install **Tailscale** from the App Store, open it, and sign in with **the same account** as the laptop. Allow it to add a VPN configuration when iOS asks, and leave it on.
+Install **Tailscale** from the App Store (iOS) or Google Play (Android), open it, and sign in with **the same account** as the laptop. Allow it to add a VPN configuration when asked, and leave it on.
 
 ## 4. Check both are there
 
-The [Machines page](https://login.tailscale.com/admin/machines) lists your laptop and your iPhone, both connected. On the laptop, `whistle check` shows every Tailscale line with a ✓.
+The [Machines page](https://login.tailscale.com/admin/machines) lists your laptop and your phone, both connected. On the laptop, `whistle check` shows every Tailscale line with a ✓.
 
 Then [pair your phone](/whistle-docs/start/pair/).
 
@@ -175,8 +176,8 @@ Then [pair your phone](/whistle-docs/start/pair/).
 | What you see | What to do |
 |---|---|
 | The install line asks for a password | Your Mac's login password: macOS asks for it to install Tailscale's network extension. Only an administrator account can give it. |
-| The iPhone is not on the Machines page | Sign in on the iPhone with the same account as the laptop. |
-| The iPhone is listed but not connected | Open Tailscale on the iPhone and turn it on. |
+| Your phone is not on the Machines page | Sign in on your phone with the same account as the laptop. |
+| Your phone is listed but not connected | Open Tailscale on your phone and turn it on. |
 | `whistle check` says HTTPS certificates are off | Step 2. It takes effect within a minute. |
 | A work laptop where Tailscale is managed by your company | Ask your IT team; it may be limited. |
 
@@ -184,9 +185,9 @@ Then [pair your phone](/whistle-docs/start/pair/).
 
 ## Pair your phone
 Source: https://nel349.github.io/whistle-docs/start/pair/
-Summary: Scan the laptop's code once, and Whistle shows your sessions.
+Summary: Scan the laptop's code once on iOS or Android, and Whistle shows your sessions.
 
-A pairing code is a one-use QR code your laptop shows on screen. It expires after 10 minutes and pairs one iPhone. Running the pair command again generates a fresh code.
+A pairing code is a one-use QR code your laptop shows on screen. It expires after 10 minutes and pairs one phone or tablet (iOS or Android). Running the pair command again generates a fresh code.
 
 ## Show the code on the laptop
 
@@ -196,16 +197,16 @@ The install line ends by showing the code. To show a fresh code anytime for your
 whistle setup --pair
 ```
 
-## Scan it on your iPhone
+## Scan it on your phone
 
 1. Open **Whistle**. First launch opens a short guided onboarding with **Pair with your laptop** *(or tap **Try interactive demo** to explore Whistle offline first)*.
 2. Point the camera at the QR code on your laptop screen.
-3. Whistle performs the end-to-end handshake, saves its device credential in the iPhone Keychain, and opens your live session inbox.
-4. When iOS asks about **Notifications**, tap **Allow** so Whistle can alert you when an agent waits on you or finishes.
+3. Whistle performs the end-to-end handshake, saves its device credential in hardware-backed storage (**iOS Keychain** or **Android Keystore**), and opens your live agent mesh.
+4. When your phone asks about **Notifications**, tap **Allow** so Whistle can alert you (and show Lock Screen live status) when an agent waits on you or finishes.
 
 If camera access isn't available, tap **Paste a code instead** and paste the pairing link shown beneath the code. If pairing hits a snag (for instance Tailscale isn't connected on the phone yet), Whistle diagnoses the exact cause inline.
 
-Each iPhone pairs as its own device, so pairing a second phone never signs out the first.
+Each phone or tablet pairs as its own device, so pairing an iPhone and an Android device side by side never signs either one out.
 
 ## More than one laptop or Herdr session
 
@@ -216,7 +217,7 @@ Each iPhone pairs as its own device, so pairing a second phone never signs out t
 
 ## Using Whistle
 Source: https://nel349.github.io/whistle-docs/guides/using/
-Summary: The living Tailscale agent mesh, Decision Stack with Slide-to-Approve, live chats, voice dictation, files, diffs, notifications, and 15 palettes on iOS and Android.
+Summary: The living Tailscale agent mesh, Decision Stack with Slide-to-Approve, inline @CLI sub-sessions, mid-flight Send Now, pinned edited-files diff tray, voice dictation, notifications, and 15 palettes on iOS and Android.
 
 ## Your agents, as a living Tailscale mesh
 
@@ -225,43 +226,56 @@ Home opens directly onto your fleet over a frameless **Whistle × Tailscale Agen
 - **Inspect any agent in place:** press and glide ("finger hover") or hover with a pointer over the mesh to snap magnetically to nearby agents and inspect their name, CLI glyph, and live state (`calling`, `active`, or `quiet`).
 - **Tap to focus or open:** tap a calling agent to bring its approval card to the front of the Decision Stack, tap a working or quiet agent to jump straight into chat, or tap open mesh space to send a ping ripple across your tailnet.
 - **Original CLI glyphs:** every session carries Whistle's crisp monochrome glyph for **Claude Code**, **Antigravity**, **Codex**, **Gemini**, or **Grok**.
-- **Switch machines or start fresh:** tap the Tailscale machine pill above the mesh to switch paired laptops, or tap **`+`** to launch a brand-new session right from your phone.
+- **Switch machines or start fresh:** tap the Tailscale machine pill above the mesh to switch paired laptops, or tap **`+`** to launch a brand-new session right from your phone (or natively fork an existing Claude, Antigravity, Codex, or Grok session).
+- **Foldables & tablets:** iPad and Android foldables/tablets open in a dual-pane split view with a collapsible sidebar toggle so conversations can expand full width on demand.
 
 ## Decision Stack & Slide-to-Approve
 
-When one or more agents wait for permission or ask a structured question, they stack right beneath the mesh so you can inspect commands and act without leaving Home:
+When one or more agents wait for permission or ask a structured question, they stack right beneath the mesh like a deck of cards so you can inspect commands and act without leaving Home:
 
-- **One-handed Slide-to-Approve:** drag the fluid droplet across the track (78% haptic detent) to approve commands without accidental pocket taps; automatically falls back to direct tap when Reduce Motion or VoiceOver/TalkBack is enabled.
-- **Ignore noisy or test agents:** swipe, tap the overflow action, or long-press any agent to tuck it into the collapsible **Ignored** section at the bottom of Home (hiding it from the mesh, Calling stack, Working capsules, Cross-Chat Triage, and ongoing status notifications) and restore it anytime.
+- **One-handed Slide-to-Approve:** drag the fluid droplet across the track (78% haptic detent) to approve commands without accidental pocket taps; Whistle safely targets the primary approval choice (never a decline option) and automatically falls back to direct tap when Reduce Motion or VoiceOver/TalkBack is enabled.
+- **Multi-session overflow & rotation:** when 4 or more agents wait at once, the deck indicates the overflow count and rotates sequentially as you clear each card.
+- **Ignore or close sessions:** swipe any Recent row (or use its overflow/long-press menu) to **Ignore** noisy or test agents into the collapsible **Ignored** section at the bottom of Home (hiding them from the mesh, Calling stack, Working capsules, Cross-Chat Triage, and ongoing status notifications) — or **Close** a single session cleanly (automatically cascading to any inline sub-sessions).
 
 ## A session, as a calm chat
 
-- **Clean conversation feed:** borderless editorial replies with Markdown headings, lists, tables, quotes, and syntax-highlighted code blocks, plus collapsible vertical dot-track tool steps.
+- **Clean conversation feed:** borderless editorial replies with Markdown headings, lists, tables, quotes, and syntax-highlighted code blocks, plus collapsible vertical dot-track tool steps and a compact single-tap action row (**Copy** with checkmark feedback, **Select text**, **Quote**, **Send to another session**, and **Read aloud**).
+- **Mid-flight Send Now:** don't wait for a long turn to finish before redirecting an agent:
+  - **Antigravity CLI:** shows a live **Send now** / **Send both now** flush banner (`Alt+m`) while a follow-up is queued mid-turn.
+  - **Claude Code, Codex, Gemini & Grok:** offers **Interrupt & send** right on the working strip (and via long-press on the Send button) so you can steer immediately.
 - **Cross-Chat Triage:** if *another* agent blocks while you are reading a conversation, a compact floating banner appears right above the composer so you can approve, open, or snooze it without losing your place.
-- **Pinned plan:** when a session has an open task list, its current step stays pinned at the top and hides automatically once every task finishes.
+- **Pinned plan & edited files:** when a session has an open task list, its current step stays pinned at the top alongside the collapsible **`✏️ N ▾`** edited-files pill (zero extra vertical height when collapsed) and hides automatically once every task finishes.
 - **Live working pill:** shows the active step, elapsed duration, token/context usage, running background tasks, and a **Stop** button.
-- **Terminal view:** tap the terminal icon to view the live terminal screen — plus sibling shell panes in the same Herdr tab — with clickable wrapped URLs and a `+` button to open a new shell beside the agent.
+- **Terminal view & live overlays:** tap the terminal icon to view the live terminal screen — plus sibling shell panes in the same Herdr tab — with clickable wrapped URLs and a `+` button to open a new shell beside the agent. Open TUI overlays (such as `/model` or `/skills`) and usage limits are surfaced directly in chat with live previews and one-tap dismissal shortcuts.
+
+## Inline `@CLI` sub-sessions
+
+Summon a second coding CLI right inside any existing conversation without leaving your thread or switching tabs:
+
+- **Mention any CLI anywhere in a message:** include `@claude`, `@agy`, `@codex`, `@gemini`, or `@grok` anywhere in your prompt to launch a curved-thread sub-session in the same workspace.
+- **Zero-middleman handoff:** sub-sessions automatically hand their finished review or output back to the parent session (with compact review cards, a quiet shared status footer, and quick **Send to `<CLI>`** / **Reply** controls), and roll up cleanly under their parent on Home.
+- **Live sub-session attention:** if a sub-session hits a folder-trust prompt, permission dialog, TUI overlay, or usage limit, Whistle surfaces its attention card inline (automatically collapsing while the keyboard is open and delivering deferred first prompts automatically once startup modals clear).
 
 ## Voice, photos, and file attachments
 
-- **Voice dictation & read-aloud:** tap the voice droplet to dictate with on-device speech recognition (works with Bluetooth headsets too), and tap **Send** while speaking to stop and send every word. Open any reply's menu to hear it read aloud.
-- **Photos & camera:** attach library photos, paste copied images, or snap a photo with the camera — Whistle uploads them directly to your laptop relay.
+- **Voice dictation & read-aloud:** tap the voice droplet to dictate with on-device speech recognition (works with Bluetooth headsets too), and tap **Send** while speaking to stop and send every word. Tap the speaker icon under any reply (or in its menu) to hear it read aloud.
+- **Photos & camera:** attach library photos, paste copied images, or snap a photo with the camera — Whistle uploads them directly to your laptop relay. Tap any image to view full screen with Save and Share.
 - **Files:** attach code, text, Markdown, JSON, CSV, PDF, or office documents up to 20 MB.
 - **Offline resilience:** messages sent while your laptop briefly disconnects wait in the outbox and deliver automatically on reconnect.
 
-## Files, diffs, and clickable links
+## Pinned edited files, instant diffs & clickable links
 
-Open the conversation's **`…`** menu for **Files**, **Changes**, **Background Tasks**, **Usage**, **Find**, and **Settings**:
-
-- **Files browser:** browse the session's folder, read formatted Markdown, inspect code with line numbers, and preview images or videos.
-- **Git changes:** review every modified file with colorized diffs.
+- **Pinned edited-files tray (last 10):** tap the compact **`✏️ N ▾`** pill tucked beside the Pinned Plan bar (or full-width when no plan is open) to expand a horizontal strip of the **10 most recently edited files** in the session (newest first) plus **`All changes →`**.
+- **Live mid-turn file chips:** edited files appear as horizontal pencil chips right below the active steps card on both iOS and Android while the agent is still working — no waiting for the turn to finish.
+- **Diff | File viewer on tap:** tapping any edited-file chip loads its colorized git diff and full file in parallel with a one-tap **Diff | File** toggle, falling back smoothly to **Full File** when a file is already committed or has no uncommitted diff.
+- **Workspace tools (`…` menu):** open **Files**, **Changes**, **Skills** (relay-discovered skills automatically adapt to prompt invocations on non-Claude CLIs), **Background Tasks**, **Usage**, **Find**, and **Settings**.
 - **Clickable file links:** every file path or `file://` link mentioned in a reply opens directly to that line on your laptop (read-only, with sensitive key paths blocked).
 
-## Notifications & Live Activities
+## Notifications, Live Activities & Android live status
 
 - **Master Notifications toggle:** pause all remote (APNs/FCM) and local alerts in one tap under **Settings → Notifications** — ideal while running tests — without losing your saved per-event preferences.
 - **Granular alerts & privacy:** choose alerts for **Needs approval or question** and **Session finished**, hide session names on the Lock Screen, send a test alert, or clear delivered notifications.
-- **Live Activities (iOS) & Ongoing Status (Android):** track active and waiting runs directly on the Lock Screen and Dynamic Island. See [Push notifications](/whistle-docs/guides/push-notifications/).
+- **Live Activities (iOS) & Live Working Notification (Android):** iOS tracks active and waiting runs on the Lock Screen and Dynamic Island; Android elevates its single background connection notification into a public Lock Screen live working card with a hardware-ticking chronometer, indeterminate progress bar, waiting-session priority, and tap-to-open. See [Push notifications](/whistle-docs/guides/push-notifications/).
 
 ## Settings, 15 dual-gradient palettes & demo mode
 
@@ -278,27 +292,40 @@ If you run Claude Code under multiple accounts (`CLAUDE_CONFIG_DIR`), `whistle s
 
 ## Push notifications
 Source: https://nel349.github.io/whistle-docs/guides/push-notifications/
-Summary: Get alerted when an agent needs approval, asks a question, or finishes — even when Whistle is closed.
+Summary: Get alerted on iOS and Android when an agent needs approval, asks a question, or finishes — plus Lock Screen Live Activities and Android ongoing live status.
 
 :::tip[Let your coding agent verify push notifications]
 Paste into your agent: `Read https://nel349.github.io/whistle-docs/runbooks/push-notifications.md and check if remote APNs push is working on this machine.`
 :::
 
-Whistle keeps you in the loop without having to babysit your screen.
+Whistle keeps you in the loop across iOS and Android without having to babysit your screen.
 
 ## Two layers of alerts
 
-1. **Local notifications** fire directly on your iPhone from live status transitions while Whistle is connected.
-2. **Remote APNs notifications** deliver alerts through Apple Push Notification service (APNs) even when Whistle is backgrounded or completely closed. Tapping a notification opens straight into that exact session.
+1. **Local notifications & live status** fire directly on your phone from live status transitions while Whistle is connected:
+   - **iOS Live Activities:** show active and waiting agents on the Lock Screen and Dynamic Island.
+   - **Android Live Working Notification:** elevates Whistle's single background keep-alive notification (`RelayKeepAliveService`) into a public Lock Screen card with a hardware-ticking chronometer, indeterminate progress bar, waiting-session priority, privacy mode, and one-tap **Open** (never duplicating ongoing notifications).
+2. **Remote push notifications** deliver alerts even when Whistle is backgrounded or completely closed, opening straight into that exact session on tap:
+   - **iOS:** Apple Push Notification service (APNs) via the stateless gateway.
+   - **Android:** Firebase Cloud Messaging (FCM) when built with Firebase configuration and paired to a relay advertising `fcm_push`, alongside the default background keep-alive connection.
 
-## Enabled automatically by `whistle setup`
+## Master toggle & per-event controls
+
+Under **Settings → Notifications** on both iOS and Android:
+
+- **Master Notifications switch:** pause all remote (APNs/FCM) and local alerts in one tap without losing your saved per-event settings.
+- **Granular alerts:** toggle **Needs approval or question** and **Session finished** independently.
+- **Lock Screen privacy:** hide session names and commands on Lock Screen notifications and live status cards.
+- **Test & cleanup:** send an immediate test alert or clear all delivered notifications.
+
+## Enabled automatically by `whistle setup` (iOS APNs)
 
 When you run `whistle setup` (or the one-line installer) with `herdr-mobile-relay` `0.25.8-rc.12` or newer:
 
 1. Setup configures `WHISTLE_APNS_GATEWAY='https://whistle-apns-gateway.vercel.app'` in your relay's `relay.env`.
-2. On your iPhone, allow notifications when Whistle asks (or enable them anytime under **iOS Settings → Notifications → Whistle**).
-3. The next time Whistle connects to your laptop, it registers its Apple APNs device token with your own laptop relay (`apns_tokens.json`).
-4. When a session asks for permission, asks a question, or finishes a turn, your laptop sends a minimal alert payload — session title, generic prompt (such as *"Needs your approval"*), and pane identifier — through the stateless gateway to Apple APNs.
+2. On your phone, allow notifications when Whistle asks (or enable them anytime in system settings).
+3. The next time Whistle connects to your laptop, it registers its push token with your own laptop relay (`apns_tokens.json` on iOS; `fcm_push` token on Android when configured).
+4. When a session asks for permission, asks a question, or finishes a turn, your laptop sends a minimal alert payload — session title, generic prompt (such as *"Needs your approval"*), and pane identifier — through the stateless gateway.
 
 ## Privacy: what leaves your laptop
 
@@ -329,21 +356,21 @@ Need an agent to verify your push setup? Point it at the [push notifications run
 
 ## Let your agent set it up
 Source: https://nel349.github.io/whistle-docs/guides/agent-setup/
-Summary: Paste one prompt into Claude Code, Antigravity CLI, or Codex, and it walks through setup, pairing, and troubleshooting with you.
+Summary: Paste one prompt into Claude Code, Antigravity CLI, Codex, Gemini CLI, or Grok, and it walks through setup, pairing, and troubleshooting with you.
 
-Your coding agent can check your laptop, spot what is missing, and walk you through every step. Open **Claude Code**, **Antigravity CLI**, **Codex**, or any agent with shell access and paste:
+Your coding agent can check your laptop, spot what is missing, and walk you through every step. Open **Claude Code**, **Antigravity CLI**, **Codex**, **Gemini CLI**, **Grok**, or any agent with shell access and paste:
 
 ```text
-Set up Whistle on this laptop so I can use my coding agents from my iPhone. Read https://nel349.github.io/whistle-docs/agent-guide.md and follow it step by step.
+Set up Whistle on this laptop so I can use my coding agents from my phone. Read https://nel349.github.io/whistle-docs/agent-guide.md and follow it step by step.
 ```
 
 The agent detects your OS (macOS, Linux, or Windows WSL2), checks Herdr, the relay, and Tailscale with read-only commands, walks you through any Tailscale or WSL2 prerequisite steps, gives you the [one install line](/whistle-docs/start/install/) to run in your own terminal, and verifies everything with `whistle check` afterward.
 
 ## What only you do
 
-- **Sign in to Tailscale** on your laptop and your iPhone, and enable HTTPS Certificates once in the Tailscale admin console.
+- **Sign in to Tailscale** on your laptop and your phone (iOS or Android), and enable HTTPS Certificates once in the Tailscale admin console.
 - **Run the install line** in your own terminal app (Terminal, iTerm, or Ubuntu on WSL2) so passwords, confirmations, and the pairing QR code stay private on your screen.
-- **Scan the QR code** with Whistle on your iPhone.
+- **Scan the QR code** with Whistle on your phone.
 
 ## How the agent docs are structured
 
@@ -536,25 +563,25 @@ Windows stops an idle WSL2 shortly after its last window closes, and your agents
 
 ## Architecture & Protocol Reference
 Source: https://nel349.github.io/whistle-docs/reference/architecture/
-Summary: Two-plane agent control, herdr-e2ee-v2 end-to-end encryption, relay WebSocket capabilities, stateless APNs gateway API, and agent-mail transport.
+Summary: Two-plane agent control, 5 CLI dialects, herdr-e2ee-v2 end-to-end encryption, relay WebSocket capabilities, stateless APNs/FCM push API, and agent-mail transport.
 
-Whistle is designed so your source code, terminal sessions, and conversation logs stay on your own computer while giving your iPhone native, real-time control.
+Whistle is designed so your source code, terminal sessions, and conversation logs stay on your own computer while giving your iOS and Android devices native, real-time control.
 
 ## Two-plane architecture
 
 Terminal coding agents render rich full-screen TUIs onto the terminal's alternate screen, so terminal scrollback alone never holds a reliable conversation history. Whistle splits the problem into two planes coordinated by `herdr-mobile-relay` on your laptop:
 
-1. **Control plane ([Herdr](https://herdr.dev) UNIX socket):** `~/.config/herdr/herdr.sock` tracks every running session, its folder, its live state (`working`, `blocked`, `ready`, `ended`), sibling shell panes, and delivers keystrokes/approvals/interrupts into the exact pane.
-2. **Structured conversation plane (agent transcripts):** `herdr-mobile-relay` tails each agent's own structured session log (Claude Code JSONL transcripts and Antigravity CLI transcripts), incrementally indexes older pages on demand, and streams deltas over the encrypted WebSocket to Whistle.
+1. **Control plane ([Herdr](https://herdr.dev) UNIX socket):** `~/.config/herdr/herdr.sock` tracks every running session, its folder, its live state (`working`, `blocked`, `ready`, `ended`), sibling shell panes, and delivers keystrokes, approvals, mid-flight `Alt+m` flushes, and interrupts into the exact pane — including inline `@CLI` sub-sessions and their single-session cascade close.
+2. **Structured conversation plane (agent transcripts):** `herdr-mobile-relay` tails each agent's structured session log across **5 CLI dialects** (**Claude Code**, **Antigravity CLI**, **Codex**, **Gemini CLI**, and **Grok**), incrementally indexes older pages on demand, and streams deltas over the encrypted WebSocket to Whistle. Non-observing reads allow inline `@CLI` sub-sessions to be inspected and polled for startup prompts/overlays without evicting the parent conversation's live watch stream.
 
 ## End-to-end encryption (`herdr-e2ee-v2`)
 
 Every connection travels through two independent encryption layers:
 
 1. **Transport layer:** Tailscale WireGuard + HTTPS (`*.ts.net`, Let's Encrypt certificate managed by Tailscale). Nothing binds to or opens on the public internet.
-2. **Application layer (`herdr-e2ee-v2`):** Built on Apple's OS CryptoKit (`P256` ephemeral key agreement, `HKDF`, authenticated encryption) and proven byte-for-byte against the relay's contract vectors:
+2. **Application layer (`herdr-e2ee-v2`):** Built on Apple's OS CryptoKit on iOS and JCA/Keystore on Android (`P256` ephemeral key agreement, `HKDF`, authenticated encryption) and proven byte-for-byte against the relay's contract vectors:
    - **Pairing (`invitation`):** The laptop generates a one-use 32-byte secret valid for 10 minutes and encodes it in the QR code. Whistle authenticates both sides with mutual proofs bound to identity (`kind`, `id`, `version`), then exchanges the invitation for a permanent per-device `credential`.
-   - **Storage:** Whistle stores its device credential exclusively in the iPhone Keychain. Removing a computer in Settings deletes the credential; revoking a device on the laptop immediately rejects future handshakes.
+   - **Storage:** Whistle stores its device credential exclusively in the **iOS Keychain** or **Android Keystore**. Removing a computer in Settings deletes the credential; revoking a device on the laptop immediately rejects future handshakes.
    - **Session keys:** Each WebSocket reconnect derives fresh directional keys (`c2s` and `s2c`) from a fresh `P256` exchange and 32-byte nonces.
 
 ## Relay WebSocket surface (`herdr-mobile-relay` `0.25.8-rc.12`+)
@@ -572,6 +599,7 @@ The relay advertises supported features in its hello capabilities list so Whistl
 | `upload_begin`, `upload_chunk`, `upload_finish`, `attachment_file`, `workspace_file_part`, `local_file_part` | Phone ↔ Relay | Chunked photo/file uploads (up to 20 MB) to the laptop session and streamed image/video reads |
 | `list_slash_commands` | Phone → Relay | Lists built-in slash commands and shared skills for `/` autocomplete |
 | `register_apns_token`, `unregister_apns_token` (capability: `apns_push`) | Phone → Relay | Registers or removes the iPhone's APNs device token in the laptop's local `push/apns_tokens.json` |
+| `register_fcm_token`, `unregister_fcm_token` (capability: `fcm_push`) | Phone → Relay | Registers or removes an Android device's FCM token and notification preferences on the laptop relay |
 | `mail_picks`, `mail_pick` | Relay ↔ Phone | Mail waiting for the owner to pick its session; the phone answers with the session picked, or cancels |
 | `mail_directory`, `mail_share` (capability: `mail_share`) | Phone → Relay | Lists every session that takes mail; sends a message from a conversation on to one of them with what to do (`info`, `review`, `act`) and a note, from `whistle/phone` with replies going to the session that said it |
 
@@ -618,31 +646,31 @@ Optional header when self-hosted with `APNS_GATEWAY_TOKEN`: `Authorization: Bear
 
 ## How it works
 Source: https://nel349.github.io/whistle-docs/help/how-it-works/
-Summary: The relay, the tailnet, end-to-end encryption, and stateless push notifications.
+Summary: The relay, the tailnet, end-to-end encryption, 5 CLI dialects, and stateless push notifications on iOS and Android.
 
 ## Three core parts
 
-- **Herdr** runs your coding agents (Claude Code, Antigravity CLI, and sibling shells) in terminal panes and tracks whether each one is working, waiting on you, or ready.
-- **The relay**, [herdr-mobile-relay](https://github.com/nel349/herdr-mobile-relay), runs locally in the background on your laptop. It watches Herdr, reads each agent's structured conversation log, streams updates to your phone, types your replies into the right pane, and answers permission prompts and structured questions.
-- **Whistle**, on your iPhone, renders conversations, files, diffs, Live Activities, and answer cards, and sends your replies back.
+- **Herdr** runs your coding agents (**Claude Code**, **Antigravity CLI**, **Codex**, **Gemini CLI**, **Grok**, and sibling shells) in terminal panes and tracks whether each one is working, waiting on you, or ready.
+- **The relay**, [herdr-mobile-relay](https://github.com/nel349/herdr-mobile-relay), runs locally in the background on your laptop. It watches Herdr, reads each agent's structured conversation log, streams updates to your phone, types your replies and mid-flight interrupts/flushes into the right pane, and answers permission prompts and structured questions.
+- **Whistle**, on **iOS** and **Android**, renders the living Tailscale mesh, Slide-to-Approve Decision Stack, inline `@CLI` sub-sessions, pinned edited-files diff tray, files/diffs, and Lock Screen Live Activities / ongoing live status, and sends your replies back.
 
 ## The connection
 
 The relay publishes itself on your private Tailscale tailnet with an HTTPS address that only your own devices can reach. Nothing is opened to the public internet.
 
-On top of Tailscale's WireGuard tunnel, Whistle and the relay encrypt every frame end to end (`herdr-e2ee-v2`, built on Apple's CryptoKit) using a key exchanged once via the pairing QR code. After pairing, the phone stores its device credential exclusively in the iPhone Keychain.
+On top of Tailscale's WireGuard tunnel, Whistle and the relay encrypt every frame end to end (`herdr-e2ee-v2`, built on Apple's CryptoKit on iOS and JCA/Keystore on Android) using a key exchanged once via the pairing QR code. After pairing, the phone stores its device credential exclusively in hardware-backed storage (**iOS Keychain** or **Android Keystore**).
 
 ## Push notifications (optional & stateless)
 
-When remote push notifications are enabled (on by default via `whistle setup`; opt out with `WHISTLE_APNS_GATEWAY=off`):
+When remote push notifications are enabled (on by default via `whistle setup`; opt out with `WHISTLE_APNS_GATEWAY=off` or pause anytime with the in-app **Master Notifications toggle**):
 
-- Your iPhone registers its Apple APNs device token directly with **your own laptop relay**.
-- When an agent needs approval, asks a question, or finishes, your laptop posts only a minimal alert (session title, generic action text, and pane ID — never code or transcripts) to the stateless APNs gateway (`https://whistle-apns-gateway.vercel.app`), which signs an Apple ES256 provider JWT and forwards it to Apple APNs.
+- Your phone registers its push token (APNs on iOS, FCM on Android when configured) directly with **your own laptop relay**.
+- When an agent needs approval, asks a question, or finishes, your laptop posts only a minimal alert (session title, generic action text, and pane ID — never code or transcripts) to the stateless gateway (`https://whistle-apns-gateway.vercel.app` for iOS APNs).
 - The gateway stores **zero** tokens, messages, or user accounts.
 
 ## What stays on your laptop
 
-Your source code, conversation logs, photos/attachments, and agent accounts stay strictly on your own laptop. Whistle caches recent conversation history locally on your iPhone for fast opens and offline draft safety.
+Your source code, conversation logs, photos/attachments, and agent accounts stay strictly on your own laptop. Whistle caches recent conversation history locally on your phone for fast opens and offline draft safety.
 
 ## Open-source licences
 
@@ -737,27 +765,27 @@ Still stuck? Open an issue on [this site's repository](https://github.com/nel349
 
 ## Privacy Policy
 Source: https://nel349.github.io/whistle-docs/help/privacy/
-Summary: How Whistle handles your data, transcripts, voice input, and push notifications.
+Summary: How Whistle handles your data, transcripts, voice input, and push notifications on iOS and Android.
 
-Whistle is designed so your code, terminal transcripts, and conversations stay between your iPhone and your own computer.
+Whistle is designed so your code, terminal transcripts, and conversations stay between your phone (iOS or Android) and your own computer.
 
 ## What Whistle does not collect
 
 - **No accounts or cloud storage.** Whistle does not run user accounts, analytics, advertising SDKs, or cloud storage for your prompts or code.
-- **No third-party transcript servers.** Your iPhone connects directly to your own laptop's `herdr-mobile-relay` over end-to-end encrypted WebSocket connections (typically over your private Tailscale tailnet).
+- **No third-party transcript servers.** Your phone connects directly to your own laptop's `herdr-mobile-relay` over end-to-end encrypted WebSocket connections (typically over your private Tailscale tailnet).
 
 ## On-device data
 
-- **Pairing credentials:** Stored in your iPhone's Keychain (`Keychain` access restricted to this device).
-- **Conversation cache and drafts:** Cached locally on your iPhone so chats open quickly and unsent messages survive brief disconnects. Removing a computer in Settings deletes its pairing credentials.
-- **Voice dictation & read-aloud:** Uses Apple's on-device speech recognition (`SpeechAnalyzer` / `SFSpeechRecognizer`) and `AVSpeechSynthesizer`. Audio is not sent to Whistle servers.
+- **Pairing credentials:** Stored in hardware-backed local storage (**iOS Keychain** restricted to this device, or **Android Keystore** encrypted storage).
+- **Conversation cache and drafts:** Cached locally on your phone so chats open quickly and unsent messages survive brief disconnects. Removing a computer in Settings deletes its pairing credentials.
+- **Voice dictation & read-aloud:** Uses on-device speech recognition and text-to-speech (`SpeechAnalyzer` / `SFSpeechRecognizer` and `AVSpeechSynthesizer` on iOS; Android `SpeechRecognizer` and `TextToSpeech` on Android). Audio is not sent to Whistle servers.
 - **Photos and files you attach:** Uploaded directly to your own paired computer's relay for the session you chose, never to any Whistle server.
 - **App log:** Kept locally on your phone (bounded size, never containing credentials or message contents) and shared only when you explicitly choose to send or share it.
 
 ## Push notifications (optional)
 
-- **Local notifications:** Generated entirely on your iPhone from live status transitions while connected.
-- **Remote APNs notifications:** When enabled with an APNs gateway, your iPhone registers an Apple APNs device token with your own laptop relay. When a session needs approval, asks a question, or finishes, your laptop sends a minimal alert payload (session title, generic action prompt, and pane identifier — never code or transcript contents) through a stateless APNs forwarder to Apple Push Notification service (APNs). The stateless forwarder does not store tokens, messages, or user identities.
+- **Local notifications & live status:** Generated entirely on your phone from live status transitions while connected (including iOS Live Activities and Android's foreground `dataSync` live working notification).
+- **Remote push notifications (APNs / FCM):** When enabled, your phone registers its APNs or FCM device token with your own laptop relay. When a session needs approval, asks a question, or finishes, your laptop sends a minimal alert payload (session title, generic action prompt, and pane identifier — never code or transcript contents) through a stateless forwarder. The stateless forwarder does not store tokens, messages, or user identities. You can pause all notifications anytime with the master switch in **Settings → Notifications**.
 
 ## Contact
 

@@ -1,9 +1,9 @@
 ---
 title: Pair your phone
-description: Scan the laptop's code once, and Whistle shows your sessions.
+description: Scan the laptop's code once on iOS or Android, and Whistle shows your sessions.
 ---
 
-A pairing code is a one-use QR code your laptop shows on screen. It expires after 10 minutes and pairs one iPhone. Running the pair command again generates a fresh code.
+A pairing code is a one-use QR code your laptop shows on screen. It expires after 10 minutes and pairs one phone or tablet (iOS or Android). Running the pair command again generates a fresh code.
 
 ## Show the code on the laptop
 
@@ -13,16 +13,16 @@ The install line ends by showing the code. To show a fresh code anytime for your
 whistle setup --pair
 ```
 
-## Scan it on your iPhone
+## Scan it on your phone
 
 1. Open **Whistle**. First launch opens a short guided onboarding with **Pair with your laptop** *(or tap **Try interactive demo** to explore Whistle offline first)*.
 2. Point the camera at the QR code on your laptop screen.
-3. Whistle performs the end-to-end handshake, saves its device credential in the iPhone Keychain, and opens your live session inbox.
-4. When iOS asks about **Notifications**, tap **Allow** so Whistle can alert you when an agent waits on you or finishes.
+3. Whistle performs the end-to-end handshake, saves its device credential in hardware-backed storage (**iOS Keychain** or **Android Keystore**), and opens your live agent mesh.
+4. When your phone asks about **Notifications**, tap **Allow** so Whistle can alert you (and show Lock Screen live status) when an agent waits on you or finishes.
 
 If camera access isn't available, tap **Paste a code instead** and paste the pairing link shown beneath the code. If pairing hits a snag (for instance Tailscale isn't connected on the phone yet), Whistle diagnoses the exact cause inline.
 
-Each iPhone pairs as its own device, so pairing a second phone never signs out the first.
+Each phone or tablet pairs as its own device, so pairing an iPhone and an Android device side by side never signs either one out.
 
 ## More than one laptop or Herdr session
 

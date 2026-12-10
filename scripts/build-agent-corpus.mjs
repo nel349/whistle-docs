@@ -54,7 +54,7 @@ const sections = [
 const out = [
 	'# Whistle — Complete Documentation & Agent Runbook Corpus',
 	'',
-	'> Whistle is a native iPhone app for reading, approving, and steering coding agents (Claude Code, Antigravity CLI, and other Herdr terminal agents) running on your own macOS, Linux, or Windows (WSL2) computer over an end-to-end encrypted Tailscale connection — with zero cloud accounts, zero cloud transcript servers, on-device voice dictation, file/diff inspection, Live Activities, and optional stateless APNs push notifications.',
+	'> Whistle is a native iOS and Android app for reading, approving, and steering coding agents (Claude Code, Antigravity CLI, Codex, Gemini CLI, and Grok running in Herdr) on your own macOS, Linux, or Windows (WSL2) computer over an end-to-end encrypted Tailscale connection — with zero cloud accounts, zero cloud transcript servers, a living Tailscale mesh, Slide-to-Approve Decision Stack, inline @CLI sub-sessions, mid-flight Send Now, pinned last-10 edited-files Diff | File viewer, on-device voice dictation, Lock Screen Live Activities & Android ongoing live status, and optional stateless APNs/FCM push notifications.',
 	'',
 	'- Website: https://nel349.github.io/whistle-docs/',
 	'- Agent entry point: https://nel349.github.io/whistle-docs/agent-guide.md',

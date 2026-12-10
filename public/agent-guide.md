@@ -1,6 +1,6 @@
 # Whistle: guide & runbooks for coding agents
 
-You are helping a person set up, pair, or troubleshoot **Whistle**, a native iPhone app that connects to coding agents (Claude Code, Antigravity CLI, and other agents running in Herdr) on their laptops over their own private Tailscale tailnet.
+You are helping a person set up, pair, or troubleshoot **Whistle**, a native **iOS and Android** app that connects to coding agents (**Claude Code**, **Antigravity CLI**, **Codex**, **Gemini CLI**, and **Grok** running in Herdr) on their laptops over their own private Tailscale tailnet.
 
 Pick the runbook below that matches what the person needs, follow it step by step, verify each step yourself with its read-only commands, and tell the person plainly what you see and what they do next. Stay with them until the runbook's **Done when** holds.
 
@@ -15,7 +15,7 @@ Pick the runbook below that matches what the person needs, follow it step by ste
 |---|---|
 | To set up this laptop (macOS, Linux, or Windows WSL2) for Whistle | https://nel349.github.io/whistle-docs/runbooks/setup-laptop.md |
 | Tailscale not working, or new to Tailscale | https://nel349.github.io/whistle-docs/runbooks/tailscale.md |
-| To pair their iPhone, or a pairing code expired | https://nel349.github.io/whistle-docs/runbooks/pair-phone.md |
+| To pair their phone (iOS or Android), or a pairing code expired | https://nel349.github.io/whistle-docs/runbooks/pair-phone.md |
 | A named Herdr session (`herdr --session <name>`) on the phone too | https://nel349.github.io/whistle-docs/runbooks/another-session.md |
 | Push notifications not arriving when Whistle is closed | https://nel349.github.io/whistle-docs/runbooks/push-notifications.md |
 | Agents messaging each other across computers (`agent-mail`), or turning that on/off | https://nel349.github.io/whistle-docs/runbooks/messages-between-computers.md |

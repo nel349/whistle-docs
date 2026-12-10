@@ -1,25 +1,25 @@
 ---
 title: Architecture & Protocol Reference
-description: Two-plane agent control, herdr-e2ee-v2 end-to-end encryption, relay WebSocket capabilities, stateless APNs gateway API, and agent-mail transport.
+description: Two-plane agent control, 5 CLI dialects, herdr-e2ee-v2 end-to-end encryption, relay WebSocket capabilities, stateless APNs/FCM push API, and agent-mail transport.
 ---
 
-Whistle is designed so your source code, terminal sessions, and conversation logs stay on your own computer while giving your iPhone native, real-time control.
+Whistle is designed so your source code, terminal sessions, and conversation logs stay on your own computer while giving your iOS and Android devices native, real-time control.
 
 ## Two-plane architecture
 
 Terminal coding agents render rich full-screen TUIs onto the terminal's alternate screen, so terminal scrollback alone never holds a reliable conversation history. Whistle splits the problem into two planes coordinated by `herdr-mobile-relay` on your laptop:
 
-1. **Control plane ([Herdr](https://herdr.dev) UNIX socket):** `~/.config/herdr/herdr.sock` tracks every running session, its folder, its live state (`working`, `blocked`, `ready`, `ended`), sibling shell panes, and delivers keystrokes/approvals/interrupts into the exact pane.
-2. **Structured conversation plane (agent transcripts):** `herdr-mobile-relay` tails each agent's own structured session log (Claude Code JSONL transcripts and Antigravity CLI transcripts), incrementally indexes older pages on demand, and streams deltas over the encrypted WebSocket to Whistle.
+1. **Control plane ([Herdr](https://herdr.dev) UNIX socket):** `~/.config/herdr/herdr.sock` tracks every running session, its folder, its live state (`working`, `blocked`, `ready`, `ended`), sibling shell panes, and delivers keystrokes, approvals, mid-flight `Alt+m` flushes, and interrupts into the exact pane — including inline `@CLI` sub-sessions and their single-session cascade close.
+2. **Structured conversation plane (agent transcripts):** `herdr-mobile-relay` tails each agent's structured session log across **5 CLI dialects** (**Claude Code**, **Antigravity CLI**, **Codex**, **Gemini CLI**, and **Grok**), incrementally indexes older pages on demand, and streams deltas over the encrypted WebSocket to Whistle. Non-observing reads allow inline `@CLI` sub-sessions to be inspected and polled for startup prompts/overlays without evicting the parent conversation's live watch stream.
 
 ## End-to-end encryption (`herdr-e2ee-v2`)
 
 Every connection travels through two independent encryption layers:
 
 1. **Transport layer:** Tailscale WireGuard + HTTPS (`*.ts.net`, Let's Encrypt certificate managed by Tailscale). Nothing binds to or opens on the public internet.
-2. **Application layer (`herdr-e2ee-v2`):** Built on Apple's OS CryptoKit (`P256` ephemeral key agreement, `HKDF`, authenticated encryption) and proven byte-for-byte against the relay's contract vectors:
+2. **Application layer (`herdr-e2ee-v2`):** Built on Apple's OS CryptoKit on iOS and JCA/Keystore on Android (`P256` ephemeral key agreement, `HKDF`, authenticated encryption) and proven byte-for-byte against the relay's contract vectors:
    - **Pairing (`invitation`):** The laptop generates a one-use 32-byte secret valid for 10 minutes and encodes it in the QR code. Whistle authenticates both sides with mutual proofs bound to identity (`kind`, `id`, `version`), then exchanges the invitation for a permanent per-device `credential`.
-   - **Storage:** Whistle stores its device credential exclusively in the iPhone Keychain. Removing a computer in Settings deletes the credential; revoking a device on the laptop immediately rejects future handshakes.
+   - **Storage:** Whistle stores its device credential exclusively in the **iOS Keychain** or **Android Keystore**. Removing a computer in Settings deletes the credential; revoking a device on the laptop immediately rejects future handshakes.
    - **Session keys:** Each WebSocket reconnect derives fresh directional keys (`c2s` and `s2c`) from a fresh `P256` exchange and 32-byte nonces.
 
 ## Relay WebSocket surface (`herdr-mobile-relay` `0.25.8-rc.12`+)
@@ -37,6 +37,7 @@ The relay advertises supported features in its hello capabilities list so Whistl
 | `upload_begin`, `upload_chunk`, `upload_finish`, `attachment_file`, `workspace_file_part`, `local_file_part` | Phone ↔ Relay | Chunked photo/file uploads (up to 20 MB) to the laptop session and streamed image/video reads |
 | `list_slash_commands` | Phone → Relay | Lists built-in slash commands and shared skills for `/` autocomplete |
 | `register_apns_token`, `unregister_apns_token` (capability: `apns_push`) | Phone → Relay | Registers or removes the iPhone's APNs device token in the laptop's local `push/apns_tokens.json` |
+| `register_fcm_token`, `unregister_fcm_token` (capability: `fcm_push`) | Phone → Relay | Registers or removes an Android device's FCM token and notification preferences on the laptop relay |
 | `mail_picks`, `mail_pick` | Relay ↔ Phone | Mail waiting for the owner to pick its session; the phone answers with the session picked, or cancels |
 | `mail_directory`, `mail_share` (capability: `mail_share`) | Phone → Relay | Lists every session that takes mail; sends a message from a conversation on to one of them with what to do (`info`, `review`, `act`) and a note, from `whistle/phone` with replies going to the session that said it |
 
