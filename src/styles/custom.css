@@ -98,14 +98,14 @@
 }
 
 :root[data-theme='light'] {
-	/* Whistle Aqua Light (DESIGN.md canonical tokens) */
+	/* Whistle Aqua Light (WCAG AA contrast-safe accent) */
 	--sl-color-accent-low: #D8F0EC;
-	--sl-color-accent: #0E8F80;
-	--sl-color-accent-high: #085A51;
-	--whistle-g1-start: #0E8F80;
-	--whistle-g1-end: #0092B8;
-	--whistle-g2-start: #E07414;
-	--whistle-g2-end: #F2A824;
+	--sl-color-accent: #09695E;
+	--sl-color-accent-high: #064D45;
+	--whistle-g1-start: #09695E;
+	--whistle-g1-end: #086B85;
+	--whistle-g2-start: #C85E08;
+	--whistle-g2-end: #E08F14;
 
 	--sl-color-white: #0B1216;
 	--sl-color-gray-1: #1B272E;

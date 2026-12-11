@@ -7,7 +7,8 @@ Stored at repo root (outside `src/content/docs/`) so it stays internal and is no
 
 ## [Unreleased]
 
-## [2026-12-10] — Full Feature Parity, Live Palette Theme, Fresh Screenshots & Setup Sync
+## [2026-12-10] — Full Feature Parity, Docs-First Home Redesign & Setup Sync
+- **Docs-first home declutter & Impeccable audit fixes:** Rebuilt `src/pages/index.astro` into a calm docs-first home screen (~60% shorter): moved the 3-tab installer (`macOS / Linux`, `Windows (WSL2)`, `Agent Prompt`) + `Inspect install.sh` / `SHA-256` + app prerequisites above the fold, added a 4-card Documentation Directory, consolidated the 4 app screenshots into a single WAI-ARIA tabbed showcase, replaced the wide architecture SVG with a responsive HTML flow, removed the top palette bar / duplicate wire simulator / 16 static tag pills / comparison table, added a skip link and mobile nav menu, and fixed Light-mode WCAG AA contrast in both `index.astro` and `src/styles/custom.css` (`0` warnings / `0` advisories across source, desktop, and mobile `impeccable detect`).
 - **Setup bundle sync & docs (`whistle` `41ad89c`):** Published updated `public/setup/` scripts (`whistle-setup.sh`, `add-herdr-session.sh`, `VERSION`, `SHA256SUMS`) with Codex & Grok Herdr integration hooks, Codex/Grok data directories, and crisp PNG QR pairing for iOS & Android; updated `install.mdx`, `pair.md`, and `public/llms-full.txt`.
 - **Theme, interactive hero & screenshots (`492b61a`):**
   - Replaced obsolete pre-revamp screenshots (`demo-*.webp`) with 4 fresh 2× Retina screenshots (`screen-home.webp`, `screen-subsession.webp`, `screen-diff.webp`, `screen-android.webp`) paired with 4 alternating Feature Spotlight bands.

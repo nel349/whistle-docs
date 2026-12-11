@@ -1,43 +1,35 @@
 ---
-const base = '/whistle-docs';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 const softwareJsonLd = JSON.stringify({
 	'@context': 'https://schema.org',
 	'@type': 'SoftwareApplication',
 	name: 'Whistle',
 	alternateName: 'Whistle: Agent Remote',
 	applicationCategory: 'DeveloperApplication',
-	operatingSystem: 'iOS 17+, Android 9+, macOS, Linux, Windows (WSL2)',
+	operatingSystem: 'iOS 17+, Android 10+, macOS, Linux, Windows (WSL2)',
 	description:
-		'Native iOS (Liquid Glass) and Android (Material 3 Expressive) companion for reading, approving, and steering coding agents (Claude Code, Antigravity CLI, Codex, Gemini, and Grok) running on your own laptop over end-to-end encrypted Tailscale connections.',
+		'Native iOS and Android companion for reading, approving, and steering coding agents (Claude Code, Antigravity CLI, Codex, Gemini, and Grok) running on your own laptop over end-to-end encrypted Tailscale connections.',
 	url: 'https://nel349.github.io/whistle-docs/',
-	image: 'https://nel349.github.io/whistle-docs/og-card.png',
 	softwareHelp: 'https://nel349.github.io/whistle-docs/agent-guide.md',
 	offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 });
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark" data-palette="whistle">
+<html lang="en" data-theme="dark">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Whistle — Local-first mobile remote for coding agents</title>
+		<title>Whistle — Your laptop’s coding agents. On your phone.</title>
 		<meta
 			name="description"
-			content="Steer Claude Code, Antigravity, Codex, Gemini, and Grok from native iOS and Android over your private Tailscale mesh — with Slide-to-Approve, inline @CLI sub-sessions, mid-flight Send Now, and instant git diffs."
+			content="Read, approve, and steer Claude Code, Antigravity, Codex, Gemini, and Grok running on your laptop from iOS and Android — end-to-end encrypted over Tailscale."
 		/>
-		<meta property="og:type" content="website" />
-		<meta property="og:site_name" content="Whistle" />
-		<meta property="og:title" content="Whistle — Local-first mobile remote for coding agents" />
-		<meta
-			property="og:description"
-			content="Native iOS (Liquid Glass) and Android (Material 3) companion for Claude Code, Antigravity CLI, Codex, Gemini, and Grok on macOS, Linux, and Windows (WSL2). End-to-end encrypted over Tailscale, zero cloud accounts."
-		/>
-		<meta property="og:image" content="https://nel349.github.io/whistle-docs/og-card.png" />
-		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:image" content="https://nel349.github.io/whistle-docs/og-card.png" />
-		<link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+		<link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
 		<link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+		<link rel="preload" href={`${base}/fonts/space-grotesk-latin.woff2`} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={`${base}/fonts/ibm-plex-sans-latin.woff2`} as="font" type="font/woff2" crossorigin />
 		<link
 			rel="alternate"
 			type="text/markdown"
@@ -56,15 +48,23 @@ const softwareJsonLd = JSON.stringify({
 			title="Complete LLMs documentation corpus"
 			href="https://nel349.github.io/whistle-docs/llms-full.txt"
 		/>
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Whistle Documentation" />
+		<meta property="og:title" content="Whistle — Your laptop’s coding agents. On your phone." />
+		<meta
+			property="og:description"
+			content="Native iOS & Android remote for Claude Code, Antigravity, Codex, Gemini, and Grok over private Tailscale WireGuard. Zero cloud servers."
+		/>
+		<meta property="og:image" content="https://nel349.github.io/whistle-docs/og-card.png" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:image" content="https://nel349.github.io/whistle-docs/og-card.png" />
 		<script type="application/ld+json" set:html={softwareJsonLd} />
 		<script is:inline>
 			(() => {
 				try {
-					const saved = localStorage.getItem('starlight-theme');
-					const theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+					const stored = localStorage.getItem('starlight-theme');
+					const theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
 					document.documentElement.dataset.theme = theme;
-					const pal = localStorage.getItem('whistle-docs-palette') || 'whistle';
-					document.documentElement.dataset.palette = pal;
 				} catch {}
 			})();
 		</script>
@@ -74,7 +74,24 @@ const softwareJsonLd = JSON.stringify({
 				font-style: normal;
 				font-weight: 400 700;
 				font-display: swap;
+				src: url('/whistle-docs/fonts/space-grotesk-latin-ext.woff2') format('woff2');
+				unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+			}
+			@font-face {
+				font-family: 'Space Grotesk';
+				font-style: normal;
+				font-weight: 400 700;
+				font-display: swap;
 				src: url('/whistle-docs/fonts/space-grotesk-latin.woff2') format('woff2');
+				unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+			}
+			@font-face {
+				font-family: 'IBM Plex Sans';
+				font-style: normal;
+				font-weight: 400 700;
+				font-display: swap;
+				src: url('/whistle-docs/fonts/ibm-plex-sans-latin-ext.woff2') format('woff2');
+				unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 			}
 			@font-face {
 				font-family: 'IBM Plex Sans';
@@ -82,6 +99,15 @@ const softwareJsonLd = JSON.stringify({
 				font-weight: 400 700;
 				font-display: swap;
 				src: url('/whistle-docs/fonts/ibm-plex-sans-latin.woff2') format('woff2');
+				unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+			}
+			@font-face {
+				font-family: 'IBM Plex Mono';
+				font-style: normal;
+				font-weight: 400;
+				font-display: swap;
+				src: url('/whistle-docs/fonts/ibm-plex-mono-400-latin-ext.woff2') format('woff2');
+				unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 			}
 			@font-face {
 				font-family: 'IBM Plex Mono';
@@ -89,6 +115,15 @@ const softwareJsonLd = JSON.stringify({
 				font-weight: 400;
 				font-display: swap;
 				src: url('/whistle-docs/fonts/ibm-plex-mono-400-latin.woff2') format('woff2');
+				unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+			}
+			@font-face {
+				font-family: 'IBM Plex Mono';
+				font-style: normal;
+				font-weight: 700;
+				font-display: swap;
+				src: url('/whistle-docs/fonts/ibm-plex-mono-700-latin-ext.woff2') format('woff2');
+				unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 			}
 			@font-face {
 				font-family: 'IBM Plex Mono';
@@ -96,34 +131,31 @@ const softwareJsonLd = JSON.stringify({
 				font-weight: 700;
 				font-display: swap;
 				src: url('/whistle-docs/fonts/ibm-plex-mono-700-latin.woff2') format('woff2');
+				unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 			}
 
 			:root,
 			:root[data-theme='dark'] {
 				--bg: #070a0e;
-				--bg-band: #0c1219;
-				--bg-cell: #10161e;
-				--bg-raised: #18212c;
-				--bg-well: rgba(4, 7, 10, 0.56);
-				--glass: rgba(255, 255, 255, 0.055);
-				--glass-hi: rgba(255, 255, 255, 0.09);
-				--glass-rim: rgba(255, 255, 255, 0.15);
-				--ink: #f6f7fb;
-				--ink-2: #a4b4c0;
-				--ink-3: #7b8d9c;
-				--rule: rgba(255, 255, 255, 0.09);
-				--rule-strong: rgba(255, 255, 255, 0.17);
+				--surface: #0e141c;
+				--surface-2: #141d28;
+				--well: #090e14;
+				--nav-bg: rgba(11, 16, 22, 0.84);
+				--ink: #f2f7f8;
+				--ink-2: #a7b7c4;
+				--ink-3: #8395a3;
+				--rule: rgba(255, 255, 255, 0.1);
+				--rule-strong: rgba(255, 255, 255, 0.18);
 				--signal: #3dd6c1;
 				--signal-end: #00c4e8;
+				--signal-text: #3dd6c1;
 				--signal-ink: #041311;
 				--signal-tint: rgba(61, 214, 193, 0.12);
 				--calling: #ff9429;
-				--calling-end: #ffd057;
-				--calling-ink: #170b00;
-				--calling-tint: rgba(255, 148, 41, 0.13);
-				--danger: #ff6262;
-				--danger-tint: rgba(255, 98, 98, 0.13);
-				--shadow-card: 0 24px 56px rgba(0, 0, 0, 0.42);
+				--calling-text: #ffb057;
+				--code-ink: #3dd6c1;
+				--shadow-surface: 0 18px 42px rgba(0, 0, 0, 0.34);
+				--shadow-media: 0 22px 48px rgba(0, 0, 0, 0.44);
 				--font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
 				--font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 				--font-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
@@ -131,79 +163,25 @@ const softwareJsonLd = JSON.stringify({
 
 			:root[data-theme='light'] {
 				--bg: #f1f6f6;
-				--bg-band: #e5eeee;
-				--bg-cell: #ffffff;
-				--bg-raised: #e5eeee;
-				--bg-well: rgba(16, 18, 24, 0.048);
-				--glass: rgba(255, 255, 255, 0.78);
-				--glass-hi: rgba(255, 255, 255, 0.92);
-				--glass-rim: rgba(16, 18, 24, 0.11);
-				--ink: #101218;
-				--ink-2: #43505d;
-				--ink-3: #5f6676;
-				--rule: rgba(16, 18, 24, 0.09);
-				--rule-strong: rgba(16, 18, 24, 0.18);
-				--signal: #0e8f80;
-				--signal-end: #0092b8;
+				--surface: #ffffff;
+				--surface-2: #e7f0f0;
+				--well: #ebf2f2;
+				--nav-bg: rgba(255, 255, 255, 0.88);
+				--ink: #10161c;
+				--ink-2: #3f4e5a;
+				--ink-3: #52626f;
+				--rule: rgba(16, 22, 28, 0.1);
+				--rule-strong: rgba(16, 22, 28, 0.2);
+				--signal: #0a7266;
+				--signal-end: #086b85;
+				--signal-text: #09695e;
 				--signal-ink: #ffffff;
-				--signal-tint: rgba(14, 143, 128, 0.10);
+				--signal-tint: rgba(9, 105, 94, 0.09);
 				--calling: #d96d0f;
-				--calling-end: #f2a824;
-				--calling-ink: #ffffff;
-				--calling-tint: rgba(224, 116, 20, 0.11);
-				--danger: #c92a2a;
-				--danger-tint: rgba(201, 42, 42, 0.10);
-				--shadow-card: 0 20px 44px rgba(11, 22, 28, 0.09);
-			}
-
-			:root[data-theme='dark'][data-palette='sovereign'] {
-				--bg: #050708; --bg-cell: #0e1216;
-				--signal: #00f5a0; --signal-end: #00d9f5; --signal-ink: #04120d;
-				--calling: #9d4edd; --calling-end: #ff2e93; --calling-ink: #ffffff;
-			}
-			:root[data-theme='light'][data-palette='sovereign'] {
-				--bg: #f1f6f5; --signal: #009b68; --signal-end: #0095b8;
-				--calling: #7b2cbf; --calling-end: #e01e79;
-			}
-
-			:root[data-theme='dark'][data-palette='midnightSilk'] {
-				--bg: #070609; --bg-cell: #121017;
-				--signal: #e6ba6e; --signal-end: #fff0c4; --signal-ink: #161006;
-				--calling: #e61c4d; --calling-end: #ff617d; --calling-ink: #ffffff;
-			}
-			:root[data-theme='light'][data-palette='midnightSilk'] {
-				--bg: #f8f5f0; --signal: #9e6e1d; --signal-end: #c49234;
-				--calling: #c91642; --calling-end: #f04a69;
-			}
-
-			:root[data-theme='dark'][data-palette='cyberOrchid'] {
-				--bg: #090610; --bg-cell: #130e21;
-				--signal: #00e5ff; --signal-end: #4e7bff; --signal-ink: #04101c;
-				--calling: #ff1f8e; --calling-end: #ff70d2; --calling-ink: #ffffff;
-			}
-			:root[data-theme='light'][data-palette='cyberOrchid'] {
-				--bg: #f6f3fa; --signal: #0077b6; --signal-end: #3258e6;
-				--calling: #d90f74; --calling-end: #f24cb0;
-			}
-
-			:root[data-theme='dark'][data-palette='obsidianPlasma'] {
-				--bg: #07080a; --bg-cell: #111318;
-				--signal: #b8ff2c; --signal-end: #2cf59b; --signal-ink: #081205;
-				--calling: #ff3b1f; --calling-end: #ff8c00; --calling-ink: #ffffff;
-			}
-			:root[data-theme='light'][data-palette='obsidianPlasma'] {
-				--bg: #f4f5f1; --signal: #3c8600; --signal-end: #008a58;
-				--calling: #d6280f; --calling-end: #e67300;
-			}
-
-			:root[data-theme='dark'][data-palette='tokyoGhost'] {
-				--bg: #050b0d; --bg-cell: #0d161b;
-				--signal: #00f0d4; --signal-end: #38a3ff; --signal-ink: #031214;
-				--calling: #ff2e63; --calling-end: #ff7844; --calling-ink: #ffffff;
-			}
-			:root[data-theme='light'][data-palette='tokyoGhost'] {
-				--bg: #f1f7f7; --signal: #008274; --signal-end: #1e6ed6;
-				--calling: #de1e52; --calling-end: #f05a2b;
+				--calling-text: #9a4500;
+				--code-ink: #10161c;
+				--shadow-surface: 0 12px 28px rgba(11, 22, 28, 0.06);
+				--shadow-media: 0 18px 38px rgba(11, 22, 28, 0.14);
 			}
 
 			*, *::before, *::after { box-sizing: border-box; }
@@ -212,7 +190,7 @@ const softwareJsonLd = JSON.stringify({
 				background: var(--bg);
 				color: var(--ink);
 				font-family: var(--font-body);
-				caret-color: var(--signal);
+				caret-color: var(--signal-text);
 				scrollbar-color: var(--rule-strong) transparent;
 				scrollbar-width: thin;
 			}
@@ -220,1439 +198,984 @@ const softwareJsonLd = JSON.stringify({
 			body {
 				margin: 0;
 				background:
-					radial-gradient(680px 440px at 84% 3%, color-mix(in srgb, var(--signal) 16%, transparent), transparent 72%),
-					radial-gradient(560px 380px at 14% 16%, color-mix(in srgb, var(--calling) 12%, transparent), transparent 72%),
-					radial-gradient(640px 420px at 50% 62%, color-mix(in srgb, var(--signal-end) 7%, transparent), transparent 74%),
+					radial-gradient(640px 360px at 86% 0%, color-mix(in srgb, var(--signal) 11%, transparent), transparent 72%),
 					var(--bg);
 				color: var(--ink);
-				line-height: 1.62;
+				line-height: 1.6;
 				-webkit-font-smoothing: antialiased;
-				transition: background-color 220ms ease, color 220ms ease;
 			}
 
-			::selection { background: var(--signal); color: var(--signal-ink); }
-			a { color: var(--signal); text-underline-offset: 0.24em; text-decoration-thickness: 1px; }
-			:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
-			h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
-			p, li { text-wrap: pretty; }
+			a {
+				color: var(--signal-text);
+				text-decoration: none;
+				text-underline-offset: 0.24em;
+			}
+			a:hover { text-decoration: underline; }
 
-			.ic { width: 15px; height: 15px; flex-shrink: 0; display: inline-block; vertical-align: -2px; }
-			.ic[hidden] { display: none; }
-			.ic-lg { width: 19px; height: 19px; flex-shrink: 0; color: var(--signal); }
+			:focus-visible {
+				outline: 2px solid var(--signal-text);
+				outline-offset: 2px;
+			}
+
+			.sr-only {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				padding: 0;
+				margin: -1px;
+				overflow: hidden;
+				clip: rect(0, 0, 0, 0);
+				white-space: nowrap;
+				border: 0;
+			}
+
+			.skip-link {
+				position: fixed;
+				top: -100px;
+				left: 16px;
+				z-index: 200;
+				padding: 10px 16px;
+				border-radius: 10px;
+				background: var(--signal);
+				color: var(--signal-ink);
+				font-weight: 700;
+				font-size: 0.9rem;
+			}
+			.skip-link:focus { top: 12px; }
+
+			h1, h2, h3 {
+				margin: 0;
+				font-family: var(--font-display);
+				color: var(--ink);
+				font-weight: 700;
+				text-wrap: balance;
+			}
+
+			p, li {
+				text-wrap: pretty;
+			}
 
 			.page-shell {
-				max-width: 1200px;
+				max-width: 1120px;
 				margin: 0 auto;
-				padding: 16px 20px 64px;
+				padding: 14px clamp(16px, 3vw, 28px) 64px;
 			}
 
-			/* Sticky Liquid Glass Masthead */
 			.masthead {
 				position: sticky;
 				top: 12px;
 				z-index: 40;
-				border-radius: 999px;
-				background: color-mix(in srgb, var(--bg-cell) 76%, transparent);
-				backdrop-filter: blur(22px) saturate(165%);
-				-webkit-backdrop-filter: blur(22px) saturate(165%);
-				border: 1px solid var(--glass-rim);
-				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 32px rgba(0, 0, 0, 0.20);
-				margin-bottom: 18px;
-			}
-
-			.masthead-row {
 				display: flex;
 				align-items: center;
 				justify-content: space-between;
 				gap: 12px;
-				padding: 8px 10px 8px 18px;
+				padding: 8px 12px 8px 16px;
+				margin-bottom: 24px;
+				border-radius: 18px;
+				background: var(--nav-bg);
+				border: 1px solid var(--rule);
+				backdrop-filter: blur(18px) saturate(140%);
+				-webkit-backdrop-filter: blur(18px) saturate(140%);
 			}
 
 			.brand {
 				display: inline-flex;
 				align-items: center;
 				gap: 10px;
-				text-decoration: none;
 				color: var(--ink);
 				font-family: var(--font-display);
 				font-weight: 700;
-				font-size: 1.08rem;
+				font-size: 1.05rem;
 				letter-spacing: -0.025em;
+				min-height: 44px;
 			}
+			.brand:hover { text-decoration: none; }
 
-			.mast-nav { display: flex; align-items: center; gap: 4px; }
-
-			.mast-nav a, .theme-switch {
-				display: inline-flex;
-				align-items: center;
-				gap: 6px;
-				padding: 8px 13px;
-				border-radius: 999px;
-				font-family: var(--font-body);
-				font-size: 0.84rem;
-				font-weight: 600;
-				text-decoration: none;
-				color: var(--ink-2);
-				background: transparent;
-				border: 0;
-				cursor: pointer;
-				transition: background-color 150ms ease, color 150ms ease;
-			}
-
-			.mast-nav a:hover, .theme-switch:hover { background: var(--glass); color: var(--ink); }
-
-			.mast-nav a.mast-install {
-				background: linear-gradient(135deg, var(--signal), var(--signal-end));
-				color: var(--signal-ink);
-				font-weight: 700;
-				padding: 8px 16px;
-			}
-
-			.mast-nav a.mast-install:hover { filter: brightness(1.06); color: var(--signal-ink); }
-
-			.palette-bar {
+			.mast-nav {
 				display: flex;
 				align-items: center;
-				justify-content: space-between;
-				gap: 12px;
-				flex-wrap: wrap;
-				padding: 4px 6px 14px;
+				gap: 4px;
 			}
 
-			.palette-pills {
-				display: flex;
-				align-items: center;
-				gap: 6px;
-				flex-wrap: wrap;
-			}
-
-			@media (max-width: 760px) {
-				.palette-bar { padding: 2px 2px 10px; }
-				.palette-pills {
-					flex-wrap: nowrap;
-					overflow-x: auto;
-					-webkit-overflow-scrolling: touch;
-					scrollbar-width: none;
-					max-width: 100%;
-					padding-bottom: 2px;
-				}
-				.palette-pills::-webkit-scrollbar { display: none; }
-				.pal-btn { flex-shrink: 0; }
-				.palette-note { display: none; }
-			}
-
-			.pal-btn {
-				appearance: none;
+			.mast-nav a,
+			.theme-switch {
 				display: inline-flex;
 				align-items: center;
-				gap: 7px;
-				padding: 6px 11px;
-				border-radius: 999px;
-				background: var(--glass);
-				border: 1px solid var(--rule);
+				justify-content: center;
+				gap: 6px;
+				min-height: 40px;
+				padding: 8px 12px;
+				border-radius: 12px;
 				color: var(--ink-2);
 				font-family: var(--font-body);
-				font-size: 0.78rem;
+				font-size: 0.875rem;
 				font-weight: 600;
-				cursor: pointer;
-				transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
-			}
-
-			.pal-btn:hover { color: var(--ink); border-color: var(--rule-strong); }
-
-			.pal-btn[aria-pressed='true'] {
-				background: var(--glass-hi);
-				border-color: var(--signal);
-				color: var(--ink);
-			}
-
-			.pal-dots {
-				display: inline-flex;
-				align-items: center;
-				gap: 3px;
-			}
-
-			.pal-dot {
-				width: 9px;
-				height: 9px;
-				border-radius: 50%;
-			}
-
-			.palette-note {
-				font-size: 0.78rem;
-				color: var(--ink-3);
-				font-family: var(--font-mono);
-			}
-
-			.hero-head {
-				display: grid;
-				grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
-				gap: 28px;
-				align-items: center;
-				padding: clamp(0.8rem, 2.2vw, 1.8rem) 2px clamp(1.8rem, 3.2vw, 2.6rem);
-			}
-
-			@media (max-width: 920px) {
-				.hero-head { grid-template-columns: 1fr; }
-			}
-
-			.hero-copy h1 {
-				font-size: clamp(2.25rem, 4.4vw, 3.7rem);
-				line-height: 1.04;
-				letter-spacing: -0.036em;
-				max-width: 15ch;
-			}
-
-			.hero-copy p {
-				margin: 1.1rem 0 0;
-				font-size: clamp(1rem, 1.25vw, 1.1rem);
-				color: var(--ink-2);
-				max-width: 54ch;
-			}
-
-			.hero-copy code {
-				font-family: var(--font-mono);
-				font-size: 0.88em;
-				padding: 1px 6px;
-				border-radius: 6px;
-				background: color-mix(in srgb, var(--signal) 13%, transparent);
-				color: var(--signal);
-			}
-
-			.os-row {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 6px;
-				margin-top: 1.2rem;
-			}
-
-			.os-item {
-				display: inline-flex;
-				align-items: center;
-				gap: 5px;
-				padding: 5px 10px;
-				border-radius: 999px;
-				background: var(--glass);
-				border: 1px solid var(--rule);
-				font-size: 0.75rem;
-				font-weight: 600;
-				color: var(--ink-2);
-			}
-
-			.hero-facts {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 10px 18px;
-				margin-top: 1.25rem;
-				padding-top: 1rem;
-				border-top: 1px solid var(--rule);
-				font-family: var(--font-mono);
-				font-size: 0.77rem;
-				color: var(--ink-3);
-			}
-
-			.hero-facts strong { color: var(--ink); font-weight: 700; }
-			.hero-facts .hi { color: var(--signal); }
-
-			.mesh-stage {
-				position: relative;
-				border-radius: 32px;
-				background:
-					radial-gradient(280px 190px at 22% 24%, color-mix(in srgb, var(--calling) 20%, transparent), transparent 72%),
-					radial-gradient(280px 210px at 80% 76%, color-mix(in srgb, var(--signal) 18%, transparent), transparent 72%),
-					color-mix(in srgb, var(--bg-cell) 88%, transparent);
-				border: 1px solid var(--glass-rim);
-				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--shadow-card);
-				padding: 16px 18px 18px;
-				overflow: hidden;
-			}
-
-			.mesh-top-bar {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				gap: 8px;
-				margin-bottom: 8px;
-			}
-
-			.mesh-machine {
-				display: inline-flex;
-				align-items: center;
-				gap: 7px;
-				padding: 5px 11px;
-				border-radius: 999px;
-				background: var(--glass-hi);
-				border: 1px solid var(--glass-rim);
-				font-size: 0.78rem;
-				font-weight: 700;
-				color: var(--ink);
-				white-space: nowrap;
-				flex-shrink: 0;
-			}
-
-			.mesh-hint {
-				font-family: var(--font-mono);
-				font-size: 0.72rem;
-				color: var(--ink-3);
-				text-align: right;
-			}
-
-			.mesh-svg-wrap {
-				position: relative;
-				width: 100%;
-				aspect-ratio: 480 / 228;
-				cursor: crosshair;
-			}
-
-			.mesh-svg {
-				width: 100%;
-				height: 100%;
-				display: block;
-			}
-
-			.mesh-node { cursor: pointer; transition: transform 160ms ease; }
-
-			.mesh-silk {
-				stroke-dasharray: 9 6;
-				animation: silkFlow 14s linear infinite;
-			}
-
-			@keyframes silkFlow {
-				from { stroke-dashoffset: 0; }
-				to { stroke-dashoffset: -120; }
-			}
-
-			.mesh-ripple {
-				fill: none;
-				stroke: var(--signal);
-				stroke-width: 1.5;
-				transform-box: fill-box;
-				transform-origin: center;
-				animation: rippleOut 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-			}
-
-			@keyframes rippleOut {
-				from { r: 6; opacity: 0.8; }
-				to { r: 78; opacity: 0; }
-			}
-
-			@media (prefers-reduced-motion: reduce) {
-				.mesh-silk, .mesh-ripple { animation: none; }
-			}
-
-			.mesh-footer {
-				margin-top: 10px;
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				gap: 10px;
-				flex-wrap: wrap;
-				padding: 10px 13px;
-				border-radius: 18px;
-				background: var(--bg-well);
-				border: 1px solid var(--rule);
-			}
-
-			.mesh-selected {
-				display: flex;
-				align-items: center;
-				gap: 9px;
-				font-size: 0.84rem;
-				min-width: 0;
-			}
-
-			.state-dot {
-				width: 9px;
-				height: 9px;
-				border-radius: 50%;
-				flex-shrink: 0;
-				background: var(--calling);
-			}
-
-			.state-dot.active { background: var(--signal); }
-			.state-dot.quiet { background: var(--ink-3); }
-
-			.mesh-selected strong { color: var(--ink); }
-			.mesh-selected span { color: var(--ink-2); }
-
-			.mesh-badge {
-				font-family: var(--font-mono);
-				font-size: 0.72rem;
-				font-weight: 700;
-				padding: 4px 9px;
-				border-radius: 999px;
-				background: color-mix(in srgb, var(--calling) 16%, transparent);
-				color: var(--calling);
-				text-transform: uppercase;
-				letter-spacing: 0.04em;
-			}
-
-			.mesh-badge.active {
-				background: color-mix(in srgb, var(--signal) 16%, transparent);
-				color: var(--signal);
-			}
-
-			.mesh-badge.quiet {
-				background: var(--glass-hi);
-				color: var(--ink-2);
-			}
-
-			.console-grid {
-				display: grid;
-				grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-				gap: 16px;
-				margin-top: 8px;
-			}
-
-			@media (max-width: 900px) {
-				.console-grid { grid-template-columns: 1fr; }
-			}
-
-			.install-pane, .wire-pane {
-				border-radius: 28px;
-				background: color-mix(in srgb, var(--bg-cell) 90%, transparent);
-				border: 1px solid var(--glass-rim);
-				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), var(--shadow-card);
-				overflow: hidden;
-				display: flex;
-				flex-direction: column;
-			}
-
-			.install-tabs, .channel-bar {
-				display: flex;
-				align-items: center;
-				gap: 6px;
-				padding: 12px 14px;
-				border-bottom: 1px solid var(--rule);
-				flex-wrap: wrap;
-			}
-
-			.install-tab, .channel-btn {
-				appearance: none;
 				border: 1px solid transparent;
-				border-radius: 999px;
 				background: transparent;
-				color: var(--ink-2);
-				font-family: var(--font-body);
-				font-size: 0.8rem;
-				font-weight: 700;
-				padding: 6px 12px;
-				display: inline-flex;
-				align-items: center;
-				gap: 6px;
 				cursor: pointer;
 				transition: background-color 140ms ease, color 140ms ease;
 			}
 
-			.install-tab[aria-selected='true'], .channel-btn[aria-pressed='true'] {
-				background: var(--glass-hi);
-				border-color: var(--glass-rim);
+			.mast-nav a:hover,
+			.theme-switch:hover {
 				color: var(--ink);
+				background: var(--surface-2);
+				text-decoration: none;
 			}
 
-			.wire-status {
-				margin-left: auto;
-				font-family: var(--font-mono);
-				font-size: 0.72rem;
+			.mast-nav a.mast-cta {
+				background: var(--signal);
+				color: var(--signal-ink);
 				font-weight: 700;
-				padding: 4px 10px;
 				border-radius: 999px;
-				background: linear-gradient(135deg, var(--calling), var(--calling-end));
-				color: var(--calling-ink);
+				padding: 8px 16px;
 			}
-
-			.wire-status.live {
-				background: linear-gradient(135deg, var(--signal), var(--signal-end));
+			.mast-nav a.mast-cta:hover {
+				background: var(--signal);
+				filter: brightness(1.06);
 				color: var(--signal-ink);
 			}
 
-			.install-inner, .wire-body {
-				padding: 18px 20px 20px;
+			.mob-menu {
+				display: none;
+				position: relative;
+			}
+			.mob-menu summary {
+				list-style: none;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				min-width: 44px;
+				min-height: 44px;
+				padding: 0 12px;
+				border-radius: 12px;
+				color: var(--ink);
+				font-size: 0.875rem;
+				font-weight: 600;
+				cursor: pointer;
+				border: 1px solid var(--rule);
+				background: var(--surface);
+			}
+			.mob-menu summary::-webkit-details-marker { display: none; }
+			.mob-drawer {
+				position: absolute;
+				right: 0;
+				top: calc(100% + 8px);
+				min-width: 200px;
+				padding: 8px;
+				border-radius: 14px;
+				background: var(--surface);
+				border: 1px solid var(--rule-strong);
+				box-shadow: var(--shadow-surface);
 				display: flex;
 				flex-direction: column;
-				gap: 13px;
-				flex: 1;
+				gap: 2px;
+			}
+			.mob-drawer a {
+				display: flex;
+				align-items: center;
+				min-height: 44px;
+				padding: 8px 12px;
+				border-radius: 10px;
+				color: var(--ink);
+				font-weight: 600;
+				font-size: 0.92rem;
+			}
+			.mob-drawer a:hover { background: var(--surface-2); text-decoration: none; }
+
+			.hero {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+				gap: clamp(24px, 4vw, 44px);
+				align-items: start;
+				padding: clamp(12px, 2vw, 28px) 0 40px;
 			}
 
-			.wire-body[hidden] { display: none; }
+			.hero-copy h1 {
+				font-size: clamp(2.2rem, 4.1vw, 3.35rem);
+				line-height: 1.06;
+				letter-spacing: -0.035em;
+				max-width: 15ch;
+			}
+
+			.hero-lead {
+				margin: 16px 0 0;
+				font-size: clamp(1rem, 1.2vw, 1.08rem);
+				color: var(--ink-2);
+				max-width: 48ch;
+			}
+
+			.hero-meta {
+				margin: 18px 0 0;
+				padding-top: 14px;
+				border-top: 1px solid var(--rule);
+				font-family: var(--font-mono);
+				font-size: 0.8rem;
+				color: var(--ink-3);
+				line-height: 1.65;
+			}
+			.hero-meta strong { color: var(--ink); font-weight: 700; }
+
+			.hero-actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+				margin-top: 20px;
+			}
+
+			.btn-primary,
+			.btn-secondary {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 8px;
+				min-height: 44px;
+				padding: 10px 18px;
+				border-radius: 999px;
+				font-family: var(--font-body);
+				font-size: 0.9rem;
+				font-weight: 700;
+				cursor: pointer;
+				border: 1px solid transparent;
+				transition: filter 140ms ease, background-color 140ms ease, border-color 140ms ease;
+			}
+
+			.btn-primary {
+				background: var(--signal);
+				color: var(--signal-ink);
+			}
+			.btn-primary:hover { filter: brightness(1.06); text-decoration: none; color: var(--signal-ink); }
+
+			.btn-secondary {
+				background: var(--surface);
+				border-color: var(--rule-strong);
+				color: var(--ink);
+			}
+			.btn-secondary:hover { background: var(--surface-2); text-decoration: none; color: var(--ink); }
+
+			.install-card {
+				border-radius: 20px;
+				background: var(--surface);
+				border: 1px solid var(--rule);
+				box-shadow: var(--shadow-surface);
+				overflow: hidden;
+			}
+
+			.install-tabs {
+				display: flex;
+				align-items: center;
+				gap: 4px;
+				padding: 8px 10px;
+				border-bottom: 1px solid var(--rule);
+				background: var(--well);
+				flex-wrap: wrap;
+			}
+
+			.install-tab {
+				appearance: none;
+				border: 1px solid transparent;
+				border-radius: 10px;
+				background: transparent;
+				color: var(--ink-2);
+				font-family: var(--font-body);
+				font-size: 0.85rem;
+				font-weight: 600;
+				min-height: 40px;
+				padding: 7px 12px;
+				cursor: pointer;
+				transition: background-color 140ms ease, color 140ms ease;
+			}
+
+			.install-tab:hover { color: var(--ink); }
+
+			.install-tab[aria-selected='true'] {
+				background: var(--surface);
+				border-color: var(--rule-strong);
+				color: var(--ink);
+			}
+
+			.install-body {
+				padding: 16px 18px 18px;
+				display: flex;
+				flex-direction: column;
+				gap: 14px;
+			}
 
 			.install-pre {
 				margin: 0;
-				padding: 14px 15px;
-				border-radius: 18px;
-				background: var(--bg-well);
-				border: 1px solid var(--rule-strong);
+				padding: 14px 16px;
+				border-radius: 14px;
+				background: var(--well);
+				border: 1px solid var(--rule);
 				font-family: var(--font-mono);
-				font-size: 0.75rem;
+				font-size: 0.875rem;
 				line-height: 1.55;
-				color: var(--signal);
+				color: var(--code-ink);
 				white-space: pre-wrap;
 				overflow-wrap: anywhere;
 			}
 
-			.install-bar { display: flex; flex-wrap: wrap; gap: 10px; }
-			.install-note { margin: 0; font-size: 0.88rem; color: var(--ink-2); }
-			.install-links {
-				margin-top: auto;
-				padding-top: 8px;
-				border-top: 1px solid var(--rule);
+			.install-bar {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 10px;
+			}
+
+			.install-audit {
 				display: flex;
 				flex-wrap: wrap;
 				gap: 14px;
-				font-size: 0.82rem;
+				font-size: 0.85rem;
+				color: var(--ink-2);
+			}
+			.install-audit a {
+				display: inline-flex;
+				align-items: center;
+				min-height: 36px;
 				font-weight: 600;
 			}
 
-			.wire-line {
-				display: grid;
-				grid-template-columns: 76px minmax(0, 1fr);
-				gap: 10px;
-				padding-bottom: 10px;
-				border-bottom: 1px solid var(--rule);
+			.install-note {
+				margin: 0;
+				font-size: 0.875rem;
+				color: var(--ink-2);
+			}
+
+			.install-app-row {
+				padding-top: 12px;
+				border-top: 1px solid var(--rule);
 				font-size: 0.85rem;
-			}
-
-			@media (max-width: 520px) {
-				.wire-line { grid-template-columns: 1fr; gap: 4px; }
-			}
-
-			.wire-tag {
-				font-family: var(--font-mono);
-				color: var(--ink-3);
-				text-transform: uppercase;
-				font-size: 0.7rem;
-				font-weight: 700;
-				letter-spacing: 0.05em;
-			}
-
-			.wire-tag.signal { color: var(--signal); }
-			.wire-tag.amber { color: var(--calling); }
-			.wire-prose { margin: 0; font-size: 0.9rem; color: var(--ink-2); }
-
-			.wire-cmd {
-				background: var(--bg-well);
-				border: 1px solid var(--rule-strong);
-				border-radius: 16px;
-				padding: 11px 14px;
-				font-family: var(--font-mono);
-				font-size: 0.82rem;
-				color: var(--signal);
-				font-weight: 700;
-				overflow-wrap: anywhere;
-			}
-
-			.slide-bar {
-				margin-top: auto;
+				color: var(--ink-2);
 				display: flex;
-				align-items: center;
-				gap: 10px;
+				flex-wrap: wrap;
+				justify-content: space-between;
+				gap: 8px;
 			}
+			.install-app-row strong { color: var(--ink); }
 
-			.slide-track {
-				flex: 1;
-				container-type: inline-size;
-				position: relative;
-				height: 46px;
-				border-radius: 999px;
-				background: color-mix(in srgb, var(--calling) 14%, transparent);
-				border: 1px solid color-mix(in srgb, var(--calling) 42%, transparent);
-				padding: 4px;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				cursor: pointer;
-				overflow: hidden;
-				color: var(--calling);
-				font-family: var(--font-body);
-				font-size: 0.86rem;
-				font-weight: 700;
+			.section {
+				padding-top: 48px;
+				border-top: 1px solid var(--rule);
+				margin-top: 48px;
 			}
-
-			.slide-track.approved {
-				background: color-mix(in srgb, var(--signal) 15%, transparent);
-				border-color: color-mix(in srgb, var(--signal) 45%, transparent);
-				color: var(--signal);
-			}
-
-			.slide-thumb {
-				position: absolute;
-				left: 4px;
-				top: 4px;
-				width: 50px;
-				height: 36px;
-				border-radius: 999px;
-				background: linear-gradient(135deg, var(--calling), var(--calling-end));
-				color: var(--calling-ink);
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), background 200ms ease;
-			}
-
-			.slide-track.approved .slide-thumb {
-				transform: translateX(calc(100cqi - 58px));
-				background: linear-gradient(135deg, var(--signal), var(--signal-end));
-				color: var(--signal-ink);
-			}
-
-			.key-btn {
-				appearance: none;
-				border: 1px solid var(--rule-strong);
-				border-radius: 999px;
-				background: var(--glass);
-				color: var(--ink);
-				font-family: var(--font-body);
-				font-size: 0.84rem;
-				font-weight: 700;
-				padding: 10px 16px;
-				cursor: pointer;
-				display: inline-flex;
-				align-items: center;
-				gap: 7px;
-				text-decoration: none;
-				transition: transform 120ms ease, filter 140ms ease, border-color 140ms ease;
-			}
-
-			.key-btn:hover { border-color: var(--ink-2); }
-			.key-btn.primary {
-				background: linear-gradient(135deg, var(--signal), var(--signal-end));
-				color: var(--signal-ink);
-				border-color: transparent;
-			}
-			.key-btn.primary:hover { filter: brightness(1.06); }
-			.key-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
-
-			.diff-table {
-				width: 100%;
-				border-collapse: collapse;
-				font-family: var(--font-mono);
-				font-size: 0.76rem;
-				border-radius: 14px;
-				overflow: hidden;
-				border: 1px solid var(--rule);
-			}
-
-			.diff-table td { padding: 4px 10px; border-bottom: 1px solid var(--rule); line-height: 1.48; }
-			.diff-table tr.del td { background: var(--danger-tint); color: var(--danger); }
-			.diff-table tr.add td { background: var(--signal-tint); color: var(--signal); }
-
-			.section { margin-top: 64px; }
 
 			.section-head {
-				display: grid;
-				grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-				gap: 16px 32px;
-				align-items: end;
-				margin-bottom: 26px;
+				display: flex;
+				justify-content: space-between;
+				align-items: flex-end;
+				gap: 20px;
+				flex-wrap: wrap;
+				margin-bottom: 24px;
 			}
 
-			@media (max-width: 820px) { .section-head { grid-template-columns: 1fr; } }
-
 			.section-head h2 {
-				font-size: clamp(1.65rem, 2.9vw, 2.4rem);
-				line-height: 1.12;
-				letter-spacing: -0.032em;
+				font-size: clamp(1.5rem, 2.5vw, 2rem);
+				letter-spacing: -0.028em;
+				line-height: 1.15;
 			}
 
 			.section-head p {
 				margin: 0;
+				font-size: 0.96rem;
 				color: var(--ink-2);
-				font-size: 0.98rem;
-				max-width: 54ch;
+				max-width: 48ch;
 			}
 
-			.spotlights {
-				display: flex;
-				flex-direction: column;
-				gap: 24px;
-			}
-
-			.spotlight {
+			.docs-grid {
 				display: grid;
-				grid-template-columns: minmax(0, 1.12fr) minmax(260px, 0.88fr);
-				gap: 28px;
-				align-items: center;
-				padding: clamp(22px, 3.2vw, 34px);
-				border-radius: 32px;
-				background: color-mix(in srgb, var(--bg-cell) 90%, transparent);
-				border: 1px solid var(--glass-rim);
-				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), var(--shadow-card);
-			}
-
-			.spotlight.reverse {
-				grid-template-columns: minmax(260px, 0.88fr) minmax(0, 1.12fr);
-			}
-
-			.spotlight.reverse .spot-media { order: -1; }
-
-			@media (max-width: 860px) {
-				.spotlight, .spotlight.reverse { grid-template-columns: 1fr; }
-				.spotlight.reverse .spot-media { order: 0; }
-			}
-
-			.spot-copy {
-				display: flex;
-				flex-direction: column;
+				grid-template-columns: repeat(4, minmax(0, 1fr));
 				gap: 14px;
 			}
 
-			.spot-copy h3 {
-				font-size: clamp(1.38rem, 2.2vw, 1.85rem);
-				line-height: 1.16;
-				letter-spacing: -0.028em;
-			}
-
-			.spot-copy > p {
-				margin: 0;
-				color: var(--ink-2);
-				font-size: 0.98rem;
-				max-width: 54ch;
-			}
-
-			.spot-list {
-				margin: 4px 0 0;
-				padding: 0;
-				list-style: none;
+			.doc-card {
 				display: flex;
 				flex-direction: column;
-				gap: 10px;
+				gap: 8px;
+				padding: 18px 20px;
+				border-radius: 18px;
+				background: var(--surface);
+				border: 1px solid var(--rule);
+				color: var(--ink);
+				transition: border-color 140ms ease, background-color 140ms ease;
 			}
 
-			.spot-list li {
-				display: flex;
-				align-items: flex-start;
-				gap: 10px;
-				font-size: 0.92rem;
+			.doc-card:hover {
+				border-color: var(--signal-text);
+				background: var(--surface-2);
+				text-decoration: none;
+			}
+
+			.doc-card h3 {
+				font-size: 1.05rem;
+				letter-spacing: -0.02em;
+			}
+
+			.doc-card p {
+				margin: 0;
+				font-size: 0.9rem;
 				color: var(--ink-2);
 				line-height: 1.5;
 			}
 
-			.spot-list strong { color: var(--ink); }
-
-			.spot-bullet {
-				width: 7px;
-				height: 7px;
-				margin-top: 8px;
-				border-radius: 50%;
-				background: linear-gradient(135deg, var(--signal), var(--signal-end));
-				flex-shrink: 0;
+			.doc-card .doc-go {
+				margin-top: auto;
+				padding-top: 8px;
+				font-size: 0.85rem;
+				font-weight: 700;
+				color: var(--signal-text);
 			}
 
-			.spot-bullet.calling {
-				background: linear-gradient(135deg, var(--calling), var(--calling-end));
-			}
-
-			.spot-tags {
+			.showcase-tabs {
 				display: flex;
 				flex-wrap: wrap;
-				gap: 7px;
-				padding-top: 4px;
+				gap: 8px;
+				margin-bottom: 24px;
 			}
 
-			.spot-tag {
-				font-family: var(--font-mono);
-				font-size: 0.72rem;
-				font-weight: 700;
-				padding: 5px 10px;
-				border-radius: 999px;
-				background: var(--bg-well);
+			.showcase-tab {
+				appearance: none;
 				border: 1px solid var(--rule);
-				color: var(--signal);
+				border-radius: 999px;
+				background: var(--surface);
+				color: var(--ink-2);
+				font-family: var(--font-body);
+				font-size: 0.88rem;
+				font-weight: 600;
+				min-height: 44px;
+				padding: 8px 16px;
+				cursor: pointer;
+				transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 			}
 
-			.spot-media {
+			.showcase-tab:hover { color: var(--ink); border-color: var(--rule-strong); }
+
+			.showcase-tab[aria-selected='true'] {
+				background: var(--signal-tint);
+				border-color: var(--signal-text);
+				color: var(--ink);
+			}
+
+			.showcase-panel {
+				display: grid;
+				grid-template-columns: minmax(0, 1.15fr) minmax(240px, 320px);
+				gap: clamp(24px, 4vw, 56px);
+				align-items: center;
+			}
+
+			.showcase-panel[hidden] { display: none; }
+
+			.showcase-copy h3 {
+				font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+				letter-spacing: -0.025em;
+				line-height: 1.18;
+			}
+
+			.showcase-copy > p {
+				margin: 12px 0 0;
+				color: var(--ink-2);
+				font-size: 0.98rem;
+				max-width: 52ch;
+			}
+
+			.showcase-list {
+				margin: 18px 0 0;
+				padding: 0;
+				list-style: none;
+				display: flex;
+				flex-direction: column;
+				gap: 11px;
+			}
+
+			.showcase-list li {
+				position: relative;
+				padding-left: 18px;
+				font-size: 0.94rem;
+				color: var(--ink-2);
+			}
+
+			.showcase-list li::before {
+				content: '';
+				position: absolute;
+				left: 0;
+				top: 0.58em;
+				width: 6px;
+				height: 6px;
+				border-radius: 50%;
+				background: var(--signal-text);
+			}
+
+			.showcase-list strong { color: var(--ink); }
+
+			.showcase-phone {
 				display: flex;
 				justify-content: center;
-				align-items: center;
-				padding: 14px;
-				border-radius: 24px;
-				background:
-					radial-gradient(240px 240px at 50% 30%, color-mix(in srgb, var(--signal) 14%, transparent), transparent 74%),
-					var(--bg-well);
-				border: 1px solid var(--rule);
 			}
 
-			.spot-media.calling-glow {
-				background:
-					radial-gradient(240px 240px at 50% 30%, color-mix(in srgb, var(--calling) 16%, transparent), transparent 74%),
-					var(--bg-well);
-			}
-
-			.spot-media img {
+			.showcase-phone img {
 				width: 100%;
-				max-width: 276px;
+				max-width: 300px;
 				height: auto;
 				display: block;
 				border-radius: 28px;
 				border: 1px solid var(--rule-strong);
-				box-shadow: 0 22px 48px rgba(0, 0, 0, 0.42);
+				box-shadow: var(--shadow-media);
 			}
 
-			/* Architecture schematic */
-			.schematic-box {
-				padding: clamp(18px, 3vw, 28px);
-				border-radius: 28px;
-				background: var(--bg-cell);
-				border: 1px solid var(--glass-rim);
-				margin-bottom: 20px;
-			}
-
-			.schematic-svg { width: 100%; height: auto; display: block; }
-
-			.cap-strip {
+			.arch-flow {
 				display: grid;
-				grid-template-columns: repeat(2, minmax(0, 1fr));
-				border-radius: 24px;
-				overflow: hidden;
-				background: var(--bg-cell);
-				border: 1px solid var(--rule);
+				grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+				gap: 14px;
+				align-items: stretch;
 			}
 
-			@media (max-width: 720px) { .cap-strip { grid-template-columns: 1fr; } }
-
-			.cap-row {
-				padding: 18px 22px;
-				border-bottom: 1px solid var(--rule);
-				border-right: 1px solid var(--rule);
+			.arch-node {
+				padding: 20px;
+				border-radius: 18px;
+				background: var(--surface);
+				border: 1px solid var(--rule);
 				display: flex;
 				flex-direction: column;
 				gap: 6px;
 			}
 
-			.cap-row h3 { font-size: 1rem; color: var(--ink); }
-			.cap-row p { margin: 0; font-size: 0.89rem; color: var(--ink-2); }
+			.arch-node.tunnel {
+				background: var(--signal-tint);
+				border-color: color-mix(in srgb, var(--signal-text) 42%, transparent);
+			}
 
-			/* Tables */
+			.arch-node h3 { font-size: 1.08rem; }
+			.arch-node.tunnel h3 { color: var(--signal-text); }
+			.arch-node p {
+				margin: 0;
+				font-size: 0.9rem;
+				color: var(--ink-2);
+			}
+
+			.arch-arrow {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: var(--signal-text);
+				font-family: var(--font-mono);
+				font-weight: 700;
+				font-size: 1.1rem;
+			}
+
+			.arch-footnote {
+				margin: 16px 0 0;
+				font-size: 0.88rem;
+				color: var(--ink-2);
+			}
+
 			.table-scroll {
 				overflow-x: auto;
-				-webkit-overflow-scrolling: touch;
-				border-radius: 24px;
-				background: var(--bg-cell);
+				border-radius: 18px;
 				border: 1px solid var(--rule);
+				background: var(--surface);
 			}
 
-			.grid-table { width: 100%; border-collapse: collapse; font-size: 0.91rem; }
-			.grid-table th, .grid-table td {
-				text-align: left;
-				padding: 14px 18px;
-				border-bottom: 1px solid var(--rule);
+			table.data-table {
+				width: 100%;
+				border-collapse: collapse;
+				min-width: 560px;
+				font-size: 0.9rem;
 			}
-			.grid-table th {
+
+			table.data-table th {
+				text-align: left;
+				padding: 12px 16px;
+				border-bottom: 1px solid var(--rule);
 				font-family: var(--font-mono);
-				font-size: 0.74rem;
-				text-transform: uppercase;
+				font-size: 0.76rem;
 				letter-spacing: 0.05em;
 				color: var(--ink-3);
-				background: var(--bg-well);
+				background: var(--well);
 			}
-			.grid-table tr:last-child td { border-bottom: 0; }
-			.grid-table td.mono { font-family: var(--font-mono); font-size: 0.82rem; white-space: nowrap; }
 
-			.cell-mark {
-				display: inline-flex;
-				align-items: center;
-				gap: 6px;
+			table.data-table td {
+				padding: 12px 16px;
+				border-bottom: 1px solid var(--rule);
+				color: var(--ink-2);
+				vertical-align: top;
+			}
+
+			table.data-table tr:last-child td { border-bottom: 0; }
+
+			table.data-table td.mono {
 				font-family: var(--font-mono);
-				font-size: 0.78rem;
+				font-size: 0.84rem;
 				font-weight: 700;
+				white-space: nowrap;
 			}
-			.cell-mark.yes { color: var(--signal); }
-			.cell-mark.no { color: var(--ink-3); }
 
-			/* Footer */
 			.colophon {
-				margin-top: 60px;
+				margin-top: 56px;
 				padding-top: 22px;
 				border-top: 1px solid var(--rule);
 				display: flex;
 				flex-wrap: wrap;
-				align-items: center;
 				justify-content: space-between;
+				align-items: center;
 				gap: 14px;
-				font-size: 0.83rem;
+				font-size: 0.86rem;
 				color: var(--ink-3);
 			}
 
-			.colophon-brand {
+			.colophon-links {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 16px;
+			}
+
+			.colophon-links a {
 				display: inline-flex;
 				align-items: center;
-				gap: 9px;
-				font-family: var(--font-mono);
-				font-size: 0.76rem;
+				min-height: 36px;
 				color: var(--ink-2);
 			}
 
-			.colophon-links { display: flex; flex-wrap: wrap; gap: 16px; }
-			.colophon-links a { color: var(--ink-2); text-decoration: none; font-weight: 600; }
-			.colophon-links a:hover { color: var(--signal); }
+			@media (max-width: 960px) {
+				.hero { grid-template-columns: 1fr; }
+				.docs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+				.arch-flow { grid-template-columns: 1fr; }
+				.arch-arrow { transform: rotate(90deg); height: 22px; }
+			}
 
-			@media (max-width: 820px) {
-				.page-shell { padding: 12px 14px 48px; }
-				.mast-nav a.hide-sm { display: none; }
-				.masthead-row { padding: 7px 8px 7px 14px; }
-				.mast-nav a, .theme-switch { padding: 7px 10px; font-size: 0.78rem; }
+			@media (max-width: 760px) {
+				.mast-nav .desk-link { display: none; }
+				.mob-menu { display: block; }
+				.docs-grid { grid-template-columns: 1fr; }
+				.showcase-panel { grid-template-columns: 1fr; }
+				.showcase-phone { order: -1; }
+				.showcase-phone img { max-width: 260px; }
+			}
+
+			@media (max-width: 520px) {
+				.install-tab { padding: 7px 9px; font-size: 0.8rem; }
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				* { scroll-behavior: auto !important; }
 			}
 		</style>
 	</head>
 	<body>
+		<a class="skip-link" href="#main">Skip to content</a>
+
 		<div class="page-shell">
 			<header class="masthead">
-				<div class="masthead-row">
-					<a class="brand" href={`${base}/`}>
-						<svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-							<circle cx="22" cy="17" r="2.7" fill="currentColor" fill-opacity="0.22" />
-							<circle cx="32" cy="17" r="2.7" fill="currentColor" fill-opacity="0.22" />
-							<circle cx="42" cy="17" r="2.7" fill="currentColor" fill-opacity="0.22" />
-							<circle cx="22" cy="27" r="2.7" fill="currentColor" fill-opacity="0.22" />
-							<circle cx="42" cy="27" r="2.7" fill="currentColor" fill-opacity="0.22" />
-							<circle cx="12" cy="47" r="2.7" fill="currentColor" fill-opacity="0.22" />
-							<circle cx="32" cy="47" r="2.7" fill="currentColor" fill-opacity="0.22" />
-							<circle cx="52" cy="47" r="2.7" fill="currentColor" fill-opacity="0.22" />
-							<rect x="28.2" y="23.2" width="7.6" height="17.6" rx="3.8" fill="currentColor" fill-opacity="0.62" />
-							<circle cx="22" cy="37" r="3.6" fill="currentColor" fill-opacity="0.62" />
-							<circle cx="42" cy="37" r="3.6" fill="currentColor" fill-opacity="0.62" />
-							<rect x="8.2" y="13.2" width="7.6" height="27.6" rx="3.8" fill="currentColor" />
-							<rect x="48.2" y="13.2" width="7.6" height="27.6" rx="3.8" fill="currentColor" />
-							<circle cx="22" cy="47" r="4.1" fill="currentColor" />
-							<circle cx="42" cy="47" r="4.1" fill="currentColor" />
-						</svg>
-						<span>Whistle</span>
-					</a>
-					<nav class="mast-nav" aria-label="Primary">
-						<a href={`${base}/start/what-you-need/`}>Docs</a>
-						<a class="hide-sm" href={`${base}/guides/using/`}>Features</a>
-						<a class="hide-sm" href={`${base}/reference/architecture/`}>Protocol</a>
-						<a class="hide-sm" href={`${base}/llms-full.txt`}>llms-full.txt</a>
-						<button type="button" class="theme-switch" id="theme-toggle" aria-label="Switch color theme">
-							<svg class="ic" id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-								<circle cx="12" cy="12" r="4" />
-								<path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
-							</svg>
-							<svg class="ic" id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" hidden>
-								<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
-							</svg>
-							<span id="theme-label">Light</span>
-						</button>
-						<a class="mast-install" href={`${base}/start/install/`}>Install</a>
-					</nav>
-				</div>
+				<a class="brand" href={`${base}/`}>
+					<svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+						<circle cx="14" cy="14" r="3.4" fill="currentColor" opacity="0.24" />
+						<circle cx="23" cy="14" r="3.4" fill="currentColor" opacity="0.24" />
+						<circle cx="32" cy="14" r="3.4" fill="currentColor" opacity="0.24" />
+						<circle cx="41" cy="14" r="3.4" fill="currentColor" opacity="0.24" />
+						<circle cx="50" cy="14" r="3.4" fill="currentColor" opacity="0.24" />
+						<circle cx="14" cy="26" r="3.6" fill="currentColor" />
+						<circle cx="23" cy="26" r="3.6" fill="currentColor" opacity="0.62" />
+						<circle cx="32" cy="26" r="3.6" fill="currentColor" opacity="0.24" />
+						<circle cx="41" cy="26" r="3.6" fill="currentColor" opacity="0.62" />
+						<circle cx="50" cy="26" r="3.6" fill="currentColor" />
+						<circle cx="14" cy="38" r="3.6" fill="currentColor" />
+						<circle cx="23" cy="38" r="3.6" fill="currentColor" opacity="0.62" />
+						<circle cx="32" cy="38" r="3.6" fill="currentColor" />
+						<circle cx="41" cy="38" r="3.6" fill="currentColor" opacity="0.62" />
+						<circle cx="50" cy="38" r="3.6" fill="currentColor" />
+						<circle cx="14" cy="50" r="3.6" fill="currentColor" opacity="0.62" />
+						<circle cx="23" cy="50" r="3.6" fill="currentColor" />
+						<circle cx="32" cy="50" r="3.6" fill="currentColor" opacity="0.62" />
+						<circle cx="41" cy="50" r="3.6" fill="currentColor" />
+						<circle cx="50" cy="50" r="3.6" fill="currentColor" opacity="0.62" />
+					</svg>
+					<span>Whistle</span>
+				</a>
+
+				<nav class="mast-nav" aria-label="Primary">
+					<a class="desk-link" href={`${base}/start/what-you-need/`}>Docs</a>
+					<a class="desk-link" href={`${base}/guides/using/`}>Guides</a>
+					<a class="desk-link" href={`${base}/reference/architecture/`}>Protocol</a>
+					<button class="theme-switch" id="theme-toggle" type="button" aria-label="Switch color theme">
+						<span id="theme-label">Light</span>
+					</button>
+					<details class="mob-menu">
+						<summary aria-label="Open navigation menu">Menu</summary>
+						<div class="mob-drawer">
+							<a href={`${base}/start/what-you-need/`}>Docs</a>
+							<a href={`${base}/guides/using/`}>Using Whistle</a>
+							<a href={`${base}/reference/architecture/`}>Protocol & Security</a>
+							<a href={`${base}/help/troubleshooting/`}>Troubleshooting</a>
+							<a href={`${base}/start/install/`}>Install Guide</a>
+						</div>
+					</details>
+					<a class="mast-cta" href={`${base}/start/install/`}>Install</a>
+				</nav>
 			</header>
 
-			<div class="palette-bar" aria-label="Preview Whistle dual-gradient palettes">
-				<div class="palette-pills" id="palette-pills">
-					<button type="button" class="pal-btn" data-pal="whistle" aria-pressed="true">
-						<span class="pal-dots"><span class="pal-dot" style="background:#3dd6c1"></span><span class="pal-dot" style="background:#ff9429"></span></span>
-						Whistle Aqua
-					</button>
-					<button type="button" class="pal-btn" data-pal="sovereign" aria-pressed="false">
-						<span class="pal-dots"><span class="pal-dot" style="background:#00f5a0"></span><span class="pal-dot" style="background:#9d4edd"></span></span>
-						Sovereign Zero
-					</button>
-					<button type="button" class="pal-btn" data-pal="midnightSilk" aria-pressed="false">
-						<span class="pal-dots"><span class="pal-dot" style="background:#e6ba6e"></span><span class="pal-dot" style="background:#e61c4d"></span></span>
-						Midnight Silk
-					</button>
-					<button type="button" class="pal-btn" data-pal="cyberOrchid" aria-pressed="false">
-						<span class="pal-dots"><span class="pal-dot" style="background:#00e5ff"></span><span class="pal-dot" style="background:#ff1f8e"></span></span>
-						Cyber Orchid
-					</button>
-					<button type="button" class="pal-btn" data-pal="obsidianPlasma" aria-pressed="false">
-						<span class="pal-dots"><span class="pal-dot" style="background:#b8ff2c"></span><span class="pal-dot" style="background:#ff3b1f"></span></span>
-						Obsidian Plasma
-					</button>
-					<button type="button" class="pal-btn" data-pal="tokyoGhost" aria-pressed="false">
-						<span class="pal-dots"><span class="pal-dot" style="background:#00f0d4"></span><span class="pal-dot" style="background:#ff2e63"></span></span>
-						Tokyo Ghost
-					</button>
-				</div>
-				<span class="palette-note">15 strict 2-gradient palettes in app</span>
-			</div>
-
-			<main>
-				<section class="hero-head">
+			<main id="main">
+				<section class="hero" aria-labelledby="hero-title">
 					<div class="hero-copy">
-						<h1>Your laptop’s coding agents. On your phone.</h1>
-						<p>
-							Set up in two minutes with one terminal line and one QR scan — no accounts, no API keys,
-							no cloud servers. Monitor your fleet on a living Tailscale mesh, summon inline <code>@CLI</code>
-							sub-sessions, redirect mid-turn with Send Now, inspect pinned git diffs, and slide to approve
-							across iOS and Android.
+						<h1 id="hero-title">Your laptop’s coding agents. On your phone.</h1>
+						<p class="hero-lead">
+							Read, approve, and steer Claude Code, Antigravity, Codex, Gemini, and Grok from iOS and Android over your private Tailscale network — with zero cloud servers or accounts.
 						</p>
-						<div class="os-row" aria-label="Supported platforms">
-							<span class="os-item">
-								<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-									<rect x="6" y="2.5" width="12" height="19" rx="3" />
-									<line x1="10" y1="5.5" x2="14" y2="5.5" />
-								</svg>
-								iOS 17+ · Liquid Glass
-							</span>
-							<span class="os-item">
-								<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-									<rect x="6" y="2.5" width="12" height="19" rx="3" />
-									<circle cx="12" cy="18" r="0.8" fill="currentColor" />
-								</svg>
-								Android · M3 Expressive
-							</span>
-							<span class="os-item">macOS</span>
-							<span class="os-item">Linux</span>
-							<span class="os-item">Windows (WSL2)</span>
-						</div>
-						<div class="hero-facts">
-							<span><strong class="hi">~2 min</strong> setup</span>
-							<span><strong>0 bytes</strong> stored in cloud</span>
-							<span><strong>5 CLIs</strong> Claude · Agy · Codex · Gemini · Grok</span>
-							<span><strong>herdr-e2ee-v2</strong> over Tailscale</span>
+						<p class="hero-meta">
+							<strong>iOS 17+ &amp; Android 10+</strong> · macOS · Linux · Windows (WSL2)<br />
+							<strong>~2 min</strong> setup · <strong>0 bytes</strong> stored in cloud · <strong>herdr-e2ee-v2</strong>
+						</p>
+						<div class="hero-actions">
+							<a class="btn-primary" href={`${base}/start/what-you-need/`}>Read the docs</a>
+							<a class="btn-secondary" href={`${base}/start/pair/`}>Pair your phone</a>
 						</div>
 					</div>
 
-					<div class="mesh-stage" aria-label="Interactive Living Tailscale Agent Mesh preview">
-						<div class="mesh-top-bar">
-							<span class="mesh-machine">
-								<svg width="13" height="13" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-									<circle cx="3" cy="3" r="1.6" fill="var(--signal)" fill-opacity="0.35" />
-									<circle cx="9" cy="3" r="1.6" fill="var(--signal)" fill-opacity="0.35" />
-									<circle cx="15" cy="3" r="1.6" fill="var(--signal)" fill-opacity="0.35" />
-									<circle cx="3" cy="9" r="1.7" fill="var(--signal)" />
-									<circle cx="9" cy="9" r="1.7" fill="var(--signal)" />
-									<circle cx="15" cy="9" r="1.7" fill="var(--signal)" />
-									<circle cx="3" cy="15" r="1.6" fill="var(--signal)" fill-opacity="0.35" />
-									<circle cx="9" cy="15" r="1.7" fill="var(--signal)" />
-									<circle cx="15" cy="15" r="1.6" fill="var(--signal)" fill-opacity="0.35" />
-								</svg>
-								mb-work.ts.net
-							</span>
-							<span class="mesh-hint">Click nodes or tap mesh to ping</span>
+					<section class="install-card" id="install" aria-label="Quick install">
+						<div class="install-tabs" role="tablist" aria-label="Install method">
+							<button
+								class="install-tab"
+								id="tab-unix"
+								role="tab"
+								aria-selected="true"
+								aria-controls="install-panel"
+								tabindex="0"
+								data-mode="unix"
+								type="button"
+							>
+								macOS / Linux
+							</button>
+							<button
+								class="install-tab"
+								id="tab-windows"
+								role="tab"
+								aria-selected="false"
+								aria-controls="install-panel"
+								tabindex="-1"
+								data-mode="windows"
+								type="button"
+							>
+								Windows (WSL2)
+							</button>
+							<button
+								class="install-tab"
+								id="tab-agent"
+								role="tab"
+								aria-selected="false"
+								aria-controls="install-panel"
+								tabindex="-1"
+								data-mode="agent"
+								type="button"
+							>
+								Agent Prompt
+							</button>
 						</div>
 
-						<div class="mesh-svg-wrap" id="hero-mesh-wrap">
-							<svg class="mesh-svg" id="hero-mesh-svg" viewBox="0 0 480 228" fill="none" role="img" aria-label="Interactive Whistle Tailscale Agent Mesh showing 5 connected coding sessions">
-								<defs>
-									<linearGradient id="mesh-g1" x1="0" y1="0" x2="480" y2="228" gradientUnits="userSpaceOnUse">
-										<stop offset="0%" stop-color="var(--signal)" />
-										<stop offset="100%" stop-color="var(--signal-end)" />
-									</linearGradient>
-									<linearGradient id="mesh-g2" x1="60" y1="20" x2="260" y2="120" gradientUnits="userSpaceOnUse">
-										<stop offset="0%" stop-color="var(--calling)" />
-										<stop offset="100%" stop-color="var(--calling-end)" />
-									</linearGradient>
-								</defs>
-								<g id="mesh-lattice-dots"></g>
-								<path class="mesh-silk" d="M0 132 C 92 72, 186 168, 286 102 C 356 54, 422 118, 480 82" stroke="url(#mesh-g1)" stroke-opacity="0.28" stroke-width="1.6" />
-								<path class="mesh-silk" d="M0 104 C 108 156, 206 58, 308 124 C 378 168, 434 94, 480 122" stroke="url(#mesh-g2)" stroke-opacity="0.22" stroke-width="1.35" />
-
-								<path d="M240 112 Q 168 56 102 68" stroke="url(#mesh-g2)" stroke-width="2" stroke-opacity="0.78" />
-								<path d="M240 112 Q 312 52 372 64" stroke="url(#mesh-g1)" stroke-width="1.8" stroke-opacity="0.70" />
-								<path d="M240 112 Q 326 158 394 162" stroke="url(#mesh-g1)" stroke-width="1.6" stroke-opacity="0.58" />
-								<path d="M240 112 Q 162 164 94 166" stroke="var(--ink-3)" stroke-width="1.2" stroke-dasharray="4 4" stroke-opacity="0.42" />
-								<path d="M240 112 Q 214 176 296 190" stroke="var(--ink-3)" stroke-width="1.2" stroke-dasharray="4 4" stroke-opacity="0.38" />
-
-								<g id="mesh-ripples"></g>
-
-								<circle cx="240" cy="112" r="29" fill="url(#mesh-g1)" fill-opacity="0.11" stroke="url(#mesh-g1)" stroke-opacity="0.36" stroke-width="1.1" />
-								<circle cx="240" cy="112" r="18" fill="var(--bg-cell)" stroke="var(--glass-rim)" stroke-width="1.2" />
-								<g transform="translate(233.5, 105.5)">
-									<circle cx="1.5" cy="1.5" r="1.4" fill="var(--signal)" fill-opacity="0.4" />
-									<circle cx="6.5" cy="1.5" r="1.4" fill="var(--signal)" fill-opacity="0.4" />
-									<circle cx="11.5" cy="1.5" r="1.4" fill="var(--signal)" fill-opacity="0.4" />
-									<circle cx="1.5" cy="6.5" r="1.5" fill="var(--signal)" />
-									<circle cx="6.5" cy="6.5" r="1.5" fill="var(--signal)" />
-									<circle cx="11.5" cy="6.5" r="1.5" fill="var(--signal)" />
-									<circle cx="1.5" cy="11.5" r="1.4" fill="var(--signal)" fill-opacity="0.4" />
-									<circle cx="6.5" cy="11.5" r="1.5" fill="var(--signal)" />
-									<circle cx="11.5" cy="11.5" r="1.4" fill="var(--signal)" fill-opacity="0.4" />
-								</g>
-
-								<g class="mesh-node" data-node="0" tabindex="0" role="button" aria-label="api-refactor, Claude Code, calling">
-									<circle cx="102" cy="68" r="24" stroke="var(--calling)" stroke-opacity="0.32" stroke-width="1.3" />
-									<circle cx="102" cy="68" r="14" fill="url(#mesh-g2)" />
-									<circle cx="102" cy="68" r="4.8" fill="var(--calling-ink)" />
-								</g>
-								<g class="mesh-node" data-node="1" tabindex="0" role="button" aria-label="mobile-ui, Antigravity CLI, active">
-									<circle cx="372" cy="64" r="17" fill="color-mix(in srgb, var(--signal) 18%, transparent)" stroke="var(--signal)" stroke-width="1.5" />
-									<circle cx="372" cy="64" r="5.5" fill="var(--signal)" />
-								</g>
-								<g class="mesh-node" data-node="2" tabindex="0" role="button" aria-label="search-idx, Codex, active">
-									<circle cx="394" cy="162" r="15" fill="color-mix(in srgb, var(--signal-end) 18%, transparent)" stroke="var(--signal-end)" stroke-width="1.4" />
-									<circle cx="394" cy="162" r="5" fill="var(--signal-end)" />
-								</g>
-								<g class="mesh-node" data-node="3" tabindex="0" role="button" aria-label="docs-sync, Gemini CLI, quiet">
-									<circle cx="94" cy="166" r="11" fill="var(--bg-raised)" stroke="var(--rule-strong)" stroke-width="1.2" />
-									<circle cx="94" cy="166" r="3.6" fill="var(--ink-2)" />
-								</g>
-								<g class="mesh-node" data-node="4" tabindex="0" role="button" aria-label="release-notes, Grok, quiet">
-									<circle cx="296" cy="190" r="10.5" fill="var(--bg-raised)" stroke="var(--rule-strong)" stroke-width="1.2" />
-									<circle cx="296" cy="190" r="3.4" fill="var(--ink-2)" />
-								</g>
-							</svg>
-						</div>
-
-						<div class="mesh-footer" id="mesh-footer">
-							<div class="mesh-selected">
-								<span class="state-dot" id="mesh-dot"></span>
-								<strong id="mesh-name">api-refactor</strong>
-								<span id="mesh-detail">Claude Code · waiting on git push</span>
-							</div>
-							<span class="mesh-badge" id="mesh-badge">CALLING</span>
-						</div>
-					</div>
-				</section>
-
-				<section class="console-grid" aria-label="One-line installer and interactive Whistle preview">
-					<div class="install-pane">
-						<div class="install-tabs" role="tablist" aria-label="Choose your platform">
-							<button type="button" class="install-tab" role="tab" aria-selected="true" data-mode="macos">macOS</button>
-							<button type="button" class="install-tab" role="tab" aria-selected="false" data-mode="linux">Linux</button>
-							<button type="button" class="install-tab" role="tab" aria-selected="false" data-mode="windows">Windows</button>
-							<button type="button" class="install-tab" role="tab" aria-selected="false" data-mode="agent">Agent Prompt</button>
-						</div>
-						<div class="install-inner">
+						<div class="install-body" id="install-panel" role="tabpanel" aria-labelledby="tab-unix">
 							<pre class="install-pre" id="dispatch-code">curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh</pre>
 							<div class="install-bar">
-								<button type="button" class="key-btn primary" id="dispatch-copy">
-									<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-										<rect x="9" y="9" width="12" height="12" rx="2" />
-										<path d="M5 15H3V3h12v2" />
-									</svg>
+								<button class="btn-primary" id="dispatch-copy" type="button">
 									<span id="copy-label">Copy command</span>
 								</button>
-								<a class="key-btn" id="dispatch-guide" href={`${base}/start/install/`}>Setup guide</a>
+								<a class="btn-secondary" id="dispatch-guide" href={`${base}/start/install/`}>Setup guide</a>
 							</div>
+							<span class="sr-only" id="copy-status" aria-live="polite"></span>
 							<p class="install-note" id="dispatch-note">
-								Run in Terminal or iTerm on macOS. Installs Herdr, the relay, Tailscale, CLI hooks, and
-								remote push notifications — verified against SHA-256 checksums — and prints your QR code.
+								Installs Herdr (the local terminal multiplexer), the local relay, Tailscale, CLI hooks, and opens a crisp PNG QR code to scan.
 							</p>
-							<div class="install-links">
-								<a href={`${base}/guides/windows/`}>Windows WSL2</a>
+							<div class="install-audit">
+								<a href={`${base}/install.sh`}>Inspect install.sh</a>
+								<a href={`${base}/setup/SHA256SUMS`}>SHA-256 checksums</a>
 								<a href={`${base}/guides/tailscale/`}>Tailscale setup</a>
-								<a href={`${base}/start/pair/`}>Pair iOS / Android</a>
-								<a href={`${base}/agent-guide.md`}>agent-guide.md</a>
 							</div>
+							<div class="install-app-row">
+								<span><strong>Step 2:</strong> Install Whistle on iOS (TestFlight) or Android.</span>
+								<a href={`${base}/start/what-you-need/`}>App prerequisites →</a>
+							</div>
+						</div>
+					</section>
+				</section>
+
+				<section class="section" aria-labelledby="docs-heading">
+					<div class="section-head">
+						<h2 id="docs-heading">Documentation</h2>
+						<p>Jump directly to setup, daily mobile workflows, security specs, or troubleshooting.</p>
+					</div>
+
+					<div class="docs-grid">
+						<a class="doc-card" href={`${base}/start/what-you-need/`}>
+							<h3>Start &amp; Pair</h3>
+							<p>Prerequisites, 1-line laptop install, Tailscale setup, and scanning the PNG pairing QR on iOS or Android.</p>
+							<span class="doc-go">Get started →</span>
+						</a>
+						<a class="doc-card" href={`${base}/guides/using/`}>
+							<h3>Using Whistle</h3>
+							<p>Living Tailscale Mesh, Slide-to-Approve, inline @CLI sub-sessions, mid-flight Send Now, and Diff | File tray.</p>
+							<span class="doc-go">Read guide →</span>
+						</a>
+						<a class="doc-card" href={`${base}/reference/architecture/`}>
+							<h3>Architecture &amp; Security</h3>
+							<p>Exact wire RPCs, herdr-e2ee-v2 P-256 encryption, stateless push notifications, and Privacy Policy.</p>
+							<span class="doc-go">Inspect protocol →</span>
+						</a>
+						<a class="doc-card" href={`${base}/help/troubleshooting/`}>
+							<h3>Troubleshooting &amp; CLI</h3>
+							<p>Fix Tailscale connectivity, verify hooks with whistle check, manage agent-mail, and configure WSL2.</p>
+							<span class="doc-go">Troubleshoot →</span>
+						</a>
+					</div>
+				</section>
+
+				<section class="section" id="features" aria-labelledby="features-heading">
+					<div class="section-head">
+						<h2 id="features-heading">See Whistle in action</h2>
+						<p>Four core mobile surfaces shared natively across SwiftUI (iOS) and Jetpack Compose (Android).</p>
+					</div>
+
+					<div class="showcase-tabs" role="tablist" aria-label="App feature screens">
+						<button class="showcase-tab" id="sc-tab-home" role="tab" aria-selected="true" aria-controls="sc-panel-home" tabindex="0" type="button">
+							Home &amp; Approvals
+						</button>
+						<button class="showcase-tab" id="sc-tab-sub" role="tab" aria-selected="false" aria-controls="sc-panel-sub" tabindex="-1" type="button">
+							@CLI Threads &amp; Send Now
+						</button>
+						<button class="showcase-tab" id="sc-tab-diff" role="tab" aria-selected="false" aria-controls="sc-panel-diff" tabindex="-1" type="button">
+							Diff | File Tray
+						</button>
+						<button class="showcase-tab" id="sc-tab-android" role="tab" aria-selected="false" aria-controls="sc-panel-android" tabindex="-1" type="button">
+							Android &amp; Lock Screen
+						</button>
+					</div>
+
+					<div class="showcase-panel" id="sc-panel-home" role="tabpanel" aria-labelledby="sc-tab-home">
+						<div class="showcase-copy">
+							<h3>Living Tailscale Mesh &amp; Slide-to-Approve</h3>
+							<p>See every active agent orbiting your laptop’s Tailscale hub. Sessions waiting for permission stack right beneath the mesh like a deck of cards.</p>
+							<ul class="showcase-list">
+								<li><strong>Inspect in place:</strong> Glide across the mesh to check any session’s name, CLI icon, and live state.</li>
+								<li><strong>Accidental-tap protection:</strong> Slide-to-Approve targets the primary approval choice and falls back to tap for Reduce Motion, VoiceOver, and TalkBack.</li>
+								<li><strong>Fast triage:</strong> Swipe Recent rows to ignore noisy sessions or close a session cleanly with its sub-sessions.</li>
+							</ul>
+						</div>
+						<div class="showcase-phone">
+							<img
+								src={`${base}/screenshots/screen-home.webp`}
+								alt="Whistle iOS Home screen in Whistle Aqua Dark showing the Living Tailscale Agent Mesh, layered Decision Stack with Slide-to-Approve, Working sessions, and Recent sessions"
+								width="640"
+								height="1386"
+								loading="lazy"
+								decoding="async"
+							/>
 						</div>
 					</div>
 
-					<div class="wire-pane">
-						<div class="channel-bar" role="group" aria-label="Interactive feature previews">
-							<button type="button" class="channel-btn" aria-pressed="true" data-ch="approval">Slide-to-Approve</button>
-							<button type="button" class="channel-btn" aria-pressed="false" data-ch="thread">@CLI Thread</button>
-							<button type="button" class="channel-btn" aria-pressed="false" data-ch="diff">Diff | File</button>
-							<button type="button" class="channel-btn" aria-pressed="false" data-ch="push">Live Status</button>
-							<span class="wire-status" id="wire-status">CALLING</span>
+					<div class="showcase-panel" id="sc-panel-sub" role="tabpanel" aria-labelledby="sc-tab-sub" hidden>
+						<div class="showcase-copy">
+							<h3>Inline @CLI sub-sessions &amp; mid-flight Send Now</h3>
+							<p>Bring in a second coding CLI mid-refactor or redirect an active turn without switching tabs or losing context.</p>
+							<ul class="showcase-list">
+								<li><strong>Curved-thread collaboration:</strong> Mention <code>@codex</code>, <code>@claude</code>, <code>@agy</code>, <code>@gemini</code>, or <code>@grok</code> anywhere to spin up an inline sub-session in the same workspace.</li>
+								<li><strong>Automatic handoff:</strong> Completed sub-session reviews share back to the parent session automatically, with sub-session prompts and folder-trust dialogs handled inline.</li>
+								<li><strong>Mid-flight steering:</strong> Flush queued Antigravity prompts immediately with <strong>Send now</strong>, or steer Claude, Codex, Gemini, and Grok with <strong>Interrupt &amp; send</strong>.</li>
+							</ul>
 						</div>
-
-						<div class="wire-body" data-ch-panel="approval">
-							<div class="wire-line">
-								<span class="wire-tag">Agent</span>
-								<span>api-refactor · Claude Code · mb-work (Herdr w1:p5)</span>
-							</div>
-							<div class="wire-line">
-								<span class="wire-tag amber">Prompt</span>
-								<p class="wire-prose">
-									Added RateLimiter.swift with 14 passing tests. Push verified branch to origin?
-								</p>
-							</div>
-							<div class="wire-cmd" id="wire-cmd">$ git push -u origin feat/rate-limiter</div>
-							<div class="slide-bar" id="slide-bar">
-								<button type="button" class="slide-track" id="slide-track">
-									<span class="slide-thumb" aria-hidden="true">
-										<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-									</span>
-									<span id="slide-label">Tap or slide to approve</span>
-								</button>
-								<button type="button" class="key-btn danger" id="key-deny">Decline</button>
-							</div>
+						<div class="showcase-phone">
+							<img
+								src={`${base}/screenshots/screen-subsession.webp`}
+								alt="Whistle iOS chat showing Dynamic Island live activity, pinned plan and edited-files pill, inline Codex review thread card, live edited-file chips, and mid-flight Send now button"
+								width="640"
+								height="1386"
+								loading="lazy"
+								decoding="async"
+							/>
 						</div>
+					</div>
 
-						<div class="wire-body" data-ch-panel="thread" hidden>
-							<div class="wire-line">
-								<span class="wire-tag signal">Mention</span>
-								<span>@codex review RateLimiter.swift for actor reentrancy before we push</span>
-							</div>
-							<div class="wire-line">
-								<span class="wire-tag">Codex</span>
-								<p class="wire-prose">
-									Found 1 burst race in refill(client:). Guard token bucket updates with a monotonic tick lock.
-								</p>
-							</div>
-							<div class="wire-cmd">Auto-handoff → Shared with Claude · Send to Claude / Reply</div>
-							<p class="wire-prose">
-								Mention @claude, @agy, @codex, @gemini, or @grok anywhere in chat to run an inline curved-thread
-								sub-session in the same workspace, with automatic handoff and live attention cards.
-							</p>
+					<div class="showcase-panel" id="sc-panel-diff" role="tabpanel" aria-labelledby="sc-tab-diff" hidden>
+						<div class="showcase-copy">
+							<h3>Pinned edited-files tray &amp; parallel Diff | File viewer</h3>
+							<p>Keep the most recently edited files (up to 10 per session) pinned next to your plan bar and inspect git diffs in one tap.</p>
+							<ul class="showcase-list">
+								<li><strong>Always in reach:</strong> Expand the compact edited-files pill beside the Pinned Plan bar anytime — shown here with 6 edited files in the current session.</li>
+								<li><strong>Live mid-turn chips:</strong> Edited files surface immediately under active tool steps while the agent is still working.</li>
+								<li><strong>Instant Diff | File toggle:</strong> Fetches git diff and full file content in parallel and falls back cleanly to Full File once changes are committed.</li>
+							</ul>
 						</div>
-
-						<div class="wire-body" data-ch-panel="diff" hidden>
-							<div class="wire-line">
-								<span class="wire-tag signal">Pinned</span>
-								<span>RateLimiter.swift (+11 -3) · 1 of 6 recently edited</span>
-							</div>
-							<table class="diff-table">
-								<tbody>
-									<tr><td>38</td><td>func allow(_ id: ClientID, now: Instant) -&gt; Bool {'{'}</td></tr>
-									<tr class="del"><td>39</td><td>- bucket.refill(at: now)</td></tr>
-									<tr class="add"><td>39</td><td>+ let dt = max(0, now - bucket.lastTick)</td></tr>
-									<tr class="add"><td>40</td><td>+ bucket.refill(elapsed: dt, rate: perSec)</td></tr>
-									<tr class="add"><td>41</td><td>+ bucket.lastTick = max(now, bucket.lastTick)</td></tr>
-									<tr><td>42</td><td>{'}'}</td></tr>
-								</tbody>
-							</table>
-							<p class="wire-prose">
-								Tap any live edited-file chip or the pinned edited-files pill (last 10 files) for an instant
-								parallel-loaded Diff | File view — automatically showing Full File when already committed.
-							</p>
+						<div class="showcase-phone">
+							<img
+								src={`${base}/screenshots/screen-diff.webp`}
+								alt="Whistle iOS in Whistle Aqua Light showing the expanded Recently edited tray and parallel Diff and File viewer for RateLimiter.swift"
+								width="640"
+								height="1386"
+								loading="lazy"
+								decoding="async"
+							/>
 						</div>
+					</div>
 
-						<div class="wire-body" data-ch-panel="push" hidden>
-							<div class="wire-line">
-								<span class="wire-tag signal">iOS</span>
-								<span>Dynamic Island &amp; Lock Screen Live Activities + stateless APNs push</span>
-							</div>
-							<div class="wire-line">
-								<span class="wire-tag signal">Android</span>
-								<span>Unified Lock Screen Working card (chronometer + progress bar) + FCM</span>
-							</div>
-							<div class="wire-line">
-								<span class="wire-tag amber">Control</span>
-								<span>One-tap Master Notifications mute in Settings + Lock Screen privacy mode</span>
-							</div>
-							<p class="wire-prose">
-								Zero transcripts or code leave your laptop. Opt out anytime with WHISTLE_APNS_GATEWAY=off or the
-								in-app Notifications toggle.
-							</p>
+					<div class="showcase-panel" id="sc-panel-android" role="tabpanel" aria-labelledby="sc-tab-android" hidden>
+						<div class="showcase-copy">
+							<h3>Native iOS &amp; Android parity with Lock Screen Live Status</h3>
+							<p>Built natively in SwiftUI for iPhone/iPad and Jetpack Compose Material 3 Expressive for Android phones and foldables.</p>
+							<ul class="showcase-list">
+								<li><strong>Lock Screen Live Status:</strong> iOS Dynamic Island &amp; Live Activities alongside Android’s unified ongoing Working chronometer notification.</li>
+								<li><strong>Cross-Chat Triage:</strong> Approve, open, or snooze another blocked agent from the floating banner without leaving your current conversation.</li>
+								<li><strong>Voice, attachments &amp; themes:</strong> On-device dictation, 20 MB photo/file uploads, foldable dual-pane split view, interactive Demo Mode, and 15 dual-gradient palettes inside the app.</li>
+							</ul>
+						</div>
+						<div class="showcase-phone">
+							<img
+								src={`${base}/screenshots/screen-android.webp`}
+								alt="Whistle Android Material 3 Expressive screen showing the ongoing Lock Screen Working chronometer notification, syntax-highlighted code reply, and Cross-Chat Triage banner"
+								width="640"
+								height="1386"
+								loading="lazy"
+								decoding="async"
+							/>
 						</div>
 					</div>
 				</section>
 
-				<section class="section" aria-label="Feature spotlights">
+				<section class="section" aria-labelledby="arch-heading">
 					<div class="section-head">
-						<h2>Built for real multi-agent workflows</h2>
-						<p>
-							Every surface in Whistle — from the living Tailscale mesh to inline multi-CLI threads and
-							parallel git diffs — is engineered for native speed on iPhone, iPad, Android phones, and foldables.
-						</p>
+						<h2 id="arch-heading">Zero cloud middleman. Direct to your machine.</h2>
+						<p>Your repository, environment variables, Docker containers, and transcripts never leave your hardware.</p>
 					</div>
 
-					<div class="spotlights">
-						<article class="spotlight">
-							<div class="spot-copy">
-								<h3>Living Tailscale Mesh &amp; Slide-to-Approve Decision Stack</h3>
-								<p>
-									See your entire fleet orbiting your laptop’s Tailscale hub at a glance. Calling sessions
-									stack right below the mesh like a tactile deck of cards so you approve commands with one
-									thumb — never an accidental pocket tap.
-								</p>
-								<ul class="spot-list">
-									<li><span class="spot-bullet calling"></span><span><strong>Finger hover &amp; magnetic snap:</strong> press and glide across the mesh to inspect any session’s name, CLI glyph, and live state.</span></li>
-									<li><span class="spot-bullet calling"></span><span><strong>Safe Slide-to-Approve:</strong> 78% haptic detent always targets the primary approval choice, rotates cleanly past 4+ waiting sessions, and falls back to tap for Reduce Motion / VoiceOver / TalkBack.</span></li>
-									<li><span class="spot-bullet"></span><span><strong>Zero-clutter triage:</strong> swipe Recent rows to Ignore noisy sessions or close a single session (cascading cleanly to its inline sub-sessions).</span></li>
-								</ul>
-								<div class="spot-tags">
-									<span class="spot-tag">5 CLI GLYPHS</span>
-									<span class="spot-tag">DECISION STACK</span>
-									<span class="spot-tag">SLIDE-TO-APPROVE</span>
-									<span class="spot-tag">IGNORE &amp; CASCADE CLOSE</span>
-								</div>
-							</div>
-							<div class="spot-media calling-glow">
-								<img
-									src={`${base}/screenshots/screen-home.webp`}
-									alt="Whistle Home screen showing the Living Tailscale Agent Mesh, Mesh Lattice lockup, Slide-to-Approve Decision Stack card, Working capsules, and Recent sessions"
-									width="320"
-									height="692"
-									loading="lazy"
-								/>
-							</div>
-						</article>
-
-						<article class="spotlight reverse">
-							<div class="spot-copy">
-								<h3>Inline <code>@CLI</code> sub-sessions &amp; mid-flight Send Now</h3>
-								<p>
-									Need a second opinion from Codex while Claude Code is mid-refactor — or want to redirect a
-									long turn without waiting? Do both right inside the same conversation.
-								</p>
-								<ul class="spot-list">
-									<li><span class="spot-bullet"></span><span><strong>Curved-thread <code>@CLI</code> collaboration:</strong> type <code>@codex</code>, <code>@claude</code>, <code>@agy</code>, <code>@gemini</code>, or <code>@grok</code> anywhere in a message to spin up an inline sub-session in the same workspace.</span></li>
-									<li><span class="spot-bullet"></span><span><strong>Zero-middleman auto-handoff:</strong> finished reviews share back to the parent session automatically, while sub-session permissions, folder-trust prompts, and overlays surface inline and auto-deliver deferred prompts once cleared.</span></li>
-									<li><span class="spot-bullet"></span><span><strong>Mid-flight Send Now:</strong> flush queued Antigravity prompts with native <code>Alt+m</code> (<strong>Send now</strong> / <strong>Send both now</strong>) or steer Claude, Codex, Gemini, and Grok immediately with <strong>Interrupt &amp; send</strong>.</span></li>
-								</ul>
-								<div class="spot-tags">
-									<span class="spot-tag">@CLI SUB-SESSIONS</span>
-									<span class="spot-tag">AUTO-HANDOFF</span>
-									<span class="spot-tag">ALT+M FLUSH</span>
-									<span class="spot-tag">INTERRUPT &amp; SEND</span>
-								</div>
-							</div>
-							<div class="spot-media">
-								<img
-									src={`${base}/screenshots/screen-subsession.webp`}
-									alt="Whistle chat screen showing an inline Codex sub-session curved thread, live edited-file chips, pinned plan bar with edited-files pill, and Working strip with Send now"
-									width="320"
-									height="692"
-									loading="lazy"
-								/>
-							</div>
-						</article>
-
-						<article class="spotlight">
-							<div class="spot-copy">
-								<h3>Pinned last-10 edited files &amp; parallel Diff | File viewer</h3>
-								<p>
-									Never lose track of which files an agent changed three turns ago, and stop digging through
-									overflow menus just to read a git diff.
-								</p>
-								<ul class="spot-list">
-									<li><span class="spot-bullet"></span><span><strong>Zero-height pinned tray:</strong> a compact edited-files pill sits inline right beside the Pinned Plan bar, expanding into the <strong>10 most recently edited files</strong> (newest first) plus <strong>All changes</strong>.</span></li>
-									<li><span class="spot-bullet"></span><span><strong>Live mid-turn chips:</strong> edited files appear immediately under active tool steps on both iOS and Android while the agent is still working.</span></li>
-									<li><span class="spot-bullet"></span><span><strong>Instant Diff | File:</strong> tapping any edited chip fetches git diff and full file in parallel with a 1-tap toggle — falling back smoothly to Full File once committed.</span></li>
-								</ul>
-								<div class="spot-tags">
-									<span class="spot-tag">PINNED LAST 10</span>
-									<span class="spot-tag">LIVE FILE CHIPS</span>
-									<span class="spot-tag">PARALLEL DIFF | FILE</span>
-									<span class="spot-tag">FILE:// LINE LINKS</span>
-								</div>
-							</div>
-							<div class="spot-media">
-								<img
-									src={`${base}/screenshots/screen-diff.webp`}
-									alt="Whistle Light mode showing the expanded Recently edited last-6 tray beside the Pinned Plan and the parallel-loaded Diff | File sheet for RateLimiter.swift"
-									width="320"
-									height="692"
-									loading="lazy"
-								/>
-							</div>
-						</article>
-
-						<article class="spotlight reverse">
-							<div class="spot-copy">
-								<h3>True iOS &amp; Android parity, Live Lock Screen status &amp; Cross-Chat Triage</h3>
-								<p>
-									Built natively in SwiftUI Liquid Glass for iPhone/iPad and Jetpack Compose Material 3
-									Expressive for Android phones and foldables — sharing one design grammar and protocol.
-								</p>
-								<ul class="spot-list">
-									<li><span class="spot-bullet"></span><span><strong>Lock Screen Live Status:</strong> iOS Dynamic Island &amp; Live Activities alongside Android’s unified ongoing Working notification with hardware-ticking chronometer and progress bar.</span></li>
-									<li><span class="spot-bullet calling"></span><span><strong>Cross-Chat Triage:</strong> if another agent blocks while you are deep in a chat, approve, open, or snooze it from the floating banner above the composer without losing scroll position.</span></li>
-									<li><span class="spot-bullet"></span><span><strong>Voice, attachments &amp; foldables:</strong> on-device dictation and read-aloud, 20 MB file/photo uploads, collapsible dual-pane sidebar on tablets &amp; foldables, and a one-tap Master Notifications mute.</span></li>
-								</ul>
-								<div class="spot-tags">
-									<span class="spot-tag">LIVE ACTIVITIES</span>
-									<span class="spot-tag">ANDROID CHRONOMETER</span>
-									<span class="spot-tag">CROSS-CHAT TRIAGE</span>
-									<span class="spot-tag">FOLDABLE SPLIT VIEW</span>
-								</div>
-							</div>
-							<div class="spot-media">
-								<img
-									src={`${base}/screenshots/screen-android.webp`}
-									alt="Whistle Android Material 3 screen showing the unified Lock Screen Working chronometer notification, syntax-highlighted code reply with single-tap actions, and Cross-Chat Triage banner"
-									width="320"
-									height="692"
-									loading="lazy"
-								/>
-							</div>
-						</article>
+					<div class="arch-flow" role="region" aria-label="Local-first network topology">
+						<div class="arch-node">
+							<h3>Your Laptop (Local Daemon)</h3>
+							<p>Runs Claude Code, Antigravity, Codex, Gemini, and Grok beside <code>herdr-mobile-relay</code> (AGPL-3.0). Source code and transcripts stay on disk.</p>
+						</div>
+						<div class="arch-arrow" aria-hidden="true">↔</div>
+						<div class="arch-node tunnel">
+							<h3>Private Tailnet (herdr-e2ee-v2)</h3>
+							<p>Direct Tailscale WireGuard HTTPS tunnel with P-256 ECDH and AES-256-GCM encryption. Zero cloud accounts or third-party relay servers.</p>
+						</div>
+						<div class="arch-arrow" aria-hidden="true">↔</div>
+						<div class="arch-node">
+							<h3>Whistle (iOS &amp; Android)</h3>
+							<p>Stores device credentials in iOS Keychain or Android Keystore and connects directly to one or more paired laptops.</p>
+						</div>
 					</div>
+
+					<p class="arch-footnote">
+						Optional stateless APNs/FCM push notifications (opt out anytime with <code>WHISTLE_APNS_GATEWAY=off</code>). Read the <a href={`${base}/help/privacy/`}>Privacy Policy</a> or <a href={`${base}/reference/architecture/`}>Architecture &amp; Protocol reference</a>.
+					</p>
 				</section>
 
-				<section class="section">
+				<section class="section" aria-labelledby="agents-heading">
 					<div class="section-head">
-						<h2>Zero cloud middleman. Direct to your machine.</h2>
-						<p>
-							Whistle connects straight to a local daemon on your laptop. Your repository, environment
-							variables, Docker containers, and transcripts never leave your hardware.
-						</p>
-					</div>
-					<div class="schematic-box">
-						<svg
-							class="schematic-svg"
-							viewBox="0 0 1000 196"
-							fill="none"
-							xmlns="http://www.w3.org/2000/svg"
-							role="img"
-							aria-label="Architecture diagram: Laptop running Herdr and herdr-mobile-relay connects over Tailscale WireGuard and herdr-e2ee-v2 directly to Whistle on iOS and Android, with optional stateless APNs/FCM push."
-						>
-							<rect x="2" y="10" width="286" height="120" rx="20" stroke="var(--rule-strong)" stroke-width="1.25" fill="var(--bg)" />
-							<g transform="translate(20, 25)" stroke="var(--signal)" stroke-width="1.6" fill="none">
-								<rect x="1" y="2" width="16" height="11" rx="2" />
-								<line x1="0" y1="16" x2="18" y2="16" />
-							</g>
-							<text x="48" y="39" fill="var(--ink)" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700">LAPTOP (LOCAL)</text>
-							<text x="20" y="68" fill="var(--ink-2)" font-family="IBM Plex Sans, sans-serif" font-size="12.5">Herdr · Claude · Agy · Codex · Gemini · Grok</text>
-							<text x="20" y="88" fill="var(--ink-2)" font-family="IBM Plex Sans, sans-serif" font-size="13">herdr-mobile-relay (AGPL-3.0)</text>
-							<text x="20" y="113" fill="var(--signal)" font-family="IBM Plex Mono, monospace" font-size="11.5">SOURCE + TRANSCRIPTS STAY HERE</text>
-
-							<line x1="288" y1="70" x2="366" y2="70" stroke="var(--signal)" stroke-width="1.6" />
-							<polygon points="366,70 356,65 356,75" fill="var(--signal)" />
-							<polygon points="288,70 298,65 298,75" fill="var(--signal)" />
-
-							<rect x="366" y="18" width="268" height="104" rx="20" stroke="var(--signal)" stroke-width="1.5" fill="var(--signal-tint)" />
-							<g transform="translate(384, 32)" stroke="var(--signal)" stroke-width="1.6" fill="none">
-								<rect x="2" y="8" width="12" height="9" rx="2" />
-								<path d="M5 8V5a3 3 0 0 1 6 0v3" />
-							</g>
-							<text x="408" y="46" fill="var(--ink)" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">PRIVATE TAILNET</text>
-							<text x="384" y="74" fill="var(--signal)" font-family="IBM Plex Mono, monospace" font-size="12">TAILSCALE WIREGUARD + HTTPS</text>
-							<text x="384" y="96" fill="var(--ink-2)" font-family="IBM Plex Mono, monospace" font-size="12">+ HERDR-E2EE-V2 (P-256 AEAD)</text>
-
-							<line x1="634" y1="70" x2="712" y2="70" stroke="var(--signal)" stroke-width="1.6" />
-							<polygon points="712,70 702,65 702,75" fill="var(--signal)" />
-							<polygon points="634,70 644,65 644,75" fill="var(--signal)" />
-
-							<rect x="712" y="10" width="286" height="120" rx="20" stroke="var(--rule-strong)" stroke-width="1.25" fill="var(--bg)" />
-							<g transform="translate(730, 24)" stroke="var(--signal)" stroke-width="1.6" fill="none">
-								<rect x="3" y="1" width="10" height="16" rx="2.5" />
-								<line x1="6.5" y1="14" x2="9.5" y2="14" />
-							</g>
-							<text x="756" y="39" fill="var(--ink)" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700">WHISTLE (IOS &amp; ANDROID)</text>
-							<text x="730" y="68" fill="var(--ink-2)" font-family="IBM Plex Sans, sans-serif" font-size="13">Living Mesh · @CLI Threads · Instant Diffs</text>
-							<text x="730" y="88" fill="var(--ink-2)" font-family="IBM Plex Sans, sans-serif" font-size="13">Voice · Send Now · Live Lock Screen Status</text>
-							<text x="730" y="113" fill="var(--signal)" font-family="IBM Plex Mono, monospace" font-size="11.5">KEYCHAIN / KEYSTORE CREDENTIAL</text>
-
-							<path d="M145 130 V170 H366" stroke="var(--rule-strong)" stroke-width="1.25" stroke-dasharray="4 4" />
-							<rect x="366" y="150" width="268" height="40" rx="14" stroke="var(--rule-strong)" stroke-width="1.25" fill="var(--bg)" />
-							<text x="394" y="174" fill="var(--ink-2)" font-family="IBM Plex Mono, monospace" font-size="11.5">OPTIONAL STATELESS APNS / FCM</text>
-							<path d="M634 170 H855 V130" stroke="var(--rule-strong)" stroke-width="1.25" stroke-dasharray="4 4" />
-							<polygon points="855,130 850,140 860,140" fill="var(--rule-strong)" />
-						</svg>
+						<h2 id="agents-heading">Built for coding agents &amp; LLM crawlers</h2>
+						<p>Every page declares machine-readable Markdown endpoints with strict read-only checks and secret boundaries.</p>
 					</div>
 
-					<div class="cap-strip">
-						<div class="cap-row">
-							<h3>Cross-machine agent mail &amp; phone session picker</h3>
-							<p>Sessions message each other across your laptops over Tailscale port 8442; ambiguous addresses wait on your phone so you pick the right session in one tap. <a href={`${base}/guides/messages/`}>Agent-mail docs →</a></p>
-						</div>
-						<div class="cap-row">
-							<h3>Native session fork &amp; cross-CLI skills</h3>
-							<p>Launch fresh sessions or fork existing Claude Code, Antigravity, Codex, and Grok tabs directly from mobile — with relay-discovered skills adapting cleanly to non-Claude CLIs.</p>
-						</div>
-						<div class="cap-row">
-							<h3>On-device voice dictation &amp; 20 MB attachments</h3>
-							<p>Dictate follow-ups using Apple or Android on-device speech recognition (including Bluetooth headsets), paste or snap camera photos, and attach code or PDFs up to 20 MB.</p>
-						</div>
-						<div class="cap-row">
-							<h3>Interactive Demo Mode &amp; 15 dual-gradient palettes</h3>
-							<p>Explore Whistle offline before pairing a laptop, choose from 10 signature/cypherpunk palettes plus 5 CLI ecosystem themes, or auto-match each chat to its CLI.</p>
-						</div>
-					</div>
-				</section>
-
-				<section class="section">
-					<div class="section-head">
-						<h2>Engineered for AgentX and model crawlers</h2>
-						<p>
-							Every page declares machine-readable Markdown endpoints in HTML head links. Coding agents
-							get deterministic read-only checks, strict secret boundaries, and a single-file corpus
-							rebuilt automatically on every release.
-						</p>
-					</div>
 					<div class="table-scroll">
-						<table class="grid-table">
+						<table class="data-table">
+							<caption class="sr-only">Machine-readable documentation endpoints for coding agents and crawlers</caption>
 							<thead>
 								<tr>
-									<th>Endpoint</th>
-									<th>Purpose</th>
-									<th>Audience</th>
+									<th scope="col">ENDPOINT</th>
+									<th scope="col">PURPOSE</th>
+									<th scope="col">AUDIENCE</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -1663,77 +1186,18 @@ const softwareJsonLd = JSON.stringify({
 								</tr>
 								<tr>
 									<td class="mono"><a href={`${base}/llms-full.txt`}>/llms-full.txt</a></td>
-									<td>Auto-generated single-file Markdown corpus (all guides, protocol spec, and 7 runbooks)</td>
+									<td>Single-file Markdown corpus of all guides, protocol reference, and runbooks</td>
 									<td>Agents &amp; LLM indexing</td>
 								</tr>
 								<tr>
 									<td class="mono"><a href={`${base}/llms.txt`}>/llms.txt</a></td>
-									<td>Compact index of every page, runbook, and SHA-256 verified installer</td>
-									<td>Agents &amp; crawlers</td>
+									<td>Concise site map and endpoint summary following the llms.txt convention</td>
+									<td>Crawlers &amp; tools</td>
 								</tr>
 								<tr>
-									<td class="mono"><a href={`${base}/reference/architecture/`}>/reference/architecture/</a></td>
-									<td>Two-plane control spec, 5 CLI dialects, herdr-e2ee-v2 crypto, exact wire RPCs, APNs &amp; FCM API</td>
-									<td>Engineers &amp; contributors</td>
-								</tr>
-								<tr>
-									<td class="mono"><a href={`${base}/guides/runbooks/`}>/guides/runbooks/</a></td>
-									<td>7 task runbooks: setup, Tailscale, pairing, extra sessions, push, agent-mail, offline recovery</td>
-									<td>Human + Agent pair work</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</section>
-
-				<section class="section">
-					<div class="section-head">
-						<h2>Local-first vs. cloud agent dashboards vs. mobile SSH</h2>
-						<p>
-							Keep your real local toolchain, git remotes, Docker daemon, and private keys where they
-							belong — while gaining a native mobile control surface.
-						</p>
-					</div>
-					<div class="table-scroll">
-						<table class="grid-table">
-							<thead>
-								<tr>
-									<th>Capability</th>
-									<th>Whistle (Local + Tailscale)</th>
-									<th>Cloud Agent Dashboards</th>
-									<th>Raw SSH on Mobile</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td>Uses your real laptop repo, Docker, and local credentials</td>
-									<td><span class="cell-mark yes">YES</span></td>
-									<td><span class="cell-mark no">Remote sandbox</span></td>
-									<td>Yes</td>
-								</tr>
-								<tr>
-									<td>Code and conversation logs stay off third-party clouds</td>
-									<td><span class="cell-mark yes">YES</span></td>
-									<td><span class="cell-mark no">No</span></td>
-									<td>Yes</td>
-								</tr>
-								<tr>
-									<td>Inline @CLI sub-sessions, mid-flight Send Now &amp; pinned Diff | File</td>
-									<td><span class="cell-mark yes">YES</span></td>
-									<td><span class="cell-mark no">No</span></td>
-									<td><span class="cell-mark no">No</span></td>
-								</tr>
-								<tr>
-									<td>Slide-to-Approve Decision Stack, Live Activities &amp; Android chronometer</td>
-									<td><span class="cell-mark yes">YES</span></td>
-									<td>Partial</td>
-									<td><span class="cell-mark no">No</span></td>
-								</tr>
-								<tr>
-									<td>Offline interactive preview before pairing</td>
-									<td><span class="cell-mark yes">YES (Demo Mode)</span></td>
-									<td><span class="cell-mark no">Account required</span></td>
-									<td><span class="cell-mark no">No</span></td>
+									<td class="mono"><a href={`${base}/runbooks/setup-laptop.md`}>/runbooks/setup-laptop.md</a></td>
+									<td>Step-by-step laptop setup procedure agents follow without leaking pairing secrets</td>
+									<td>Claude · Antigravity · Codex</td>
 								</tr>
 							</tbody>
 						</table>
@@ -1742,34 +1206,14 @@ const softwareJsonLd = JSON.stringify({
 			</main>
 
 			<footer class="colophon">
-				<span class="colophon-brand">
-					<svg width="18" height="18" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-						<circle cx="22" cy="17" r="2.7" fill="currentColor" fill-opacity="0.22" />
-						<circle cx="32" cy="17" r="2.7" fill="currentColor" fill-opacity="0.22" />
-						<circle cx="42" cy="17" r="2.7" fill="currentColor" fill-opacity="0.22" />
-						<circle cx="22" cy="27" r="2.7" fill="currentColor" fill-opacity="0.22" />
-						<circle cx="42" cy="27" r="2.7" fill="currentColor" fill-opacity="0.22" />
-						<circle cx="12" cy="47" r="2.7" fill="currentColor" fill-opacity="0.22" />
-						<circle cx="32" cy="47" r="2.7" fill="currentColor" fill-opacity="0.22" />
-						<circle cx="52" cy="47" r="2.7" fill="currentColor" fill-opacity="0.22" />
-						<rect x="28.2" y="23.2" width="7.6" height="17.6" rx="3.8" fill="currentColor" fill-opacity="0.62" />
-						<circle cx="22" cy="37" r="3.6" fill="currentColor" fill-opacity="0.62" />
-						<circle cx="42" cy="37" r="3.6" fill="currentColor" fill-opacity="0.62" />
-						<rect x="8.2" y="13.2" width="7.6" height="27.6" rx="3.8" fill="currentColor" />
-						<rect x="48.2" y="13.2" width="7.6" height="27.6" rx="3.8" fill="currentColor" />
-						<circle cx="22" cy="47" r="4.1" fill="currentColor" />
-						<circle cx="42" cy="47" r="4.1" fill="currentColor" />
-					</svg>
-					<span>WHISTLE · IOS · ANDROID · MACOS · LINUX · WSL2</span>
-				</span>
-				<div class="colophon-links">
-					<a href={`${base}/start/what-you-need/`}>Start</a>
-					<a href={`${base}/guides/using/`}>Using</a>
-					<a href={`${base}/reference/architecture/`}>Protocol</a>
+				<span>Whistle · Local-first mobile remote for coding agents</span>
+				<nav class="colophon-links" aria-label="Footer">
+					<a href={`${base}/start/what-you-need/`}>Docs</a>
+					<a href={`${base}/start/install/`}>Install</a>
 					<a href={`${base}/help/troubleshooting/`}>Troubleshooting</a>
 					<a href={`${base}/help/privacy/`}>Privacy</a>
 					<a href="https://github.com/nel349/whistle-docs">GitHub</a>
-				</div>
+				</nav>
 			</footer>
 		</div>
 
@@ -1778,225 +1222,110 @@ const softwareJsonLd = JSON.stringify({
 				const root = document.documentElement;
 				const themeBtn = document.getElementById('theme-toggle');
 				const themeLabel = document.getElementById('theme-label');
-				const sunIc = document.getElementById('theme-icon-sun');
-				const moonIc = document.getElementById('theme-icon-moon');
 
 				function syncThemeLabel() {
 					const isLight = root.dataset.theme === 'light';
 					themeLabel.textContent = isLight ? 'Dark' : 'Light';
-					sunIc.hidden = isLight;
-					moonIc.hidden = !isLight;
 					themeBtn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
 				}
 				syncThemeLabel();
 
-				themeBtn?.addEventListener('click', () => {
+				themeBtn.addEventListener('click', () => {
 					const next = root.dataset.theme === 'light' ? 'dark' : 'light';
 					root.dataset.theme = next;
 					try { localStorage.setItem('starlight-theme', next); } catch {}
 					syncThemeLabel();
 				});
 
-				function syncPaletteButtons(active) {
-					document.querySelectorAll('[data-pal]').forEach((btn) => {
-						btn.setAttribute('aria-pressed', btn.dataset.pal === active ? 'true' : 'false');
-					});
-				}
-				syncPaletteButtons(root.dataset.palette || 'whistle');
-
-				document.getElementById('palette-pills')?.addEventListener('click', (e) => {
-					const btn = e.target.closest('[data-pal]');
-					if (!btn) return;
-					const pal = btn.dataset.pal;
-					root.dataset.palette = pal;
-					try { localStorage.setItem('whistle-docs-palette', pal); } catch {}
-					syncPaletteButtons(pal);
-				});
-
-				const lattice = document.getElementById('mesh-lattice-dots');
-				if (lattice) {
-					const ns = 'http://www.w3.org/2000/svg';
-					for (let row = 0; row < 5; row++) {
-						for (let col = 0; col < 13; col++) {
-							const x = 24 + col * 36;
-							const y = 24 + row * 45;
-							const dx = (x - 240) / 220;
-							const dy = (y - 112) / 106;
-							const op = Math.max(0.05, 0.24 * (1 - Math.hypot(dx, dy) * 0.72));
-							const c = document.createElementNS(ns, 'circle');
-							c.setAttribute('cx', String(x));
-							c.setAttribute('cy', String(y));
-							c.setAttribute('r', '1.6');
-							c.setAttribute('fill', 'currentColor');
-							c.setAttribute('fill-opacity', op.toFixed(2));
-							lattice.appendChild(c);
-						}
+				function wireTablist(selector, onSelect) {
+					const tabs = Array.from(document.querySelectorAll(selector));
+					function activate(index, moveFocus) {
+						tabs.forEach((tab, i) => {
+							const active = i === index;
+							tab.setAttribute('aria-selected', String(active));
+							tab.tabIndex = active ? 0 : -1;
+						});
+						if (moveFocus) tabs[index].focus();
+						onSelect(tabs[index], index);
 					}
-				}
-
-				const meshAgents = [
-					{ name: 'api-refactor', detail: 'Claude Code · waiting on git push', state: 'calling', label: 'CALLING' },
-					{ name: 'mobile-ui', detail: 'Antigravity CLI · editing CheckoutSheet.kt', state: 'active', label: 'ACTIVE' },
-					{ name: 'search-idx', detail: 'Codex · running cargo test (42s)', state: 'active', label: 'ACTIVE' },
-					{ name: 'docs-sync', detail: 'Gemini CLI · ready for next prompt', state: 'quiet', label: 'QUIET' },
-					{ name: 'release-notes', detail: 'Grok · changelog drafted (4m ago)', state: 'quiet', label: 'QUIET' },
-				];
-				const meshDot = document.getElementById('mesh-dot');
-				const meshName = document.getElementById('mesh-name');
-				const meshDetail = document.getElementById('mesh-detail');
-				const meshBadge = document.getElementById('mesh-badge');
-				const meshSvg = document.getElementById('hero-mesh-svg');
-				const ripples = document.getElementById('mesh-ripples');
-
-				function selectMeshNode(idx) {
-					const a = meshAgents[idx];
-					if (!a) return;
-					meshName.textContent = a.name;
-					meshDetail.textContent = a.detail;
-					meshBadge.textContent = a.label;
-					meshDot.className = `state-dot ${a.state}`;
-					meshBadge.className = `mesh-badge ${a.state}`;
-				}
-
-				document.querySelectorAll('.mesh-node').forEach((node) => {
-					const idx = Number(node.getAttribute('data-node'));
-					node.addEventListener('mouseenter', () => selectMeshNode(idx));
-					node.addEventListener('click', (e) => {
-						e.stopPropagation();
-						selectMeshNode(idx);
+					tabs.forEach((tab, i) => {
+						tab.addEventListener('click', () => activate(i, false));
+						tab.addEventListener('keydown', (e) => {
+							if (e.key === 'ArrowRight') { e.preventDefault(); activate((i + 1) % tabs.length, true); }
+							else if (e.key === 'ArrowLeft') { e.preventDefault(); activate((i - 1 + tabs.length) % tabs.length, true); }
+							else if (e.key === 'Home') { e.preventDefault(); activate(0, true); }
+							else if (e.key === 'End') { e.preventDefault(); activate(tabs.length - 1, true); }
+						});
 					});
-					node.addEventListener('keydown', (e) => {
-						if (e.key === 'Enter' || e.key === ' ') {
-							e.preventDefault();
-							selectMeshNode(idx);
-						}
-					});
-				});
-
-				meshSvg?.addEventListener('click', (e) => {
-					if (e.target.closest('.mesh-node') || !ripples) return;
-					const rect = meshSvg.getBoundingClientRect();
-					const x = ((e.clientX - rect.left) / rect.width) * 480;
-					const y = ((e.clientY - rect.top) / rect.height) * 228;
-					const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-					c.setAttribute('cx', x.toFixed(1));
-					c.setAttribute('cy', y.toFixed(1));
-					c.setAttribute('r', '8');
-					c.setAttribute('class', 'mesh-ripple');
-					ripples.appendChild(c);
-					setTimeout(() => c.remove(), 950);
-				});
+				}
 
 				const modes = {
-					macos: {
+					unix: {
 						code: 'curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh',
-						note: 'Run in Terminal or iTerm on macOS. Installs Herdr, the relay, Tailscale, CLI hooks, and remote push notifications — verified against SHA-256 checksums — and prints your QR code.',
+						note: 'Installs Herdr (the local terminal multiplexer), the local relay, Tailscale, CLI hooks, and opens a crisp PNG QR code to scan.',
 						guide: '/whistle-docs/start/install/',
-						guideLabel: 'macOS setup guide',
-					},
-					linux: {
-						code: 'curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh',
-						note: 'Run in your Linux terminal (requires curl, git, jq, and systemd --user). Starts herdr.service and herdr-mobile-relay.service automatically and shows your pairing QR code.',
-						guide: '/whistle-docs/start/install/',
-						guideLabel: 'Linux setup guide',
+						guideLabel: 'Setup guide',
+						copyLabel: 'Copy command',
 					},
 					windows: {
-						code: 'sudo apt-get update && sudo apt-get install -y curl git jq\ncurl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh',
-						note: 'Run inside Ubuntu on WSL2 (with systemd=true and Windows 11 mirrored networking). Automatically wires Windows Tailscale, systemd user services, and Go DNS.',
+						code: 'wsl --install -d Ubuntu\n# Inside Ubuntu on WSL2:\ncurl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh',
+						note: 'Installs inside Ubuntu on WSL2, bridges Tailscale through tailscale.exe, and prints or saves a one-use pairing QR.',
 						guide: '/whistle-docs/guides/windows/',
-						guideLabel: 'Windows WSL2 guide',
+						guideLabel: 'WSL2 guide',
+						copyLabel: 'Copy command',
 					},
 					agent: {
-						code: 'Set up Whistle on this laptop so I can use my coding agents from my phone. Read https://nel349.github.io/whistle-docs/agent-guide.md and follow it step by step.',
-						note: 'Paste into Claude Code, Antigravity CLI, Codex, Gemini CLI, or Grok — it inspects your laptop read-only and walks you through every step.',
+						code: 'Read https://nel349.github.io/whistle-docs/runbooks/setup-laptop.md and help me set up Whistle on this laptop.',
+						note: 'Paste into Claude Code, Antigravity CLI, or Codex. Your agent runs read-only checks first and never prints pairing secrets into chat.',
 						guide: '/whistle-docs/guides/agent-setup/',
 						guideLabel: 'Agent setup guide',
+						copyLabel: 'Copy prompt',
 					},
 				};
 
-				let activeMode = 'macos';
+				const panel = document.getElementById('install-panel');
 				const codeEl = document.getElementById('dispatch-code');
 				const noteEl = document.getElementById('dispatch-note');
 				const guideEl = document.getElementById('dispatch-guide');
 				const copyBtn = document.getElementById('dispatch-copy');
 				const copyLabel = document.getElementById('copy-label');
+				const copyStatus = document.getElementById('copy-status');
+				let currentCopyLabel = modes.unix.copyLabel;
 
-				document.querySelectorAll('[data-mode]').forEach((tab) => {
-					tab.addEventListener('click', () => {
-						activeMode = tab.getAttribute('data-mode') || 'macos';
-						document.querySelectorAll('[data-mode]').forEach((t) => {
-							t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
-						});
-						codeEl.textContent = modes[activeMode].code;
-						noteEl.textContent = modes[activeMode].note;
-						guideEl.setAttribute('href', modes[activeMode].guide);
-						guideEl.textContent = modes[activeMode].guideLabel;
-						copyLabel.textContent = 'Copy command';
-					});
+				wireTablist('.install-tab', (tab) => {
+					const m = modes[tab.dataset.mode];
+					if (!m) return;
+					panel.setAttribute('aria-labelledby', tab.id);
+					codeEl.textContent = m.code;
+					noteEl.textContent = m.note;
+					guideEl.setAttribute('href', m.guide);
+					guideEl.textContent = m.guideLabel;
+					currentCopyLabel = m.copyLabel;
+					copyLabel.textContent = currentCopyLabel;
 				});
 
-				copyBtn?.addEventListener('click', async () => {
+				copyBtn.addEventListener('click', async () => {
 					try {
-						await navigator.clipboard.writeText(modes[activeMode].code);
+						await navigator.clipboard.writeText(codeEl.textContent || '');
 						copyLabel.textContent = 'Copied';
-						setTimeout(() => { copyLabel.textContent = 'Copy command'; }, 1500);
+						copyStatus.textContent = 'Copied to clipboard.';
+						setTimeout(() => { copyLabel.textContent = currentCopyLabel; }, 1600);
 					} catch {
-						copyLabel.textContent = 'Select text';
+						const range = document.createRange();
+						range.selectNodeContents(codeEl);
+						const sel = window.getSelection();
+						sel.removeAllRanges();
+						sel.addRange(range);
+						copyLabel.textContent = 'Selected — press Copy';
+						copyStatus.textContent = 'Command text selected for manual copy.';
+						setTimeout(() => { copyLabel.textContent = currentCopyLabel; }, 3000);
 					}
 				});
 
-				const statusEl = document.getElementById('wire-status');
-				const channelStatus = {
-					approval: { text: 'CALLING', live: false },
-					thread: { text: '@CODEX · DONE', live: true },
-					diff: { text: 'DIFF | FILE', live: true },
-					push: { text: 'LIVE STATUS', live: true },
-				};
-
-				document.querySelectorAll('[data-ch]').forEach((btn) => {
-					btn.addEventListener('click', () => {
-						const ch = btn.getAttribute('data-ch');
-						document.querySelectorAll('[data-ch]').forEach((b) => {
-							b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-						});
-						document.querySelectorAll('[data-ch-panel]').forEach((p) => {
-							p.hidden = p.getAttribute('data-ch-panel') !== ch;
-						});
-						const meta = channelStatus[ch] || channelStatus.approval;
-						statusEl.textContent = meta.text;
-						statusEl.classList.toggle('live', meta.live);
-					});
-				});
-
-				const slideTrack = document.getElementById('slide-track');
-				const slideLabel = document.getElementById('slide-label');
-				const cmdEl = document.getElementById('wire-cmd');
-				const denyBtn = document.getElementById('key-deny');
-				let approvedState = false;
-
-				slideTrack?.addEventListener('click', () => {
-					approvedState = !approvedState;
-					slideTrack.classList.toggle('approved', approvedState);
-					if (approvedState) {
-						slideLabel.textContent = 'Approved · tap to reset';
-						statusEl.textContent = 'WORKING · 4S';
-						statusEl.classList.add('live');
-						cmdEl.textContent = 'Approved from phone · 14/14 tests passed · pushed feat/rate-limiter';
-					} else {
-						slideLabel.textContent = 'Tap or slide to approve';
-						statusEl.textContent = 'CALLING';
-						statusEl.classList.remove('live');
-						cmdEl.textContent = '$ git push -u origin feat/rate-limiter';
-					}
-				});
-
-				denyBtn?.addEventListener('click', () => {
-					approvedState = false;
-					slideTrack?.classList.remove('approved');
-					slideLabel.textContent = 'Tap or slide to approve';
-					statusEl.textContent = 'PAUSED';
-					statusEl.classList.remove('live');
-					cmdEl.textContent = 'Command declined · agent paused cleanly at prompt';
+				const showcasePanels = Array.from(document.querySelectorAll('.showcase-panel'));
+				wireTablist('.showcase-tab', (tab) => {
+					const targetId = tab.getAttribute('aria-controls');
+					showcasePanels.forEach((p) => { p.hidden = p.id !== targetId; });
 				});
 			})();
 		</script>
