@@ -7,7 +7,8 @@ Stored at repo root (outside `src/content/docs/`) so it stays internal and is no
 
 ## [Unreleased]
 
-## [2026-12-10] — Full Feature Parity, Live Palette Theme & Fresh App Screenshots
+## [2026-12-10] — Full Feature Parity, Live Palette Theme, Fresh Screenshots & Setup Sync
+- **Setup bundle sync & docs (`whistle` `41ad89c`):** Published updated `public/setup/` scripts (`whistle-setup.sh`, `add-herdr-session.sh`, `VERSION`, `SHA256SUMS`) with Codex & Grok Herdr integration hooks, Codex/Grok data directories, and crisp PNG QR pairing for iOS & Android; updated `install.mdx`, `pair.md`, and `public/llms-full.txt`.
 - **Theme, interactive hero & screenshots (`492b61a`):**
   - Replaced obsolete pre-revamp screenshots (`demo-*.webp`) with 4 fresh 2× Retina screenshots (`screen-home.webp`, `screen-subsession.webp`, `screen-diff.webp`, `screen-android.webp`) paired with 4 alternating Feature Spotlight bands.
   - Added live 6-palette switcher (Whistle Aqua, Sovereign Zero, Midnight Silk, Cyber Orchid, Obsidian Plasma, Tokyo Ghost) synced across both the landing page and Starlight docs pages (`whistle-docs-palette`).

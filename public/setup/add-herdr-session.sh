@@ -79,8 +79,10 @@ fi
 # Which agent data folders this relay should read from.
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 AGY_DIR="${HERDR_AGY_DATA_DIRS:-$HOME/.gemini/antigravity-cli}"
-if [ ! -d "$CLAUDE_DIR" ] && [ ! -d "$AGY_DIR" ]; then
-    fail "Neither Claude's folder ($CLAUDE_DIR) nor Antigravity's folder ($AGY_DIR) exists."
+CODEX_DIR="${CODEX_HOME:-$HOME/.codex}"
+GROK_DIR="${GROK_HOME:-$HOME/.grok}"
+if [ ! -d "$CLAUDE_DIR" ] && [ ! -d "$AGY_DIR" ] && [ ! -d "$CODEX_DIR" ] && [ ! -d "$GROK_DIR" ]; then
+    fail "None of Claude ($CLAUDE_DIR), Antigravity ($AGY_DIR), Codex ($CODEX_DIR), or Grok ($GROK_DIR) folders exist."
 fi
 
 BASE="$WHISTLE_RELAYS/$NAME"
@@ -131,6 +133,8 @@ else
         printf "HERDR_SOCKET_PATH='%s'\n" "$SOCKET"
         [ -d "$CLAUDE_DIR" ] && printf "HERDR_CLAUDE_CONFIG_DIRS='%s'\n" "$CLAUDE_DIR"
         [ -d "$AGY_DIR" ] && printf "HERDR_AGY_DATA_DIRS='%s'\n" "$AGY_DIR"
+        [ -d "$CODEX_DIR" ] && printf "HERDR_CODEX_CONFIG_DIRS='%s'\n" "$CODEX_DIR"
+        [ -d "$GROK_DIR" ] && printf "HERDR_GROK_CONFIG_DIRS='%s'\n" "$GROK_DIR"
         printf "HERDR_PLUGIN_CONFIG_DIR='%s'\n" "$BASE"
         printf "XDG_CACHE_HOME='%s'\n" "$BASE/cache"
         case "$DEFAULT_APNS_GATEWAY" in
@@ -227,9 +231,15 @@ FRAGMENT="$("$RELAY" setup-fragment "$(value HERDR_RELAY_TOKEN)" "$NAME" "wss://
 LINK="$ADDRESS/#$FRAGMENT"
 
 # The code is shown on the screen and never written into a transcript: it is a secret.
-if [ "$OS" = Darwin ]; then
+if [ -n "$RUN_BY_AGENT" ]; then
+    # Drawn here, the code (or PNG path) would go into the agent's conversation, which leaves this computer.
+    say ""
+    say "The pairing code is not shown here: this was run by $RUN_BY_AGENT, and what it runs goes into its conversation. To pair, run  whistle pair $NAME  in your own terminal app."
+    exit 0
+elif [ "$OS" = Darwin ]; then
     PICTURE="$BASE/pair.png"
     swift - "$LINK" "$PICTURE" <<'SWIFT' 2>"$BASE/draw.err" || fail "Could not draw the pairing code. Why: $BASE/draw.err"
+import CoreGraphics
 import CoreImage
 import CoreImage.CIFilterBuiltins
 import Foundation
@@ -239,10 +249,22 @@ let args = CommandLine.arguments
 let filter = CIFilter.qrCodeGenerator()
 filter.message = Data(args[1].utf8)
 filter.correctionLevel = "M"
-guard let small = filter.outputImage else { exit(1) }
-let big = small.transformed(by: CGAffineTransform(scaleX: 12, y: 12))
-let context = CIContext()
-guard let image = context.createCGImage(big, from: big.extent),
+guard let raw = filter.outputImage else { exit(1) }
+let scale: CGFloat = 14
+let pad = Int(4 * scale)
+let qrW = Int(raw.extent.width * scale)
+let qrH = Int(raw.extent.height * scale)
+let fullW = qrW + pad * 2
+let fullH = qrH + pad * 2
+let ciContext = CIContext(options: [.useSoftwareRenderer: false])
+guard let qrCG = ciContext.createCGImage(raw, from: raw.extent),
+      let cgCtx = CGContext(data: nil, width: fullW, height: fullH, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+else { exit(1) }
+cgCtx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+cgCtx.fill(CGRect(x: 0, y: 0, width: fullW, height: fullH))
+cgCtx.interpolationQuality = .none
+cgCtx.draw(qrCG, in: CGRect(x: pad, y: pad, width: qrW, height: qrH))
+guard let image = cgCtx.makeImage(),
       let out = CGImageDestinationCreateWithURL(URL(fileURLWithPath: args[2]) as CFURL, UTType.png.identifier as CFString, 1, nil)
 else { exit(1) }
 CGImageDestinationAddImage(out, image, nil)
@@ -251,18 +273,20 @@ SWIFT
     chmod 600 "$PICTURE"
     open "$PICTURE"
     say ""
-    say "The pairing code for $NAME is open on the screen. In Whistle: Add another, then scan it."
-elif [ -n "$RUN_BY_AGENT" ]; then
-    # Drawn here, the code would go into the agent's conversation, which leaves this computer.
+    say "The pairing QR PNG for $NAME is open on the screen ($PICTURE). In Whistle (iOS or Android): Add another, then scan it."
+elif command -v qrencode >/dev/null 2>&1; then
+    PICTURE="$BASE/pair.png"
+    qrencode -t PNG -m 4 -s 14 -l M -o "$PICTURE" -- "$LINK" || fail "Could not render the pairing QR PNG with qrencode."
+    chmod 600 "$PICTURE"
     say ""
-    say "The pairing code is not shown here: this was run by $RUN_BY_AGENT, and what it runs goes into its conversation. To pair, run  whistle pair $NAME  in your own terminal app."
-    exit 0
+    say "Saved pairing QR PNG for $NAME (iOS or Android): $PICTURE"
+    command -v xdg-open >/dev/null 2>&1 && xdg-open "$PICTURE" >/dev/null 2>&1 || true
 else
     COLS="$(tput cols 2>/dev/null || echo 80)"
     say ""
     if "$RELAY" qr --columns "$COLS" "$LINK" 2>/dev/null; then
         say ""
-        say "Scan the pairing code above in Whistle: Add another, then scan it."
+        say "Scan the pairing code above in Whistle (iOS or Android): Add another, then scan it."
     else
         say "Open or paste this private setup link in Whistle (do not share screenshots):"
         say "  $LINK"

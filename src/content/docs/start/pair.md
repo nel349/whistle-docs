@@ -3,7 +3,7 @@ title: Pair your phone
 description: Scan the laptop's code once on iOS or Android, and Whistle shows your sessions.
 ---
 
-A pairing code is a one-use QR code your laptop shows on screen. It expires after 10 minutes and pairs one phone or tablet (iOS or Android). Running the pair command again generates a fresh code.
+A pairing code is a one-use QR code your laptop renders as a crisp PNG (`pair.png` on macOS and Linux with `qrencode`, falling back to terminal output otherwise). It expires after 10 minutes and pairs one phone or tablet (iOS or Android). Running the pair command again generates a fresh code.
 
 ## Show the code on the laptop
 

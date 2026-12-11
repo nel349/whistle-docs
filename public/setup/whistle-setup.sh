@@ -893,6 +893,34 @@ if command -v agy >/dev/null 2>&1 && command -v herdr >/dev/null 2>&1; then
     fi
 fi
 
+# 4b2. Codex CLI's Herdr integration hook, so the relay attaches its live rollout transcript.
+if command -v codex >/dev/null 2>&1 && command -v herdr >/dev/null 2>&1; then
+    codex_hook="$(herdr integration status 2>/dev/null | grep -E '^codex:' || true)"
+    if grep -q 'current' <<<"$codex_hook"; then
+        ok "Codex CLI has Herdr's integration hook"
+    elif [ "$CHECK_ONLY" = yes ]; then
+        todo "Codex CLI has no current Herdr integration hook; setup would install it"
+    elif herdr integration install codex >/dev/null 2>&1; then
+        did "Codex CLI: Herdr integration hook installed (approve in Codex /hooks if prompted)"
+    else
+        todo "Codex CLI: could not install Herdr's integration hook (run: herdr integration install codex)"
+    fi
+fi
+
+# 4b3. Grok CLI's Herdr integration hook, so the relay attaches its live session transcript.
+if command -v grok >/dev/null 2>&1 && command -v herdr >/dev/null 2>&1; then
+    grok_hook="$(herdr integration status 2>/dev/null | grep -E '^grok:' || true)"
+    if grep -q 'current' <<<"$grok_hook"; then
+        ok "Grok CLI has Herdr's integration hook"
+    elif [ "$CHECK_ONLY" = yes ]; then
+        todo "Grok CLI has no current Herdr integration hook; setup would install it"
+    elif herdr integration install grok >/dev/null 2>&1; then
+        did "Grok CLI: Herdr integration hook installed"
+    else
+        todo "Grok CLI: could not install Herdr's integration hook (run: herdr integration install grok)"
+    fi
+fi
+
 # 4c. Shareable skills registry across Claude Code, Antigravity CLI, and Codex.
 if [ -x "$HERE/sync-skills.sh" ]; then
     WHISTLE_CFG="${XDG_CONFIG_HOME:-$HOME/.config}/whistle"
@@ -1026,12 +1054,76 @@ else
     printf '\n%s thing(s) above still need doing. Then run the same command again.\n' "$problems"
 fi
 
-# The phone's pairing code for the main Herdr session, drawn in this terminal. It works once,
-# within 10 minutes; showing it again makes a fresh one.
+# The phone's pairing code for the main Herdr session, rendered as a crisp PNG (never fragile ASCII).
+# Works for both iOS and Android; single-use, valid for 10 minutes.
 if [ "$PAIR_NOW" = yes ] && [ "$problems" -eq 0 ] && [ -n "$RUN_BY_AGENT" ]; then
-    printf '\nThe pairing code is not shown here: this was run by %s, and what it runs goes into its conversation. To pair your iPhone, run  whistle setup --pair  in your own terminal app.\n' "$RUN_BY_AGENT"
+    printf '\nThe pairing code is not shown here: this was run by %s, and what it runs goes into its conversation. To pair your phone (iOS or Android), run  whistle setup --pair  in your own terminal app.\n' "$RUN_BY_AGENT"
 elif [ "$PAIR_NOW" = yes ] && [ "$problems" -eq 0 ]; then
-    printf '\nOn your iPhone: install Tailscale from the App Store and sign in with the same account as here, then open Whistle and scan this code.\n\n'
-    (relay_plugin_env && HERDR_SETUP_MENU=1 bash "$RELAY_SCRIPTS/plugin-setup-link.sh") || { printf 'The pairing code could not be shown. Run: whistle setup --pair\n'; problems=1; }
+    printf '\nOn your phone (iOS or Android): install Tailscale and sign in with the same account as here, then open Whistle and scan this QR code.\n\n'
+    PAIR_OUT=""
+    PAIR_RC=0
+    PAIR_OUT="$( (relay_plugin_env && HERDR_SETUP_MENU=1 bash "$RELAY_SCRIPTS/plugin-setup-link.sh" </dev/null) 2>&1 )" || PAIR_RC=$?
+    PAIR_LINK="$(printf '%s\n' "$PAIR_OUT" | grep -m1 -oE 'https://[^[:space:]]*setup=[^[:space:]]+' || true)"
+    PAIR_CFG_DIR="$( (relay_plugin_env >/dev/null 2>&1 && printf '%s' "${HERDR_PLUGIN_CONFIG_DIR:-}") || true )"
+    [ -n "$PAIR_CFG_DIR" ] || PAIR_CFG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/herdr/plugins/config/herdr-mobile-relay.events"
+    PAIR_PNG="$PAIR_CFG_DIR/pair.png"
+    if [ "$PAIR_RC" -ne 0 ] || printf '%s\n' "$PAIR_OUT" | grep -qi 'relay is not running'; then
+        [ -n "$PAIR_OUT" ] && printf '%s\n' "$PAIR_OUT"
+        printf 'The pairing code could not be shown. Run: whistle setup --pair\n'; problems=1
+    elif [ -n "$PAIR_LINK" ] && [ "${OS:-}" = Darwin ] && command -v swift >/dev/null 2>&1; then
+        mkdir -p "$(dirname "$PAIR_PNG")"
+        if swift - "$PAIR_LINK" "$PAIR_PNG" <<'SWIFT'
+import CoreGraphics
+import CoreImage
+import CoreImage.CIFilterBuiltins
+import Foundation
+import ImageIO
+import UniformTypeIdentifiers
+let args = CommandLine.arguments
+let filter = CIFilter.qrCodeGenerator()
+filter.message = Data(args[1].utf8)
+filter.correctionLevel = "M"
+guard let raw = filter.outputImage else { exit(1) }
+let scale: CGFloat = 14
+let pad = Int(4 * scale)
+let qrW = Int(raw.extent.width * scale)
+let qrH = Int(raw.extent.height * scale)
+let fullW = qrW + pad * 2
+let fullH = qrH + pad * 2
+let ciContext = CIContext(options: [.useSoftwareRenderer: false])
+guard let qrCG = ciContext.createCGImage(raw, from: raw.extent),
+      let cgCtx = CGContext(data: nil, width: fullW, height: fullH, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+else { exit(1) }
+cgCtx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+cgCtx.fill(CGRect(x: 0, y: 0, width: fullW, height: fullH))
+cgCtx.interpolationQuality = .none
+cgCtx.draw(qrCG, in: CGRect(x: pad, y: pad, width: qrW, height: qrH))
+guard let image = cgCtx.makeImage(),
+      let out = CGImageDestinationCreateWithURL(URL(fileURLWithPath: args[2]) as CFURL, UTType.png.identifier as CFString, 1, nil)
+else { exit(1) }
+CGImageDestinationAddImage(out, image, nil)
+exit(CGImageDestinationFinalize(out) ? 0 : 1)
+SWIFT
+        then
+            chmod 600 "$PAIR_PNG"
+            open "$PAIR_PNG"
+            printf 'The pairing QR PNG is open on your screen (%s).\nIt pairs one phone (iOS or Android) within 10 minutes.\n' "$PAIR_PNG"
+        else
+            printf 'The pairing QR PNG could not be rendered. Run: whistle setup --pair\n'; problems=1
+        fi
+    elif [ -n "$PAIR_LINK" ] && command -v qrencode >/dev/null 2>&1; then
+        mkdir -p "$(dirname "$PAIR_PNG")"
+        if qrencode -t PNG -m 4 -s 14 -l M -o "$PAIR_PNG" -- "$PAIR_LINK"; then
+            chmod 600 "$PAIR_PNG"
+            printf 'Saved pairing QR PNG (%s).\nIt pairs one phone (iOS or Android) within 10 minutes.\n' "$PAIR_PNG"
+            command -v xdg-open >/dev/null 2>&1 && xdg-open "$PAIR_PNG" >/dev/null 2>&1 || true
+        else
+            printf 'The pairing QR PNG could not be rendered with qrencode. Run: whistle setup --pair\n'; problems=1
+        fi
+    elif [ -n "$PAIR_OUT" ]; then
+        printf '%s\n' "$PAIR_OUT"
+    else
+        printf 'The pairing code could not be shown. Run: whistle setup --pair\n'; problems=1
+    fi
 fi
 [ "$problems" -eq 0 ]
