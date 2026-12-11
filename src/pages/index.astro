@@ -147,12 +147,9 @@ const softwareJsonLd = JSON.stringify({
 				--rule: rgba(255, 255, 255, 0.1);
 				--rule-strong: rgba(255, 255, 255, 0.18);
 				--signal: #3dd6c1;
-				--signal-end: #00c4e8;
 				--signal-text: #3dd6c1;
 				--signal-ink: #041311;
 				--signal-tint: rgba(61, 214, 193, 0.12);
-				--calling: #ff9429;
-				--calling-text: #ffb057;
 				--code-ink: #3dd6c1;
 				--shadow-surface: 0 18px 42px rgba(0, 0, 0, 0.34);
 				--shadow-media: 0 22px 48px rgba(0, 0, 0, 0.44);
@@ -173,12 +170,9 @@ const softwareJsonLd = JSON.stringify({
 				--rule: rgba(16, 22, 28, 0.1);
 				--rule-strong: rgba(16, 22, 28, 0.2);
 				--signal: #0a7266;
-				--signal-end: #086b85;
 				--signal-text: #09695e;
 				--signal-ink: #ffffff;
 				--signal-tint: rgba(9, 105, 94, 0.09);
-				--calling: #d96d0f;
-				--calling-text: #9a4500;
 				--code-ink: #10161c;
 				--shadow-surface: 0 12px 28px rgba(11, 22, 28, 0.06);
 				--shadow-media: 0 18px 38px rgba(11, 22, 28, 0.14);
@@ -361,7 +355,7 @@ const softwareJsonLd = JSON.stringify({
 				position: absolute;
 				right: 0;
 				top: calc(100% + 8px);
-				min-width: 200px;
+				min-width: 210px;
 				padding: 8px;
 				border-radius: 14px;
 				background: var(--surface);
@@ -385,10 +379,10 @@ const softwareJsonLd = JSON.stringify({
 
 			.hero {
 				display: grid;
-				grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+				grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
 				gap: clamp(24px, 4vw, 44px);
 				align-items: start;
-				padding: clamp(12px, 2vw, 28px) 0 40px;
+				padding: clamp(10px, 2vw, 24px) 0 38px;
 			}
 
 			.hero-copy h1 {
@@ -402,7 +396,7 @@ const softwareJsonLd = JSON.stringify({
 				margin: 16px 0 0;
 				font-size: clamp(1rem, 1.2vw, 1.08rem);
 				color: var(--ink-2);
-				max-width: 48ch;
+				max-width: 46ch;
 			}
 
 			.hero-meta {
@@ -453,7 +447,7 @@ const softwareJsonLd = JSON.stringify({
 			}
 			.btn-secondary:hover { background: var(--surface-2); text-decoration: none; color: var(--ink); }
 
-			.install-card {
+			.prompt-card {
 				border-radius: 20px;
 				background: var(--surface);
 				border: 1px solid var(--rule);
@@ -461,47 +455,33 @@ const softwareJsonLd = JSON.stringify({
 				overflow: hidden;
 			}
 
-			.install-tabs {
-				display: flex;
-				align-items: center;
-				gap: 4px;
-				padding: 8px 10px;
-				border-bottom: 1px solid var(--rule);
-				background: var(--well);
-				flex-wrap: wrap;
-			}
-
-			.install-tab {
-				appearance: none;
-				border: 1px solid transparent;
-				border-radius: 10px;
-				background: transparent;
-				color: var(--ink-2);
-				font-family: var(--font-body);
-				font-size: 0.85rem;
-				font-weight: 600;
-				min-height: 40px;
-				padding: 7px 12px;
-				cursor: pointer;
-				transition: background-color 140ms ease, color 140ms ease;
-			}
-
-			.install-tab:hover { color: var(--ink); }
-
-			.install-tab[aria-selected='true'] {
-				background: var(--surface);
-				border-color: var(--rule-strong);
-				color: var(--ink);
-			}
-
-			.install-body {
-				padding: 16px 18px 18px;
+			.prompt-main {
+				padding: 20px 20px 18px;
 				display: flex;
 				flex-direction: column;
-				gap: 14px;
+				gap: 13px;
 			}
 
-			.install-pre {
+			.prompt-head {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 8px;
+			}
+
+			.prompt-head h2 {
+				font-size: 1.12rem;
+				letter-spacing: -0.02em;
+			}
+
+			.prompt-agents {
+				font-size: 0.82rem;
+				color: var(--ink-3);
+				font-weight: 600;
+			}
+
+			.prompt-box {
 				margin: 0;
 				padding: 14px 16px;
 				border-radius: 14px;
@@ -515,11 +495,126 @@ const softwareJsonLd = JSON.stringify({
 				overflow-wrap: anywhere;
 			}
 
-			.install-bar {
+			.prompt-actions {
 				display: flex;
 				flex-wrap: wrap;
 				align-items: center;
 				gap: 10px;
+			}
+
+			.prompt-note {
+				margin: 0;
+				font-size: 0.875rem;
+				color: var(--ink-2);
+			}
+
+			.prompt-step2 {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: space-between;
+				gap: 8px;
+				padding-top: 10px;
+				border-top: 1px solid var(--rule);
+				font-size: 0.85rem;
+				color: var(--ink-2);
+			}
+			.prompt-step2 strong { color: var(--ink); }
+
+			.inline-drawer {
+				border-top: 1px solid var(--rule);
+				background: var(--well);
+			}
+
+			.inline-drawer summary {
+				list-style: none;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px;
+				min-height: 52px;
+				padding: 12px 20px;
+				cursor: pointer;
+				transition: background-color 140ms ease;
+			}
+			.inline-drawer summary::-webkit-details-marker { display: none; }
+			.inline-drawer summary:hover { background: var(--surface-2); }
+
+			.drawer-title-col {
+				display: flex;
+				flex-direction: column;
+				gap: 2px;
+				min-width: 0;
+			}
+
+			.drawer-title {
+				font-size: 0.9rem;
+				font-weight: 700;
+				color: var(--ink);
+			}
+
+			.drawer-scent {
+				font-size: 0.8rem;
+				color: var(--ink-3);
+			}
+
+			.drawer-cue {
+				display: inline-flex;
+				align-items: center;
+				gap: 6px;
+				padding: 6px 11px;
+				border-radius: 10px;
+				border: 1px solid var(--rule-strong);
+				background: var(--surface);
+				color: var(--signal-text);
+				font-size: 0.8rem;
+				font-weight: 700;
+				white-space: nowrap;
+				flex-shrink: 0;
+			}
+
+			.drawer-cue .cue-open { display: none; }
+			details[open] > summary .drawer-cue .cue-closed { display: none; }
+			details[open] > summary .drawer-cue .cue-open { display: inline; }
+
+			.drawer-chevron {
+				transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+			}
+			details[open] > summary .drawer-chevron {
+				transform: rotate(180deg);
+			}
+
+			.inline-drawer-body {
+				padding: 4px 20px 18px;
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+				border-top: 1px solid var(--rule);
+			}
+
+			.term-tabs {
+				display: flex;
+				gap: 6px;
+				padding-top: 12px;
+				flex-wrap: wrap;
+			}
+
+			.term-tab {
+				appearance: none;
+				border: 1px solid var(--rule);
+				border-radius: 10px;
+				background: var(--surface);
+				color: var(--ink-2);
+				font-family: var(--font-body);
+				font-size: 0.83rem;
+				font-weight: 600;
+				min-height: 40px;
+				padding: 6px 12px;
+				cursor: pointer;
+			}
+			.term-tab[aria-selected='true'] {
+				background: var(--signal-tint);
+				border-color: var(--signal-text);
+				color: var(--ink);
 			}
 
 			.install-audit {
@@ -527,7 +622,6 @@ const softwareJsonLd = JSON.stringify({
 				flex-wrap: wrap;
 				gap: 14px;
 				font-size: 0.85rem;
-				color: var(--ink-2);
 			}
 			.install-audit a {
 				display: inline-flex;
@@ -535,24 +629,6 @@ const softwareJsonLd = JSON.stringify({
 				min-height: 36px;
 				font-weight: 600;
 			}
-
-			.install-note {
-				margin: 0;
-				font-size: 0.875rem;
-				color: var(--ink-2);
-			}
-
-			.install-app-row {
-				padding-top: 12px;
-				border-top: 1px solid var(--rule);
-				font-size: 0.85rem;
-				color: var(--ink-2);
-				display: flex;
-				flex-wrap: wrap;
-				justify-content: space-between;
-				gap: 8px;
-			}
-			.install-app-row strong { color: var(--ink); }
 
 			.section {
 				padding-top: 48px;
@@ -564,9 +640,15 @@ const softwareJsonLd = JSON.stringify({
 				display: flex;
 				justify-content: space-between;
 				align-items: flex-end;
-				gap: 20px;
+				gap: 16px;
 				flex-wrap: wrap;
 				margin-bottom: 24px;
+			}
+
+			.section-head-copy {
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
 			}
 
 			.section-head h2 {
@@ -579,7 +661,7 @@ const softwareJsonLd = JSON.stringify({
 				margin: 0;
 				font-size: 0.96rem;
 				color: var(--ink-2);
-				max-width: 48ch;
+				max-width: 52ch;
 			}
 
 			.docs-grid {
@@ -722,6 +804,49 @@ const softwareJsonLd = JSON.stringify({
 				box-shadow: var(--shadow-media);
 			}
 
+			.details-stack {
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+			}
+
+			.detail-drawer {
+				border-radius: 18px;
+				background: var(--surface);
+				border: 1px solid var(--rule);
+				overflow: hidden;
+				transition: border-color 140ms ease;
+			}
+
+			.detail-drawer[open] {
+				border-color: var(--rule-strong);
+			}
+
+			.detail-drawer summary {
+				list-style: none;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 16px;
+				min-height: 64px;
+				padding: 16px 20px;
+				cursor: pointer;
+				transition: background-color 140ms ease;
+			}
+			.detail-drawer summary::-webkit-details-marker { display: none; }
+			.detail-drawer summary:hover { background: var(--surface-2); }
+
+			.detail-drawer summary .drawer-title {
+				font-family: var(--font-display);
+				font-size: 1.06rem;
+				letter-spacing: -0.02em;
+			}
+
+			.detail-body {
+				padding: 18px 20px 22px;
+				border-top: 1px solid var(--rule);
+			}
+
 			.arch-flow {
 				display: grid;
 				grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
@@ -730,21 +855,19 @@ const softwareJsonLd = JSON.stringify({
 			}
 
 			.arch-node {
-				padding: 20px;
-				border-radius: 18px;
-				background: var(--surface);
-				border: 1px solid var(--rule);
+				padding: 12px 14px;
+				border-top: 2px solid var(--rule-strong);
 				display: flex;
 				flex-direction: column;
 				gap: 6px;
 			}
 
 			.arch-node.tunnel {
-				background: var(--signal-tint);
-				border-color: color-mix(in srgb, var(--signal-text) 42%, transparent);
+				border-top-color: var(--signal-text);
+				background: linear-gradient(180deg, var(--signal-tint), transparent 85%);
 			}
 
-			.arch-node h3 { font-size: 1.08rem; }
+			.arch-node h3 { font-size: 1.02rem; }
 			.arch-node.tunnel h3 { color: var(--signal-text); }
 			.arch-node p {
 				margin: 0;
@@ -762,23 +885,45 @@ const softwareJsonLd = JSON.stringify({
 				font-size: 1.1rem;
 			}
 
-			.arch-footnote {
+			.detail-footnote {
 				margin: 16px 0 0;
 				font-size: 0.88rem;
 				color: var(--ink-2);
 			}
 
+			.detail-cols {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 18px 28px;
+			}
+
+			.detail-cols h3 {
+				font-size: 0.98rem;
+				margin-bottom: 8px;
+			}
+
+			.detail-list {
+				margin: 0;
+				padding-left: 18px;
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+				font-size: 0.9rem;
+				color: var(--ink-2);
+			}
+			.detail-list strong { color: var(--ink); }
+
 			.table-scroll {
 				overflow-x: auto;
-				border-radius: 18px;
+				border-radius: 14px;
 				border: 1px solid var(--rule);
-				background: var(--surface);
+				background: var(--well);
 			}
 
 			table.data-table {
 				width: 100%;
 				border-collapse: collapse;
-				min-width: 560px;
+				min-width: 540px;
 				font-size: 0.9rem;
 			}
 
@@ -790,7 +935,6 @@ const softwareJsonLd = JSON.stringify({
 				font-size: 0.76rem;
 				letter-spacing: 0.05em;
 				color: var(--ink-3);
-				background: var(--well);
 			}
 
 			table.data-table td {
@@ -840,6 +984,7 @@ const softwareJsonLd = JSON.stringify({
 				.docs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 				.arch-flow { grid-template-columns: 1fr; }
 				.arch-arrow { transform: rotate(90deg); height: 22px; }
+				.detail-cols { grid-template-columns: 1fr; }
 			}
 
 			@media (max-width: 760px) {
@@ -849,14 +994,15 @@ const softwareJsonLd = JSON.stringify({
 				.showcase-panel { grid-template-columns: 1fr; }
 				.showcase-phone { order: -1; }
 				.showcase-phone img { max-width: 260px; }
-			}
-
-			@media (max-width: 520px) {
-				.install-tab { padding: 7px 9px; font-size: 0.8rem; }
+				.detail-drawer summary { padding: 14px 16px; }
+				.detail-body { padding: 16px; }
+				.inline-drawer summary { padding: 12px 16px; }
+				.inline-drawer-body { padding: 4px 16px 16px; }
 			}
 
 			@media (prefers-reduced-motion: reduce) {
 				* { scroll-behavior: auto !important; }
+				.drawer-chevron { transition: none; }
 			}
 		</style>
 	</head>
@@ -894,7 +1040,7 @@ const softwareJsonLd = JSON.stringify({
 				<nav class="mast-nav" aria-label="Primary">
 					<a class="desk-link" href={`${base}/start/what-you-need/`}>Docs</a>
 					<a class="desk-link" href={`${base}/guides/using/`}>Guides</a>
-					<a class="desk-link" href={`${base}/reference/architecture/`}>Protocol</a>
+					<a class="desk-link" href="#details">Details</a>
 					<button class="theme-switch" id="theme-toggle" type="button" aria-label="Switch color theme">
 						<span id="theme-label">Light</span>
 					</button>
@@ -903,9 +1049,9 @@ const softwareJsonLd = JSON.stringify({
 						<div class="mob-drawer">
 							<a href={`${base}/start/what-you-need/`}>Docs</a>
 							<a href={`${base}/guides/using/`}>Using Whistle</a>
-							<a href={`${base}/reference/architecture/`}>Protocol & Security</a>
+							<a href="#details">Full Details</a>
+							<a href={`${base}/reference/architecture/`}>Protocol &amp; Security</a>
 							<a href={`${base}/help/troubleshooting/`}>Troubleshooting</a>
-							<a href={`${base}/start/install/`}>Install Guide</a>
 						</div>
 					</details>
 					<a class="mast-cta" href={`${base}/start/install/`}>Install</a>
@@ -917,11 +1063,11 @@ const softwareJsonLd = JSON.stringify({
 					<div class="hero-copy">
 						<h1 id="hero-title">Your laptop’s coding agents. On your phone.</h1>
 						<p class="hero-lead">
-							Read, approve, and steer Claude Code, Antigravity, Codex, Gemini, and Grok from iOS and Android over your private Tailscale network — with zero cloud servers or accounts.
+							The local-first mobile control plane for Claude Code, Antigravity, Codex, Gemini, and Grok. Approve commands, steer active turns, and review git diffs from iOS and Android over private Tailscale — with zero cloud servers or code custody.
 						</p>
 						<p class="hero-meta">
-							<strong>iOS 17+ &amp; Android 10+</strong> · macOS · Linux · Windows (WSL2)<br />
-							<strong>~2 min</strong> setup · <strong>0 bytes</strong> stored in cloud · <strong>herdr-e2ee-v2</strong>
+							<strong>5 coding CLIs</strong> · <strong>Native iOS 17+ &amp; Android 10+</strong> · macOS · Linux · WSL2<br />
+							<strong>~2 min</strong> agent-led setup · <strong>0 bytes</strong> in cloud · <strong>herdr-e2ee-v2</strong>
 						</p>
 						<div class="hero-actions">
 							<a class="btn-primary" href={`${base}/start/what-you-need/`}>Read the docs</a>
@@ -929,75 +1075,90 @@ const softwareJsonLd = JSON.stringify({
 						</div>
 					</div>
 
-					<section class="install-card" id="install" aria-label="Quick install">
-						<div class="install-tabs" role="tablist" aria-label="Install method">
-							<button
-								class="install-tab"
-								id="tab-unix"
-								role="tab"
-								aria-selected="true"
-								aria-controls="install-panel"
-								tabindex="0"
-								data-mode="unix"
-								type="button"
-							>
-								macOS / Linux
-							</button>
-							<button
-								class="install-tab"
-								id="tab-windows"
-								role="tab"
-								aria-selected="false"
-								aria-controls="install-panel"
-								tabindex="-1"
-								data-mode="windows"
-								type="button"
-							>
-								Windows (WSL2)
-							</button>
-							<button
-								class="install-tab"
-								id="tab-agent"
-								role="tab"
-								aria-selected="false"
-								aria-controls="install-panel"
-								tabindex="-1"
-								data-mode="agent"
-								type="button"
-							>
-								Agent Prompt
-							</button>
-						</div>
+					<section class="prompt-card" id="install" aria-labelledby="quick-setup-heading">
+						<div class="prompt-main">
+							<div class="prompt-head">
+								<h2 id="quick-setup-heading">Easiest way to install</h2>
+								<span class="prompt-agents">Claude · Antigravity · Codex</span>
+							</div>
 
-						<div class="install-body" id="install-panel" role="tabpanel" aria-labelledby="tab-unix">
-							<pre class="install-pre" id="dispatch-code">curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh</pre>
-							<div class="install-bar">
-								<button class="btn-primary" id="dispatch-copy" type="button">
-									<span id="copy-label">Copy command</span>
+							<pre class="prompt-box" id="agent-prompt-text">Read https://nel349.github.io/whistle-docs/runbooks/setup-laptop.md and help me set up Whistle on this laptop.</pre>
+
+							<div class="prompt-actions">
+								<button class="btn-primary" id="copy-prompt-btn" type="button">
+									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<rect x="9" y="9" width="13" height="13" rx="2" />
+										<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+									</svg>
+									<span id="copy-prompt-label">Copy setup prompt</span>
 								</button>
-								<a class="btn-secondary" id="dispatch-guide" href={`${base}/start/install/`}>Setup guide</a>
+								<a class="btn-secondary" href={`${base}/guides/agent-setup/`}>How it works</a>
 							</div>
-							<span class="sr-only" id="copy-status" aria-live="polite"></span>
-							<p class="install-note" id="dispatch-note">
-								Installs Herdr (the local terminal multiplexer), the local relay, Tailscale, CLI hooks, and opens a crisp PNG QR code to scan.
+							<span class="sr-only" id="prompt-copy-status" aria-live="polite"></span>
+
+							<p class="prompt-note">
+								Paste this into your coding agent. It checks your laptop read-only first, guides Tailscale, and never prints pairing secrets into chat.
 							</p>
-							<div class="install-audit">
-								<a href={`${base}/install.sh`}>Inspect install.sh</a>
-								<a href={`${base}/setup/SHA256SUMS`}>SHA-256 checksums</a>
-								<a href={`${base}/guides/tailscale/`}>Tailscale setup</a>
-							</div>
-							<div class="install-app-row">
+
+							<div class="prompt-step2">
 								<span><strong>Step 2:</strong> Install Whistle on iOS (TestFlight) or Android.</span>
 								<a href={`${base}/start/what-you-need/`}>App prerequisites →</a>
 							</div>
 						</div>
+
+						<details class="inline-drawer" id="terminal-drawer">
+							<summary>
+								<span class="drawer-title-col">
+									<span class="drawer-title">Prefer to run it yourself in Terminal?</span>
+									<span class="drawer-scent">macOS · Linux · Windows (WSL2) · SHA-256 verified</span>
+								</span>
+								<span class="drawer-cue">
+									<span class="cue-closed">Show command</span>
+									<span class="cue-open">Hide</span>
+									<svg class="drawer-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M6 9l6 6 6-6" />
+									</svg>
+								</span>
+							</summary>
+
+							<div class="inline-drawer-body">
+								<div class="term-tabs" role="tablist" aria-label="Operating system">
+									<button class="term-tab" id="term-tab-unix" role="tab" aria-selected="true" aria-controls="term-panel" tabindex="0" data-os="unix" type="button">
+										macOS / Linux
+									</button>
+									<button class="term-tab" id="term-tab-win" role="tab" aria-selected="false" aria-controls="term-panel" tabindex="-1" data-os="windows" type="button">
+										Windows (WSL2)
+									</button>
+								</div>
+
+								<div id="term-panel" role="tabpanel" aria-labelledby="term-tab-unix">
+									<pre class="prompt-box" id="term-code">curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh</pre>
+								</div>
+
+								<div class="prompt-actions">
+									<button class="btn-primary" id="copy-term-btn" type="button">
+										<span id="copy-term-label">Copy command</span>
+									</button>
+									<a class="btn-secondary" id="term-guide-link" href={`${base}/start/install/`}>Install guide</a>
+								</div>
+								<span class="sr-only" id="term-copy-status" aria-live="polite"></span>
+
+								<div class="install-audit">
+									<a href={`${base}/install.sh`}>Inspect install.sh</a>
+									<a href={`${base}/setup/SHA256SUMS`}>SHA-256 checksums</a>
+									<a href={`${base}/guides/tailscale/`}>Tailscale setup</a>
+								</div>
+							</div>
+						</details>
 					</section>
 				</section>
 
 				<section class="section" aria-labelledby="docs-heading">
 					<div class="section-head">
-						<h2 id="docs-heading">Documentation</h2>
-						<p>Jump directly to setup, daily mobile workflows, security specs, or troubleshooting.</p>
+						<div class="section-head-copy">
+							<h2 id="docs-heading">Documentation</h2>
+							<p>Jump straight to setup, daily mobile workflows, security specs, or troubleshooting.</p>
+						</div>
 					</div>
 
 					<div class="docs-grid">
@@ -1026,8 +1187,10 @@ const softwareJsonLd = JSON.stringify({
 
 				<section class="section" id="features" aria-labelledby="features-heading">
 					<div class="section-head">
-						<h2 id="features-heading">See Whistle in action</h2>
-						<p>Four core mobile surfaces shared natively across SwiftUI (iOS) and Jetpack Compose (Android).</p>
+						<div class="section-head-copy">
+							<h2 id="features-heading">See Whistle in action</h2>
+							<p>Four core mobile surfaces shared natively across SwiftUI (iOS) and Jetpack Compose (Android).</p>
+						</div>
 					</div>
 
 					<div class="showcase-tabs" role="tablist" aria-label="App feature screens">
@@ -1134,73 +1297,184 @@ const softwareJsonLd = JSON.stringify({
 					</div>
 				</section>
 
-				<section class="section" aria-labelledby="arch-heading">
+				<section class="section" id="details" aria-labelledby="details-heading">
 					<div class="section-head">
-						<h2 id="arch-heading">Zero cloud middleman. Direct to your machine.</h2>
-						<p>Your repository, environment variables, Docker containers, and transcripts never leave your hardware.</p>
+						<div class="section-head-copy">
+							<h2 id="details-heading">Full technical details</h2>
+							<p>Expand any drawer below to inspect the security topology, what the installer changes, full CLI support, or agent endpoints.</p>
+						</div>
+						<button class="btn-secondary" id="toggle-all-details" type="button" aria-expanded="false">
+							Expand all drawers
+						</button>
 					</div>
 
-					<div class="arch-flow" role="region" aria-label="Local-first network topology">
-						<div class="arch-node">
-							<h3>Your Laptop (Local Daemon)</h3>
-							<p>Runs Claude Code, Antigravity, Codex, Gemini, and Grok beside <code>herdr-mobile-relay</code> (AGPL-3.0). Source code and transcripts stay on disk.</p>
-						</div>
-						<div class="arch-arrow" aria-hidden="true">↔</div>
-						<div class="arch-node tunnel">
-							<h3>Private Tailnet (herdr-e2ee-v2)</h3>
-							<p>Direct Tailscale WireGuard HTTPS tunnel with P-256 ECDH and AES-256-GCM encryption. Zero cloud accounts or third-party relay servers.</p>
-						</div>
-						<div class="arch-arrow" aria-hidden="true">↔</div>
-						<div class="arch-node">
-							<h3>Whistle (iOS &amp; Android)</h3>
-							<p>Stores device credentials in iOS Keychain or Android Keystore and connects directly to one or more paired laptops.</p>
-						</div>
-					</div>
+					<div class="details-stack">
+						<details class="detail-drawer" open>
+							<summary>
+								<span class="drawer-title-col">
+									<span class="drawer-title">Zero-cloud Tailscale &amp; herdr-e2ee-v2 architecture</span>
+									<span class="drawer-scent">Local daemon · Tailscale WireGuard + P-256 ECDH · Optional stateless push</span>
+								</span>
+								<span class="drawer-cue">
+									<span class="cue-closed">Show details</span>
+									<span class="cue-open">Hide</span>
+									<svg class="drawer-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M6 9l6 6 6-6" />
+									</svg>
+								</span>
+							</summary>
+							<div class="detail-body">
+								<div class="arch-flow" role="region" aria-label="Local-first network topology">
+									<div class="arch-node">
+										<h3>Your Laptop (Local Daemon)</h3>
+										<p>Runs Claude Code, Antigravity, Codex, Gemini, and Grok beside <code>herdr-mobile-relay</code> (AGPL-3.0). Source code and transcripts stay on disk.</p>
+									</div>
+									<div class="arch-arrow" aria-hidden="true">↔</div>
+									<div class="arch-node tunnel">
+										<h3>Private Tailnet (herdr-e2ee-v2)</h3>
+										<p>Direct Tailscale WireGuard HTTPS tunnel with P-256 ECDH and AES-256-GCM encryption. Zero cloud accounts or third-party relay servers.</p>
+									</div>
+									<div class="arch-arrow" aria-hidden="true">↔</div>
+									<div class="arch-node">
+										<h3>Whistle (iOS &amp; Android)</h3>
+										<p>Stores device credentials in iOS Keychain or Android Keystore and connects directly to one or more paired laptops.</p>
+									</div>
+								</div>
+								<p class="detail-footnote">
+									Optional stateless APNs/FCM push notifications (opt out anytime with <code>WHISTLE_APNS_GATEWAY=off</code>). Read the <a href={`${base}/help/privacy/`}>Privacy Policy</a> or <a href={`${base}/reference/architecture/`}>Architecture &amp; Protocol reference</a>.
+								</p>
+							</div>
+						</details>
 
-					<p class="arch-footnote">
-						Optional stateless APNs/FCM push notifications (opt out anytime with <code>WHISTLE_APNS_GATEWAY=off</code>). Read the <a href={`${base}/help/privacy/`}>Privacy Policy</a> or <a href={`${base}/reference/architecture/`}>Architecture &amp; Protocol reference</a>.
-					</p>
-				</section>
+						<details class="detail-drawer">
+							<summary>
+								<span class="drawer-title-col">
+									<span class="drawer-title">What the installer sets up on your laptop</span>
+									<span class="drawer-scent">9 idempotent steps · SHA-256 verified · Safe to re-run anytime</span>
+								</span>
+								<span class="drawer-cue">
+									<span class="cue-closed">Show details</span>
+									<span class="cue-open">Hide</span>
+									<svg class="drawer-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M6 9l6 6 6-6" />
+									</svg>
+								</span>
+							</summary>
+							<div class="detail-body">
+								<div class="detail-cols">
+									<div>
+										<h3>Local tools &amp; relay</h3>
+										<ul class="detail-list">
+											<li><strong>whistle CLI:</strong> installs to <code>~/.local/bin/whistle</code> verified against published SHA-256 sums.</li>
+											<li><strong>Herdr &amp; relay plugin:</strong> installs Herdr (and <code>herdr.service</code> on Linux/WSL2) plus <code>herdr-mobile-relay</code>.</li>
+											<li><strong>Tailscale bridge:</strong> checks Tailscale sign-in, MagicDNS, and HTTPS certs; starts the relay on your private tailnet.</li>
+										</ul>
+									</div>
+									<div>
+										<h3>CLI hooks, push &amp; pairing</h3>
+										<ul class="detail-list">
+											<li><strong>Agent hooks:</strong> configures Claude Code, Antigravity, Codex, and Grok integration hooks and status lines.</li>
+											<li><strong>Push &amp; agent-mail:</strong> enables optional stateless remote push and cross-machine <code>agent-mail</code>.</li>
+											<li><strong>One-use PNG QR:</strong> opens a crisp pairing QR valid for 10 minutes on iOS or Android (never printed inside agent chat).</li>
+										</ul>
+									</div>
+								</div>
+								<p class="detail-footnote">
+									Verify everything before running: <a href={`${base}/install.sh`}>install.sh</a> · <a href={`${base}/setup/SHA256SUMS`}>SHA256SUMS</a> · <a href={`${base}/help/command/`}>The whistle command</a>.
+								</p>
+							</div>
+						</details>
 
-				<section class="section" aria-labelledby="agents-heading">
-					<div class="section-head">
-						<h2 id="agents-heading">Built for coding agents &amp; LLM crawlers</h2>
-						<p>Every page declares machine-readable Markdown endpoints with strict read-only checks and secret boundaries.</p>
-					</div>
+						<details class="detail-drawer">
+							<summary>
+								<span class="drawer-title-col">
+									<span class="drawer-title">Why local-first &amp; multi-CLI — product thesis and platform parity</span>
+									<span class="drawer-scent">5 CLIs unified · Zero-custody enterprise security · Native iOS &amp; Android · 2-min bottom-up setup</span>
+								</span>
+								<span class="drawer-cue">
+									<span class="cue-closed">Show details</span>
+									<span class="cue-open">Hide</span>
+									<svg class="drawer-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M6 9l6 6 6-6" />
+									</svg>
+								</span>
+							</summary>
+							<div class="detail-body">
+								<div class="detail-cols">
+									<div>
+										<h3>Multi-agent control plane</h3>
+										<ul class="detail-list">
+											<li><strong>Vendor-neutral across 5 CLIs:</strong> unifies Claude Code, Antigravity, Codex, Gemini, and Grok in one native client — including inline <code>@CLI</code> cross-agent reviews and native session fork.</li>
+											<li><strong>Zero-custody security posture:</strong> code, environment secrets, and transcripts stay on the developer’s hardware over private Tailscale WireGuard + <code>herdr-e2ee-v2</code>.</li>
+											<li><strong>Bottom-up 2-minute adoption:</strong> agent-led onboarding needs zero cloud accounts or API keys and expands naturally across every paired laptop via <code>agent-mail</code>.</li>
+										</ul>
+									</div>
+									<div>
+										<h3>True native mobile depth</h3>
+										<ul class="detail-list">
+											<li><strong>iOS &amp; Android parity:</strong> built natively in SwiftUI and Jetpack Compose — Dynamic Island Live Activities, Android Lock Screen chronometer, and Cross-Chat Triage banners.</li>
+											<li><strong>High-velocity mobile workflows:</strong> Slide-to-Approve, mid-flight <strong>Send now</strong> / <strong>Interrupt &amp; send</strong>, pinned last-10 <strong>Diff | File</strong> tray, voice dictation, and 20 MB attachments.</li>
+											<li><strong>Craft &amp; offline try-before-pair:</strong> foldable split view, interactive Demo Mode, and 15 dual-gradient palettes built into the app.</li>
+										</ul>
+									</div>
+								</div>
+								<p class="detail-footnote">
+									See <a href={`${base}/guides/using/`}>Using Whistle</a> and <a href={`${base}/guides/messages/`}>Messages between your computers</a>.
+								</p>
+							</div>
+						</details>
 
-					<div class="table-scroll">
-						<table class="data-table">
-							<caption class="sr-only">Machine-readable documentation endpoints for coding agents and crawlers</caption>
-							<thead>
-								<tr>
-									<th scope="col">ENDPOINT</th>
-									<th scope="col">PURPOSE</th>
-									<th scope="col">AUDIENCE</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td class="mono"><a href={`${base}/agent-guide.md`}>/agent-guide.md</a></td>
-									<td>Primary agent entry point, OS orientation, safety rules, and 7-runbook router</td>
-									<td>Live coding agents</td>
-								</tr>
-								<tr>
-									<td class="mono"><a href={`${base}/llms-full.txt`}>/llms-full.txt</a></td>
-									<td>Single-file Markdown corpus of all guides, protocol reference, and runbooks</td>
-									<td>Agents &amp; LLM indexing</td>
-								</tr>
-								<tr>
-									<td class="mono"><a href={`${base}/llms.txt`}>/llms.txt</a></td>
-									<td>Concise site map and endpoint summary following the llms.txt convention</td>
-									<td>Crawlers &amp; tools</td>
-								</tr>
-								<tr>
-									<td class="mono"><a href={`${base}/runbooks/setup-laptop.md`}>/runbooks/setup-laptop.md</a></td>
-									<td>Step-by-step laptop setup procedure agents follow without leaking pairing secrets</td>
-									<td>Claude · Antigravity · Codex</td>
-								</tr>
-							</tbody>
-						</table>
+						<details class="detail-drawer">
+							<summary>
+								<span class="drawer-title-col">
+									<span class="drawer-title">Machine-readable endpoints for coding agents &amp; LLM crawlers</span>
+									<span class="drawer-scent">/agent-guide.md · /llms-full.txt · /llms.txt · 7 runbooks</span>
+								</span>
+								<span class="drawer-cue">
+									<span class="cue-closed">Show details</span>
+									<span class="cue-open">Hide</span>
+									<svg class="drawer-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M6 9l6 6 6-6" />
+									</svg>
+								</span>
+							</summary>
+							<div class="detail-body">
+								<div class="table-scroll">
+									<table class="data-table">
+										<caption class="sr-only">Machine-readable documentation endpoints for coding agents and crawlers</caption>
+										<thead>
+											<tr>
+												<th scope="col">ENDPOINT</th>
+												<th scope="col">PURPOSE</th>
+												<th scope="col">AUDIENCE</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr>
+												<td class="mono"><a href={`${base}/agent-guide.md`}>/agent-guide.md</a></td>
+												<td>Primary agent entry point, OS orientation, safety rules, and 7-runbook router</td>
+												<td>Live coding agents</td>
+											</tr>
+											<tr>
+												<td class="mono"><a href={`${base}/llms-full.txt`}>/llms-full.txt</a></td>
+												<td>Single-file Markdown corpus of all guides, protocol reference, and runbooks</td>
+												<td>Agents &amp; LLM indexing</td>
+											</tr>
+											<tr>
+												<td class="mono"><a href={`${base}/llms.txt`}>/llms.txt</a></td>
+												<td>Concise site map and endpoint summary following the llms.txt convention</td>
+												<td>Crawlers &amp; tools</td>
+											</tr>
+											<tr>
+												<td class="mono"><a href={`${base}/runbooks/setup-laptop.md`}>/runbooks/setup-laptop.md</a></td>
+												<td>Step-by-step laptop setup procedure agents follow without leaking pairing secrets</td>
+												<td>Claude · Antigravity · Codex</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</details>
 					</div>
 				</section>
 			</main>
@@ -1237,6 +1511,44 @@ const softwareJsonLd = JSON.stringify({
 					syncThemeLabel();
 				});
 
+				function wireCopy(btnId, labelId, statusId, sourceEl, defaultLabel) {
+					const btn = document.getElementById(btnId);
+					const label = document.getElementById(labelId);
+					const status = document.getElementById(statusId);
+					btn.addEventListener('click', async () => {
+						try {
+							await navigator.clipboard.writeText(sourceEl.textContent || '');
+							label.textContent = 'Copied';
+							status.textContent = 'Copied to clipboard.';
+							setTimeout(() => { label.textContent = defaultLabel; }, 1600);
+						} catch {
+							const range = document.createRange();
+							range.selectNodeContents(sourceEl);
+							const sel = window.getSelection();
+							sel.removeAllRanges();
+							sel.addRange(range);
+							label.textContent = 'Selected — press Copy';
+							status.textContent = 'Text selected for manual copy.';
+							setTimeout(() => { label.textContent = defaultLabel; }, 3000);
+						}
+					});
+				}
+
+				wireCopy(
+					'copy-prompt-btn',
+					'copy-prompt-label',
+					'prompt-copy-status',
+					document.getElementById('agent-prompt-text'),
+					'Copy setup prompt'
+				);
+				wireCopy(
+					'copy-term-btn',
+					'copy-term-label',
+					'term-copy-status',
+					document.getElementById('term-code'),
+					'Copy command'
+				);
+
 				function wireTablist(selector, onSelect) {
 					const tabs = Array.from(document.querySelectorAll(selector));
 					function activate(index, moveFocus) {
@@ -1259,67 +1571,28 @@ const softwareJsonLd = JSON.stringify({
 					});
 				}
 
-				const modes = {
+				const termModes = {
 					unix: {
 						code: 'curl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh',
-						note: 'Installs Herdr (the local terminal multiplexer), the local relay, Tailscale, CLI hooks, and opens a crisp PNG QR code to scan.',
 						guide: '/whistle-docs/start/install/',
-						guideLabel: 'Setup guide',
-						copyLabel: 'Copy command',
+						guideLabel: 'Install guide',
 					},
 					windows: {
 						code: 'wsl --install -d Ubuntu\n# Inside Ubuntu on WSL2:\ncurl -fsSL https://nel349.github.io/whistle-docs/install.sh | sh',
-						note: 'Installs inside Ubuntu on WSL2, bridges Tailscale through tailscale.exe, and prints or saves a one-use pairing QR.',
 						guide: '/whistle-docs/guides/windows/',
 						guideLabel: 'WSL2 guide',
-						copyLabel: 'Copy command',
-					},
-					agent: {
-						code: 'Read https://nel349.github.io/whistle-docs/runbooks/setup-laptop.md and help me set up Whistle on this laptop.',
-						note: 'Paste into Claude Code, Antigravity CLI, or Codex. Your agent runs read-only checks first and never prints pairing secrets into chat.',
-						guide: '/whistle-docs/guides/agent-setup/',
-						guideLabel: 'Agent setup guide',
-						copyLabel: 'Copy prompt',
 					},
 				};
-
-				const panel = document.getElementById('install-panel');
-				const codeEl = document.getElementById('dispatch-code');
-				const noteEl = document.getElementById('dispatch-note');
-				const guideEl = document.getElementById('dispatch-guide');
-				const copyBtn = document.getElementById('dispatch-copy');
-				const copyLabel = document.getElementById('copy-label');
-				const copyStatus = document.getElementById('copy-status');
-				let currentCopyLabel = modes.unix.copyLabel;
-
-				wireTablist('.install-tab', (tab) => {
-					const m = modes[tab.dataset.mode];
+				const termPanel = document.getElementById('term-panel');
+				const termCode = document.getElementById('term-code');
+				const termGuide = document.getElementById('term-guide-link');
+				wireTablist('.term-tab', (tab) => {
+					const m = termModes[tab.dataset.os];
 					if (!m) return;
-					panel.setAttribute('aria-labelledby', tab.id);
-					codeEl.textContent = m.code;
-					noteEl.textContent = m.note;
-					guideEl.setAttribute('href', m.guide);
-					guideEl.textContent = m.guideLabel;
-					currentCopyLabel = m.copyLabel;
-					copyLabel.textContent = currentCopyLabel;
-				});
-
-				copyBtn.addEventListener('click', async () => {
-					try {
-						await navigator.clipboard.writeText(codeEl.textContent || '');
-						copyLabel.textContent = 'Copied';
-						copyStatus.textContent = 'Copied to clipboard.';
-						setTimeout(() => { copyLabel.textContent = currentCopyLabel; }, 1600);
-					} catch {
-						const range = document.createRange();
-						range.selectNodeContents(codeEl);
-						const sel = window.getSelection();
-						sel.removeAllRanges();
-						sel.addRange(range);
-						copyLabel.textContent = 'Selected — press Copy';
-						copyStatus.textContent = 'Command text selected for manual copy.';
-						setTimeout(() => { copyLabel.textContent = currentCopyLabel; }, 3000);
-					}
+					termPanel.setAttribute('aria-labelledby', tab.id);
+					termCode.textContent = m.code;
+					termGuide.setAttribute('href', m.guide);
+					termGuide.textContent = m.guideLabel;
 				});
 
 				const showcasePanels = Array.from(document.querySelectorAll('.showcase-panel'));
@@ -1327,6 +1600,21 @@ const softwareJsonLd = JSON.stringify({
 					const targetId = tab.getAttribute('aria-controls');
 					showcasePanels.forEach((p) => { p.hidden = p.id !== targetId; });
 				});
+
+				const detailDrawers = Array.from(document.querySelectorAll('.detail-drawer'));
+				const toggleAllBtn = document.getElementById('toggle-all-details');
+				function syncToggleAll() {
+					const allOpen = detailDrawers.every((d) => d.open);
+					toggleAllBtn.textContent = allOpen ? 'Collapse all drawers' : 'Expand all drawers';
+					toggleAllBtn.setAttribute('aria-expanded', String(allOpen));
+				}
+				syncToggleAll();
+				toggleAllBtn.addEventListener('click', () => {
+					const nextOpen = !detailDrawers.every((d) => d.open);
+					detailDrawers.forEach((d) => { d.open = nextOpen; });
+					syncToggleAll();
+				});
+				detailDrawers.forEach((d) => d.addEventListener('toggle', syncToggleAll));
 			})();
 		</script>
 	</body>
