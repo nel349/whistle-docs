@@ -114,7 +114,7 @@ export default defineConfig({
 				{
 					tag: 'script',
 					content:
-						"try{if(!localStorage.getItem('starlight-theme')){localStorage.setItem('starlight-theme','dark');document.documentElement.dataset.theme='dark';}}catch(e){}",
+						"try{if(!localStorage.getItem('starlight-theme')){localStorage.setItem('starlight-theme','dark');document.documentElement.dataset.theme='dark';}var p=localStorage.getItem('whistle-docs-palette');if(p){document.documentElement.dataset.palette=p;}}catch(e){}",
 				},
 			],
 			sidebar: [
